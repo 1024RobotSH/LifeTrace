@@ -56,6 +56,14 @@ Dexie schema 版本与 ZIP 备份 `formatVersion` 是两个独立版本号。
 - 多值字段（标签、附件、同行人 IDs）使用 Dexie 多入口索引。
 - 业务 Repository 统一过滤 `deletedAt !== null` 的记录；空值 `null` 不通过 IndexedDB 索引查询，而由共享过滤逻辑处理。
 
+## Phase 2 归档规则
+
+- `MediaWork` 与 `MediaActivity` 分离；作品按名称和类型精确查重，用户确认后才允许重复创建。年度完成数按行为完成日期归属；作品状态转换由领域服务校验。
+- `KnowledgeRecord.domain` 必须来自默认领域或 `AppSetting` 中保存的自定义领域。学习时长按学习日期归属年度统计。
+- `TravelRecord` 与 `TravelVisit` 分离保存。城市访问与景点访问使用判别联合；景点必须引用城市，景点访问不会隐式新增城市访问。
+- 旅行年度按开始日期归属；旅行天数首尾日均计入。唯一城市数为显式城市访问与已访问景点所属城市的并集，访问次数仍分别按 `TravelVisit` 记录统计。
+- 同行人使用可复用的 `Companion` 记录；首次打开旅行档案时确保存在「我」这一默认同行人。
+
 ## 删除与清理
 
 - Repository 默认隐藏软删除实体，删除操作写入 `deletedAt`，不立即物理删除。

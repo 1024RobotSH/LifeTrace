@@ -2,6 +2,8 @@ import { NavLink, Route, Routes } from "react-router-dom";
 import { EmojiBadge } from "./components/delight/EmojiBadge";
 import { emotionalCopy } from "./emotion";
 import type { EmojiKey } from "./emotion";
+import ArchiveWorkspace from "./features/archive/ArchivePage";
+import KnowledgeDomainSettings from "./features/archive/KnowledgeDomainSettings";
 
 function PagePlaceholder({ title, emoji }: { title: string; emoji: EmojiKey }) {
   return (
@@ -23,7 +25,7 @@ function HomePage() {
 }
 
 function ArchivePage() {
-  return <PagePlaceholder title="档案" emoji="archive" />;
+  return <ArchiveWorkspace />;
 }
 
 function CadencePage() {
@@ -35,7 +37,15 @@ function ReportPage() {
 }
 
 function ProfilePage() {
-  return <PagePlaceholder title="我的" emoji="profile" />;
+  return (
+    <main className="page-shell">
+      <header className="page-header">
+        <EmojiBadge name="profile" className="page-emoji" />
+        <h1>我的</h1>
+      </header>
+      <KnowledgeDomainSettings />
+    </main>
+  );
 }
 
 const tabs: Array<{ path: string; label: string; emoji: EmojiKey }> = [

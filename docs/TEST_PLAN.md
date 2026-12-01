@@ -13,6 +13,22 @@
 
 完整 TC-01～TC-44、TC-45～TC-50、TC-51～TC-55 和 TC-56 将随后续 Phase 补充执行记录。
 
+## Phase 2 验收
+
+| 用例         | 验收点                                           | 自动化覆盖                    |
+| ------------ | ------------------------------------------------ | ----------------------------- |
+| TC-01～TC-03 | 作品与行为分离、同作品多行为、按完成日期年度归属 | `archive-services.test.ts`    |
+| TC-04        | 未评分计入未评分分布，不参与平均分               | `archive-services.test.ts`    |
+| TC-05        | 合法状态转换与完成日期                           | `archive-services.test.ts`    |
+| TC-06        | 100% 进度提示确认后才标记完成                    | 服务状态保持测试；UI 确认交互 |
+| TC-07～TC-08 | 城市/景点去重统计与重复到访次数                  | `archive-services.test.ts`    |
+| TC-09～TC-10 | 旅行首尾日计入，跨年按开始年份归属               | `archive-services.test.ts`    |
+| TC-11        | 多同行人引用与统计                               | `archive-services.test.ts`    |
+| TC-12～TC-13 | 学习时长和受控领域统计                           | `archive-services.test.ts`    |
+| Archive UI   | 影音、知识、旅行分区及个人中心领域设置可达       | `App.test.tsx`                |
+
+Phase 2 验证结果：4 个测试文件、15 项测试通过；类型检查、ESLint 和生产构建通过。
+
 ## Phase 1 验收记录
 
 | 范围 | 结果 |
