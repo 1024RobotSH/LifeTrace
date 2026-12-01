@@ -1,26 +1,65 @@
 # 数据模型与迁移
 
-通用实体字段：
+业务记录采用 UUID 主键。`createdAt`、`updatedAt` 和 `deletedAt` 使用毫秒时间戳；日期字段使用本地日历字符串 `YYYY-MM-DD`，不得直接以 UTC 解析业务日期。
 
-- `id`: UUID
-- `createdAt`: 时间戳
-- `updatedAt`: 时间戳
-- `deletedAt`: 软删除时间戳或 `null`
-- 业务日期使用本地日期字符串 `YYYY-MM-DD`
+业务实体的通用字段为：
 
-核心实体包含 `MediaWork`、`MediaActivity`、`KnowledgeRecord`、`TravelRecord`、`City`、`Place`、`TravelVisit`、`Companion`、`EventDefinition`、`EventOccurrence`、`AnnualGoal`、`AnnualReflection`、`Tag`、`Attachment` 和 `AppSetting`。
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | string | UUID |
+| `createdAt` | number | 创建时间戳 |
+| `updatedAt` | number | 最近更新时间戳 |
+| `deletedAt` | number \| null | 软删除时间；未删除为 `null` |
 
-## 删除规则
+## 实体与关系
 
-- 查询、统计、搜索和备份默认排除已软删除实体。
-- 启动时清理超过 30 天的软删除记录。
-- 物理清理附件前必须确认没有剩余引用。
-- 恢复备份时保留软删除状态。
-
-## 备份格式版本
-
-| formatVersion | 说明 |
+| 实体 | 关键字段与关系 |
 |---|---|
-| 1 | 当前首版数据与附件格式 |
+| `MediaWork` | `name`, `type`, author/director, year, `coverAttachmentId`, description, `tagIds` |
+| `MediaActivity` | `workId` → `MediaWork`; 开始/完成日期、状态、1–5 评分、点评、进度、时长、附件 IDs |
+| `KnowledgeRecord` | 标题、领域、学习日期、学习时长、来源、状态、摘要、理解、资料链接、复习日期、标签和附件 IDs |
+| `TravelRecord` | 日期范围、范围类型、同行人 IDs、点评、标签和附件 IDs |
+| `City` | 名称、地区、国家、备注、可选经纬度 |
+| `Place` | `cityId` → `City`（必填）、名称、类别、地址、备注、可选经纬度 |
+| `TravelVisit` | `travelId` → `TravelRecord`; `visitType` 为 `city` 或 `place`，并关联对应 City 或 Place、到访日期、点评及附件 IDs |
+| `Companion` | 称呼、本人/家庭/朋友/其他关系、备注、可选头像附件 |
+| `EventDefinition` | 名称、分类、emoji 映射 key、首页显示和启用状态、关联成员、结构化周期、提醒阈值 |
+| `EventOccurrence` | `eventDefinitionId` → `EventDefinition`、发生日期、备注、同行人 IDs、附件 IDs |
+| `AnnualGoal` | 年份、目标类型、目标值、权重、数据来源与筛选、统计周期、手动值/增量、里程碑和状态 |
+| `AnnualReflection` | 年份和手动总结字段 |
+| `AnnualReportSnapshot` | 年份、生成时间、应用版本、统计数值副本、总结副本和 Markdown 全文 |
+| `Tag` | 标签名称 |
+| `Attachment` | 文件名、MIME 类型和大小等元数据 |
+| `AttachmentBlob` | 独立存储的二进制 Blob，以 `attachmentId` 为主键 |
+| `AppSetting` | 设置 key/value |
 
-更高版本拒绝恢复；上一版本允许迁移；更早版本明确提示不支持。
+实体类型定义位于 `src/db/models.ts`。Dexie 表和查询索引定义位于 `src/db/schema.ts`。多对多或复用关系通过稳定 ID 字段保存；第一阶段不使用自由文本代替城市、景点、作品或同行人引用。
+
+## 数据库版本迁移
+
+Dexie schema 版本与 ZIP 备份 `formatVersion` 是两个独立版本号。
+
+| Dexie 版本 | 变更 |
+|---|---|
+| 1 | Phase 0：创建 `appSettings` 表 |
+| 2 | Phase 1：保留设置数据，新增全部业务实体表、报告快照表、附件元数据表与 Blob 表 |
+
+迁移由 `src/db/migrations.ts` 集中注册；v1→v2 不删除或重写既有 `appSettings` 记录。
+
+| ZIP `formatVersion` | 变更 |
+|---|---|
+| 1 | 首版备份结构；Phase 4 实现导出/恢复和迁移兼容时维护详细字段规则 |
+
+## 索引与查询
+
+- 业务表以 `id` 为主键，常用关系、状态、日期、年份和软删除时间建立索引。
+- 多值字段（标签、附件、同行人 IDs）使用 Dexie 多入口索引。
+- 业务 Repository 统一过滤 `deletedAt !== null` 的记录；空值 `null` 不通过 IndexedDB 索引查询，而由共享过滤逻辑处理。
+
+## 删除与清理
+
+- Repository 默认隐藏软删除实体，删除操作写入 `deletedAt`，不立即物理删除。
+- 启动时清理超过 30 天的软删除记录。
+- 清理后扫描仍存记录的附件引用；仅对已因清理而成为孤立附件的元数据和 Blob 执行物理删除。
+- 删除城市/景点、作品/行为等关系约束和确认交互由对应领域服务实现。
+- 恢复备份时保留备份内的软删除状态。
