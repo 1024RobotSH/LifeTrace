@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140" role="img" aria-label="抱着空手账本的小动物">
+  <rect x="34" y="36" width="112" height="78" rx="20" fill="#FFF0E5"/>
+  <rect x="50" y="50" width="80" height="58" rx="14" fill="#FFFFFF"/>
+  <circle cx="90" cy="48" r="34" fill="#FFC93C"/>
+  <circle cx="78" cy="44" r="4" fill="#3A3A44"/>
+  <circle cx="102" cy="44" r="4" fill="#3A3A44"/>
+  <path d="M82 58c5 5 11 5 16 0" fill="none" stroke="#3A3A44" stroke-width="4" stroke-linecap="round"/>
+  <path d="M50 104c-12-8-18-21-13-32M130 104c12-8 18-21 13-32" fill="none" stroke="#3FC9A8" stroke-width="8" stroke-linecap="round"/>
+</svg>
