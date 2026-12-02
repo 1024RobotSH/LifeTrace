@@ -12,7 +12,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'illustrations/*.svg'],
+      includeAssets: ['illustrations/*.svg', 'app-icons/final/icon.svg'],
       manifest: {
         name: '时迹 LifeTrace',
         short_name: '时迹',
@@ -25,15 +25,33 @@ export default defineConfig({
         scope: '/LifeTrace/',
         icons: [
           {
-            src: '/LifeTrace/icon-192.svg',
+            src: '/LifeTrace/app-icons/final/icon-192.png',
             sizes: '192x192',
-            type: 'image/svg+xml',
+            type: 'image/png',
+            purpose: 'any',
           },
           {
-            src: '/LifeTrace/icon-512.svg',
+            src: '/LifeTrace/app-icons/final/icon-512.png',
             sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/LifeTrace/app-icons/final/maskable-icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+          {
+            src: '/LifeTrace/app-icons/final/maskable-icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+          {
+            src: '/LifeTrace/app-icons/final/icon.svg',
+            sizes: 'any',
             type: 'image/svg+xml',
-            purpose: 'any maskable',
           },
         ],
       },

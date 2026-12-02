@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFA66D"/>
+      <stop offset="1" stop-color="#FF7A95"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="20" stdDeviation="26" flood-color="#5A3C2D" flood-opacity="0.30"/>
+    </filter>
+  </defs>
+  <!-- 背景 squircle -->
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <!-- 星星 -->
+  <path d="M250 266 L263 300 L299 300 L270 322 L281 357 L250 335 L219 357 L230 322 L201 300 L237 300 Z" fill="#FFC93C"/>
+  <path d="M820 674 L829 698 L855 698 L834 713 L842 737 L820 722 L798 737 L806 713 L785 698 L811 698 Z" fill="#FFC93C"/>
+  <g filter="url(#sh)">
+    <!-- 手账本 -->
+    <rect x="250" y="430" width="524" height="372" rx="46" fill="#F07F3E"/>
+    <rect x="276" y="452" width="472" height="348" rx="30" fill="#FFFFFF"/>
+    <!-- 装订环 -->
+    <rect x="390" y="404" width="36" height="60" rx="16" fill="#F07F3E"/>
+    <rect x="494" y="404" width="36" height="60" rx="16" fill="#F07F3E"/>
+    <rect x="598" y="404" width="36" height="60" rx="16" fill="#F07F3E"/>
+    <!-- 内页横线 -->
+    <line x1="320" y1="586" x2="704" y2="586" stroke="#FFF0E5" stroke-width="10" stroke-linecap="round"/>
+    <line x1="320" y1="646" x2="704" y2="646" stroke="#FFF0E5" stroke-width="10" stroke-linecap="round"/>
+    <line x1="320" y1="706" x2="704" y2="706" stroke="#FFF0E5" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <!-- 时钟 -->
+  <g filter="url(#sh)">
+    <circle cx="664" cy="372" r="176" fill="#FFFFFF" stroke="#F07F3E" stroke-width="22"/>
+    <g stroke="#FF9A5B" stroke-width="7" stroke-linecap="round">
+      <line x1="664" y1="244" x2="664" y2="266"/>
+      <line x1="796" y1="372" x2="774" y2="372"/>
+      <line x1="664" y1="500" x2="664" y2="478"/>
+      <line x1="532" y1="372" x2="554" y2="372"/>
+      <line x1="626" y1="263" x2="637" y2="283"/>
+      <line x1="773" y1="263" x2="762" y2="283"/>
+      <line x1="773" y1="481" x2="762" y2="461"/>
+      <line x1="626" y1="481" x2="637" y2="461"/>
+    </g>
+    <line x1="664" y1="372" x2="588" y2="314" stroke="#F07F3E" stroke-width="20" stroke-linecap="round"/>
+    <line x1="664" y1="372" x2="780" y2="326" stroke="#F07F3E" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="664" cy="372" r="24" fill="#F07F3E"/>
+  </g>
+</svg>
