@@ -42,12 +42,9 @@ function ProfilePage() {
       <StorageBackupPanel />
       <KnowledgeDomainSettings />
       <section className="about-card" aria-label="关于时迹">
-        <Illustration variant="mascot" size="md" float />
+        <Illustration variant="mascot" size="sm" float />
         <h2 className="about-card-title">关于时迹</h2>
-        <p className="about-card-text">
-          把每一天的小片段，收进一本只属于你的手账。
-          所有数据都保存在你的设备上，安心记录，随时回看。
-        </p>
+        <p className="about-card-text">只属于你的手账 · 数据本地存储，不上传</p>
         <p className="about-card-version">时迹 LifeTrace · v{__APP_VERSION__}</p>
       </section>
     </main>

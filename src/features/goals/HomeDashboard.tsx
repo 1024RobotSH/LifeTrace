@@ -232,7 +232,7 @@ export default function HomeDashboard() {
           <section className="home-shortcuts">
             <h2>快速记录</h2>
             <div>
-              <Link to="/archive">影音 / 阅读</Link>
+              <Link to="/archive">娱乐 / 阅读</Link>
               <Link to="/archive">专业学习</Link>
               <Link to="/archive">旅行足迹</Link>
               <Link to="/cadence">关键事件</Link>

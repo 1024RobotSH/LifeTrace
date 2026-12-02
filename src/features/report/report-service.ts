@@ -67,7 +67,7 @@ export function buildReportMarkdown(
   lines.push(`> 生成时间：${generated.getFullYear()}-${String(generated.getMonth() + 1).padStart(2, "0")}-${String(generated.getDate()).padStart(2, "0")}`);
   lines.push("");
 
-  // 影音
+  // 娱乐
   const media = stats.media;
   const ratingText =
     media.averageRating === null
@@ -76,7 +76,7 @@ export function buildReportMarkdown(
   const typeParts = Object.entries(media.typeDistribution)
     .map(([type, count]) => `${mediaTypeLabel(type)} ${count}`)
     .join(" / ");
-  lines.push("## 🎬 影音");
+  lines.push("## 🎬 娱乐");
   lines.push(`- 新增作品：${media.newWorkCount} 部`);
   lines.push(`- 行为记录：${media.activityCount} 条`);
   lines.push(`- 已完成：${media.completedCount} 条`);

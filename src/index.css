@@ -189,9 +189,9 @@ a {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: var(--space-sm);
-  margin-top: var(--space-section);
-  padding: var(--space-xl) var(--space-lg);
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
   border-radius: var(--radius-lg);
   background: linear-gradient(135deg, var(--color-coral-soft), var(--color-primary-soft));
   box-shadow: var(--shadow-warm);
@@ -207,8 +207,8 @@ a {
   margin: 0;
   font-size: var(--fs-13);
   color: var(--color-ink-2);
-  line-height: 1.7;
-  max-width: 26ch;
+  line-height: 1.5;
+  max-width: 32ch;
 }
 
 .about-card-version {

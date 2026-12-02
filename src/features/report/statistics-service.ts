@@ -115,7 +115,7 @@ export function createStatisticsService(database: LifeTraceDatabase) {
         ],
       );
 
-      // ---- 影音：按行为生效日期归属年份，避免跨年混入 ----
+      // ---- 娱乐：按行为生效日期归属年份，避免跨年混入 ----
       const workById = new Map(works.map((work) => [work.id, work]));
       const yearActivities = activities.filter((activity) =>
         inYear(activityEffectiveDate(activity), year),

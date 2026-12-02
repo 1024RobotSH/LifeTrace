@@ -448,7 +448,7 @@ export default function ArchivePage() {
       <div className="archive-sections" role="tablist" aria-label="档案分类">
         {(
           [
-            ["media", "影音"],
+            ["media", "娱乐"],
             ["knowledge", "知识"],
             ["travel", "旅行"],
           ] as const

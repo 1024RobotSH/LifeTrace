@@ -25,7 +25,7 @@
 | TC-09～TC-10 | 旅行首尾日计入，跨年按开始年份归属        | `archive-services.test.ts` |
 | TC-11       | 多同行人引用与统计                | `archive-services.test.ts` |
 | TC-12～TC-13 | 学习时长和受控领域统计              | `archive-services.test.ts` |
-| Archive UI  | 影音、知识、旅行分区及个人中心领域设置可达    | `App.test.tsx`             |
+| Archive UI  | 娱乐、知识、旅行分区及个人中心领域设置可达    | `App.test.tsx`             |
 
 Phase 2 验证结果：4 个测试文件、15 项测试通过；类型检查、ESLint 和生产构建通过。
 
@@ -89,7 +89,7 @@ Phase 5（5.1–5.5）验证结果：8 个测试文件、39 项测试通过；�
 
 | TC    | 验收点                             | 覆盖方式                                    | 状态 |
 | ----- | ------------------------------- | --------------------------------------- | -- |
-| TC-01 | 新增影音行为关联已有作品 → 作品数不变、行为数 +1     | 🤖 `archive-services.test.ts`           | ✅  |
+| TC-01 | 新增娱乐行为关联已有作品 → 作品数不变、行为数 +1     | 🤖 `archive-services.test.ts`           | ✅  |
 | TC-02 | 同一作品 3 条观看行为 → 作品计 1、次数计 3      | 🤖 `archive-services.test.ts`           | ✅  |
 | TC-03 | 跨年完成行为按所选年份分别统计                 | 🤖 `archive-services.test.ts`           | ✅  |
 | TC-04 | 未评分行为不参与平均分，计入未评分分布             | 🤖 `archive-services.test.ts`           | ✅  |

@@ -107,7 +107,7 @@ export function parseMediaProgress(
     throw new RangeError(
       isBook
         ? "书籍进度应使用“已读 X / 共 Y 页”。"
-        : "影音进度应使用“已看 X / 共 Y 集”。",
+        : "娱乐进度应使用“已看 X / 共 Y 集”。",
     );
   }
 

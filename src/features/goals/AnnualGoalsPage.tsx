@@ -38,7 +38,7 @@ const statusLabels: Record<GoalStatus, string> = {
   paused: "已暂停",
 };
 const sourceOptions = [
-  { value: "mediaActivities", label: "影音行为" },
+  { value: "mediaActivities", label: "娱乐行为" },
   { value: "knowledgeRecords", label: "知识学习" },
   { value: "travelRecords", label: "旅行记录" },
   { value: "eventOccurrences", label: "独立事件" },
@@ -258,7 +258,7 @@ export default function AnnualGoalsPage() {
         <EmojiBadge name="report" className="page-emoji" />
         <div>
           <h1>年度考核</h1>
-          <p>设一个适合自己的小目标，慢慢来就好</p>
+          <p>设一个小目标，慢慢来就好</p>
         </div>
         <Link to="/annual-report" className="report-entry" aria-label="生成年度报告">
           <span aria-hidden="true">📝</span>
@@ -563,7 +563,7 @@ export default function AnnualGoalsPage() {
             selectedSources.includes("mediaActivities") && (
               <div className="goal-filters">
                 <label>
-                  影音类型
+                  娱乐类型
                   <select
                     name="mediaType"
                     defaultValue={
@@ -571,7 +571,7 @@ export default function AnnualGoalsPage() {
                       ""
                     }
                   >
-                    <option value="">全部影音</option>
+                    <option value="">全部娱乐</option>
                     <option value="movie">电影</option>
                     <option value="series">剧集</option>
                     <option value="variety">综艺</option>

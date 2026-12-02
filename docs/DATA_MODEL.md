@@ -66,7 +66,7 @@ Dexie schema 版本与 ZIP 备份 `formatVersion` 是两个独立版本号。
 
 ## Phase 3 事件与目标规则
 
-- `EventDefinition.kind` 区分 `independent` 与 `automatic`。自动事件配置含 `automaticSource`，从影音、知识或旅行记录实时推导日期与次数，不创建 `EventOccurrence`。
+- `EventDefinition.kind` 区分 `independent` 与 `automatic`。自动事件配置含 `automaticSource`，从娱乐、知识或旅行记录实时推导日期与次数，不创建 `EventOccurrence`。
 - 独立事件可配置 `period: { unit, value }` 和天数提醒阈值；月/年周期按日历顺延，目标月没有同日时取月末。提醒仅在应用内计算，不申请系统通知权限。
 - `AnnualGoal.dataSource` 为自动目标时不保存当前进度；手动目标保存 `currentValue`；混合目标只保存 `manualIncrement`，自动值始终从所选档案数据实时计算。
 - 年度目标数量/时间进度按目标值计算；时间记录分钟转换为小时。习惯型目标按日历周、月或季度计算达标周期比例；里程碑目标按已完成阶段比例计算。

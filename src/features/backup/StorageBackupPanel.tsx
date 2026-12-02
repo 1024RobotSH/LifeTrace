@@ -23,7 +23,7 @@ const attachmentService = createAttachmentService(db);
 const STORAGE_WARNING_BYTES = 100 * 1024 * 1024;
 const recordLabels: Record<string, string> = {
   mediaWorks: "作品",
-  mediaActivities: "影音行为",
+  mediaActivities: "娱乐行为",
   knowledgeRecords: "学习记录",
   travelRecords: "旅行",
   cities: "城市",

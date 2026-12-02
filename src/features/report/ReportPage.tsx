@@ -403,7 +403,7 @@ function StatisticsGrid({ stats }: { stats: AnnualStatistics }) {
   const cards = [
     {
       emoji: "🎬",
-      title: "影音",
+      title: "娱乐",
       lines: [
         `新增作品 ${stats.media.newWorkCount} 部`,
         `已完成 ${stats.media.completedCount} 条`,
