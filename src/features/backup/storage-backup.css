@@ -219,11 +219,15 @@
 
 .home-backup-reminder p {
   margin: 0;
+  flex: 1;
+  min-width: 0;
   font-size: var(--fs-13);
 }
 
 .home-backup-reminder a {
   min-height: 44px;
+  flex-shrink: 0;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   padding: 8px 12px;

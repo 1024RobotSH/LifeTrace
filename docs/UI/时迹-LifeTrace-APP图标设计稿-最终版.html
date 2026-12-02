@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>时迹 LifeTrace · APP 图标定稿（A 方案 时光手账）</title>
+<style>
+:root{
+  --orange:#FF9A5B; --orange-d:#F07F3E; --orange-l:#FFF0E5;
+  --coral:#FF7A95; --mint:#3FC9A8; --blue:#5AA9F0;
+  --lemon:#FFC93C; --paper:#FFFFFF; --canvas:#FFF9F3;
+  --ink:#3A2E2A; --ink-2:#6B5B54; --ink-3:#9A8B84;
+  --line:#F0E4DC; --grad-warm:linear-gradient(135deg,#FFA66D,#FF7A95);
+  --shadow-s:0 4px 14px rgba(90,60,45,.08);
+  --shadow-m:0 12px 30px rgba(90,60,45,.12);
+  --shadow-icon:0 20px 44px rgba(90,60,45,.24);
+  --r-lg:20px; --r-md:14px; --r-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--canvas);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;padding:36px 20px 60px}
+.wrap{max-width:1120px;margin:0 auto}
+.hero{background:var(--grad-warm);color:#fff;border-radius:26px;padding:38px 44px;box-shadow:var(--shadow-m);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.12);right:-90px;top:-130px}
+.hero:after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.10);right:130px;bottom:-140px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 14px;font-size:12px;letter-spacing:.6px;font-weight:700}
+.hero h1{font-size:34px;line-height:1.25;margin:14px 0 8px;position:relative}
+.hero p{font-size:15px;opacity:.95;position:relative;max-width:680px}
+.hero-meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;font-size:13px;position:relative}
+.hero-meta b{display:block;font-size:16px}
+.hero-meta span{opacity:.9}
+section{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px 32px;margin-top:22px;box-shadow:var(--shadow-s)}
+h2{font-size:20px;display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.sub{color:var(--ink-2);font-size:13px;margin-bottom:20px}
+.story{display:grid;grid-template-columns:300px 1fr;gap:34px;align-items:center}
+.icon-hero{background:var(--canvas);border-radius:24px;padding:26px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.icon-hero img{width:236px;height:236px;border-radius:52px;box-shadow:var(--shadow-icon)}
+.icon-hero small{color:var(--ink-3);font-size:12px}
+.elements{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.el{background:var(--canvas);border-radius:var(--r-md);padding:18px}
+.el .em{font-size:26px;line-height:1}
+.el h3{font-size:14px;margin:10px 0 6px}
+.el p{font-size:12px;color:var(--ink-2)}
+.quote{margin-top:16px;padding:14px 18px;border-left:4px solid var(--orange);background:var(--orange-l);border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:13px;color:var(--ink-2)}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--ink-3);font-size:12px;font-weight:600}
+td code{background:var(--canvas);border-radius:5px;padding:2px 6px;font-size:12px;color:var(--orange-d)}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:8px;border:1px solid rgba(0,0,0,.06)}
+.geo{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.geo div{background:var(--canvas);border-radius:var(--r-sm);padding:12px 14px;font-size:12px;color:var(--ink-2)}
+.geo b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.devices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.dev-card{background:var(--canvas);border-radius:var(--r-md);padding:18px;text-align:center}
+.dev-card h3{font-size:13px;margin-bottom:14px}
+.phone{width:184px;height:250px;border-radius:26px;background:linear-gradient(160deg,#CFE9F7,#F3DCE2);margin:0 auto;padding:22px 16px;box-shadow:0 8px 20px rgba(90,60,45,.14)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}
+.app{text-align:center}
+.app img{width:38px;height:38px;border-radius:10px;display:block;margin:0 auto;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.app .ph{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:center;font-size:19px;margin:0 auto;box-shadow:0 3px 8px rgba(0,0,0,.08)}
+.app span{font-size:9px;color:#4B5563;display:block;margin-top:3px}
+.dark{background:linear-gradient(160deg,#2E3440,#4A3E52)}
+.dark .app span{color:#E5E7EB}
+.sizes{display:flex;align-items:flex-end;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:18px}
+.sz{text-align:center}
+.sz img{display:block;border-radius:22%;box-shadow:var(--shadow-s)}
+.sz small{font-size:11px;color:var(--ink-3);display:block;margin-top:6px}
+.mask{display:grid;grid-template-columns:250px 1fr;gap:30px;align-items:center}
+.mask-art{width:250px;height:250px;border-radius:50%;overflow:hidden;position:relative;background:var(--orange);box-shadow:var(--shadow-m)}
+.mask-art img{width:100%;height:100%;display:block}
+.mask-art .safe{position:absolute;inset:10%;border:2px dashed rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 0 9999px rgba(40,30,25,.34)}
+.mask-art .tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-size:11px;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:999px}
+.mask ul{font-size:13px;color:var(--ink-2);padding-left:18px}
+.mask li{margin:7px 0}
+pre{background:#2E3440;color:#E8E2DA;border-radius:var(--r-md);padding:20px 22px;font-size:12px;line-height:1.7;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.files{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:12px}
+.files div{background:var(--canvas);border-radius:var(--r-sm);padding:12px 14px}
+.files b{display:block;font-size:13px;margin-bottom:5px}
+.files code{color:var(--orange-d)}
+.footer{text-align:center;color:var(--ink-3);font-size:12px;margin-top:30px;line-height:1.9}
+@media(max-width:820px){.story,.spec,.mask{grid-template-columns:1fr}.elements,.devices,.files{grid-template-columns:1fr}.hero h1{font-size:26px}section{padding:22px 18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <span class="badge">🏆 FINAL · 最终定稿</span>
+  <h1>时迹 LifeTrace · APP 图标定稿</h1>
+  <p>A 方案「时光手账」正式定稿。手账本承载"生活档案"，时钟表达"时间轨迹"，暖橙渐变与首页年度进度卡同源——一眼认出这是时迹。</p>
+  <div class="hero-meta">
+    <div><b>v1.0 FINAL</b><span>定稿版本</span></div>
+    <div><b>2026-12-01</b><span>定稿日期</span></div>
+    <div><b>1024 × 1024</b><span>矢量母版 / 4x 超采样</span></div>
+    <div><b>27 个资源</b><span>标准定稿包</span></div>
+  </div>
+</div>
+
+<section>
+  <h2>🎨 定稿呈现</h2>
+  <p class="sub">圆角 squircle 224px · 粗轮廓 · 柔和投影 · 小尺寸下主体仍清晰可辨</p>
+  <div class="story">
+    <div class="icon-hero">
+      <img src="assets/app-icons/final/icon-1024.png" alt="时迹 APP 图标定稿：时光手账">
+      <small>icon-1024.png · App Store 母版</small>
+    </div>
+    <div>
+      <div class="elements">
+        <div class="el"><div class="em">📖</div><h3>手账本</h3><p>生活档案的载体，内页横线与装订环强化"记录"意象。</p></div>
+        <div class="el"><div class="em">🕐</div><h3>时钟</h3><p>叠放于右上，直指"时间轨迹"，与产品名称呼应。</p></div>
+        <div class="el"><div class="em">✨</div><h3>星星点缀</h3><p>柠檬黄小星在左上与右下，延续轻松活泼的手账气质。</p></div>
+      </div>
+      <div class="quote">💡 定稿理由：三套方案中，A 方案同时覆盖"记录"与"时间"双定位，且配色与主界面 Hero 卡使用同一条暖橙渐变，装入桌面后与 APP 内部视觉自然连续。</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>🔑 设计规格与令牌对照</h2>
+  <p class="sub">所有色值取自 DESIGN.md v1.1 令牌体系；SVG 母版为矢量单一事实来源，PNG 由 4x 超采样光栅化。</p>
+  <div class="spec">
+    <table>
+      <tr><th>令牌</th><th>色值</th><th>图标中的用途</th></tr>
+      <tr><td><code>--grad-warm</code></td><td><span class="swatch" style="background:linear-gradient(135deg,#FFA66D,#FF7A95)"></span>#FFA66D → #FF7A95</td><td>背景渐变</td></tr>
+      <tr><td><code>--orange</code></td><td><span class="swatch" style="background:#FF9A5B"></span>#FF9A5B</td><td>时钟刻度</td></tr>
+      <tr><td><code>--orange-d</code></td><td><span class="swatch" style="background:#F07F3E"></span>#F07F3E</td><td>手账封面与描边、指针</td></tr>
+      <tr><td><code>--lemon</code></td><td><span class="swatch" style="background:#FFC93C"></span>#FFC93C</td><td>星星点缀</td></tr>
+      <tr><td><code>--paper</code></td><td><span class="swatch" style="background:#FFFFFF"></span>#FFFFFF</td><td>内页与表盘</td></tr>
+      <tr><td><code>--orange-l</code></td><td><span class="swatch" style="background:#FFF0E5"></span>#FFF0E5</td><td>内页横线</td></tr>
+    </table>
+    <div>
+      <div class="geo">
+        <div><b>224px</b>squircle 圆角（1024 画布）</div>
+        <div><b>22px</b>时钟描边宽度</div>
+        <div><b>0 20 26 / 30%</b>投影偏移·模糊·透明度</div>
+        <div><b>sRGB / RGBA</b>色彩空间与透明通道</div>
+      </div>
+      <div class="quote">🚫 约束：不得修改渐变方向、色值与圆角比例；如需衍生深色模式图标，应单独新增资源，不覆盖定稿母版。</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>📱 真机效果预览</h2>
+  <p class="sub">桌面图标栅格中的实际观感（中间为时迹，其余为示意占位）</p>
+  <div class="devices">
+    <div class="dev-card">
+      <h3>浅色壁纸 · iOS 风格</h3>
+      <div class="phone"><div class="grid">
+        <div class="app"><div class="ph">📷</div><span>相机</span></div><div class="app"><div class="ph">💬</div><span>信息</span></div><div class="app"><div class="ph">🎵</div><span>音乐</span></div>
+        <div class="app"><div class="ph">🌤️</div><span>天气</span></div><div class="app"><img src="assets/app-icons/final/icon-120.png" alt="时迹"><span>时迹</span></div><div class="app"><div class="ph">🧭</div><span>地图</span></div>
+        <div class="app"><div class="ph">📝</div><span>备忘</span></div><div class="app"><div class="ph">⚙️</div><span>设置</span></div><div class="app"><div class="ph">🗂️</div><span>文件</span></div>
+      </div></div>
+    </div>
+    <div class="dev-card">
+      <h3>深色壁纸 · Android 风格</h3>
+      <div class="phone dark"><div class="grid">
+        <div class="app"><div class="ph">📷</div><span>相机</span></div><div class="app"><div class="ph">💬</div><span>信息</span></div><div class="app"><div class="ph">🎵</div><span>音乐</span></div>
+        <div class="app"><div class="ph">🌤️</div><span>天气</span></div><div class="app"><img src="assets/app-icons/final/maskable-icon-192.png" alt="时迹 maskable"><span>时迹</span></div><div class="app"><div class="ph">🧭</div><span>地图</span></div>
+        <div class="app"><div class="ph">📝</div><span>备忘</span></div><div class="app"><div class="ph">⚙️</div><span>设置</span></div><div class="app"><div class="ph">🗂️</div><span>文件</span></div>
+      </div></div>
+    </div>
+    <div class="dev-card">
+      <h3>尺寸梯度 · 16 → 512px</h3>
+      <div style="background:var(--canvas);border-radius:var(--r-md);padding:26px 12px;height:250px;display:flex;align-items:center;justify-content:center">
+        <div class="sizes">
+          <div class="sz"><img src="assets/app-icons/final/favicon-16.png" width="16" height="16" alt="16"><small>16</small></div>
+          <div class="sz"><img src="assets/app-icons/final/icon-29.png" width="29" height="29" alt="29"><small>29</small></div>
+          <div class="sz"><img src="assets/app-icons/final/icon-40.png" width="40" height="40" alt="40"><small>40</small></div>
+          <div class="sz"><img src="assets/app-icons/final/icon-60.png" width="60" height="60" alt="60"><small>60</small></div>
+          <div class="sz"><img src="assets/app-icons/final/icon-120.png" width="120" height="120" alt="120"><small>120</small></div>
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--ink-3);margin-top:10px">最小 16px 仅作浏览器标签图标，主体轮廓仍可辨</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>⭕ Android Maskable 安全区</h2>
+  <p class="sub">系统会把图标裁切成圆形/水滴/方形，主体需收进中心 80% 安全圈内</p>
+  <div class="mask">
+    <div class="mask-art">
+      <img src="assets/app-icons/final/maskable-icon-512.png" alt="maskable 图标">
+      <div class="safe"></div>
+      <div class="tag">80% 安全区</div>
+    </div>
+    <ul>
+      <li><b>满铺底色</b>：maskable 版本使用实色背景，无透明角，避免裁切后露白。</li>
+      <li><b>主体内收</b>：手账本与时钟整体位于中心 80% 直径范围内，任意裁切形状均不裁掉关键元素。</li>
+      <li><b>成对提供</b>：PWA manifest 中同时声明普通 <code>any</code> 图标与 <code>maskable</code> 图标，由系统按场景选择。</li>
+      <li><b>命名</b>：<code>maskable-icon-192.png</code> / <code>maskable-icon-512.png</code> 为必配，另附 48/72/96 供 Android 工程使用。</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>📐 全尺寸清单</h2>
+  <p class="sub">17 个常规尺寸 + 5 个 maskable + 3 个 favicon + 别名 + SVG 母版</p>
+  <table>
+    <tr><th>平台</th><th>尺寸</th><th>文件名</th><th>用途</th></tr>
+    <tr><td>App Store</td><td>1024</td><td><code>icon-1024.png</code></td><td>商店图标 / 母版</td></tr>
+    <tr><td>iOS</td><td>180 / 167 / 152 / 120</td><td><code>icon-180/167/152/120.png</code></td><td>iPhone / iPad 主屏</td></tr>
+    <tr><td>iOS</td><td>87 / 80 / 76 / 60 / 58 / 40 / 29</td><td><code>icon-*.png</code></td><td>Spotlight / 设置 / 通知</td></tr>
+    <tr><td>Android</td><td>512 / 192 / 96 / 72 / 48</td><td><code>icon-*.png</code></td><td>启动器 / 快捷方式</td></tr>
+    <tr><td>Android Adaptive</td><td>512 / 192 / 96 / 72 / 48</td><td><code>maskable-icon-*.png</code></td><td>自适应图标（安全区版）</td></tr>
+    <tr><td>PWA</td><td>192 / 512</td><td><code>icon-192.png</code> / <code>icon-512.png</code></td><td>manifest 必填</td></tr>
+    <tr><td>Web</td><td>16 / 32 / 48</td><td><code>favicon-*.png</code></td><td>浏览器标签 / 书签</td></tr>
+    <tr><td>iOS 别名</td><td>180</td><td><code>apple-touch-icon.png</code></td><td>添加到主屏</td></tr>
+    <tr><td>矢量</td><td>任意</td><td><code>icon.svg</code></td><td>Figma 导入编辑 / 未来重导出</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>🧩 开发接入</h2>
+  <p class="sub">PWA manifest 片段（路径按实际部署根路径调整）</p>
+  <pre>{
+  "name": "时迹 LifeTrace",
+  "short_name": "时迹",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF9F3",
+  "theme_color": "#FF9A5B",
+  "icons": [
+    { "src": "/assets/app-icons/final/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/app-icons/final/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/app-icons/final/maskable-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/app-icons/final/maskable-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/app-icons/final/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}</pre>
+  <p class="sub" style="margin-top:18px">HTML head 引用</p>
+  <pre>&lt;link rel="apple-touch-icon" href="/assets/app-icons/final/apple-touch-icon.png"&gt;
+&lt;link rel="icon" type="image/png" sizes="32x32" href="/assets/app-icons/final/favicon-32.png"&gt;
+&lt;link rel="icon" type="image/png" sizes="16x16" href="/assets/app-icons/final/favicon-16.png"&gt;
+&lt;link rel="manifest" href="/manifest.webmanifest"&gt;</pre>
+  <div class="files" style="margin-top:18px">
+    <div><b>📦 定稿资源目录</b><code>assets/app-icons/final/</code><br>27 个文件，可直接复制进工程</div>
+    <div><b>🎨 矢量母版</b><code>final/icon.svg</code><br>可导入 Figma 继续编辑</div>
+    <div><b>📄 历史方案</b><code>A/B/C-*</code> 与 <code>master-*</code><br>保留作设计过程存档，非交付项</div>
+  </div>
+</section>
+
+<div class="footer">
+  🏆 时迹 LifeTrace · APP 图标 A 方案「时光手账」定稿 v1.0<br>
+  配色遵循 DESIGN.md v1.1 · 视觉规范遵循 PRD v1.5 §9.1 与 §17.3 · 2026-12-01
+</div>
+
+</div>
+</body>
+</html>

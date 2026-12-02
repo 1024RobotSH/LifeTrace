@@ -76,3 +76,11 @@
 - **交付文档**：新增 `docs/USER_GUIDE.md`（功能说明 / 备份恢复 / iPhone 加主屏 / 常见问题）、`docs/IPHONE_TEST_CHECKLIST.md`（TC-39～43 + 16.1 性能指标，待用户真机回填）、`docs/KNOWN_LIMITS.md`（9 条已知限制 + 后续规划方向）。
 - 实际部署由用户执行（GitHub Settings 配 Pages 源 + 推送 main），Agent 已确保 `.github/workflows/deploy.yml`（typecheck → lint → test → build → upload-pages-artifact → deploy-pages@v4）与路径配置正确。
 - 已通过：类型检查、ESLint、9 个测试文件共 44 项测试、生产构建及 PWA 资源生成。
+## Phase 6 收尾：iPhone 实机反馈修复
+
+- 用户已在 `docs/IPHONE_TEST_CHECKLIST.md` 回填 iPhone 16 / iOS 27.3 实机结果：TC-39～TC-43 全部通过，PRD 16.1 五项性能指标全部达标（冷启动 2s / 滚动无卡顿 / 保存 1s / 统计 0.5s / ZIP 备份 8s），emoji 渲染正常。`docs/TEST_PLAN.md` Phase 6 矩阵汇总已同步为「56 条全部通过」。
+- 修复实机反馈的 2 个轻微 UI 问题（窄屏文字换行）：
+  - 总览页「去备份」：`.home-backup-reminder p` 加 `flex:1; min-width:0`，`.home-backup-reminder a` 加 `flex-shrink:0; white-space:nowrap`（`src/features/backup/storage-backup.css`）。
+  - 年度考核页「年度报告」：`.report-entry` 加 `flex-shrink:0; white-space:nowrap`（`src/features/report/report.css`）。
+  - 两处均为 flex 容器中按钮被相邻长文案挤压所致，修复纯 CSS、走令牌、无硬编码，通过 TC-56 一致性测试。
+- 已通过：ESLint、9 个测试文件共 44 项测试。
