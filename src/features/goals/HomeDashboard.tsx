@@ -5,8 +5,11 @@ import { EmptyState } from "../../components/delight/EmptyState";
 import { CelebrationBurst } from "../../components/delight/CelebrationBurst";
 import { DelightToast } from "../../components/delight/DelightToast";
 import { db } from "../../db/database";
+import { createRepositories } from "../../db/repositories";
+import type { MediaType } from "../../db/models";
 import { emotionalCopy } from "../../emotion";
-import { formatLocalDate } from "../../utils/date";
+import type { EmojiKey } from "../../emotion";
+import { differenceInLocalDays, formatLocalDate } from "../../utils/date";
 import {
   createCadenceService,
   type CadenceEvent,
@@ -14,18 +17,115 @@ import {
 import { createBackupService } from "../backup/backup-service";
 import { createGoalService, type AnnualGoalSummary } from "./goal-service";
 
+const repositories = createRepositories(db);
 const cadenceService = createCadenceService(db);
 const backupService = createBackupService(db);
 const goalService = createGoalService(db);
 const BACKUP_REMINDER_AGE = 30 * 24 * 60 * 60 * 1000;
 
+type RecentActivity = {
+  id: string;
+  title: string;
+  category: string;
+  date: string;
+  icon: EmojiKey;
+  iconTone: "orange" | "mint" | "blue" | "lemon";
+};
+
+const mediaLabels: Record<MediaType, string> = {
+  movie: "电影",
+  series: "剧集",
+  variety: "综艺",
+  documentary: "纪录片",
+  book: "书籍",
+};
+
 function getError(error: unknown): string {
   return error instanceof Error ? error.message : emotionalCopy.loadRetry;
+}
+
+async function loadRecentActivities(): Promise<RecentActivity[]> {
+  const [works, activities, knowledge, trips, definitions, occurrences] =
+    await Promise.all([
+      repositories.mediaWorks.getAll(),
+      repositories.mediaActivities.getAll(),
+      repositories.knowledgeRecords.getAll(),
+      repositories.travelRecords.getAll(),
+      repositories.eventDefinitions.getAll(),
+      repositories.eventOccurrences.getAll(),
+    ]);
+
+  const worksById = new Map(works.map((work) => [work.id, work]));
+  const definitionsById = new Map(
+    definitions.map((definition) => [definition.id, definition]),
+  );
+  const items: RecentActivity[] = [];
+
+  for (const activity of activities) {
+    const date = activity.completionDate ?? activity.startDate;
+    if (!date) continue;
+    const work = worksById.get(activity.workId);
+    items.push({
+      id: `media-${activity.id}`,
+      title: work?.name ?? "影音记录",
+      category: work ? mediaLabels[work.type] : "影音",
+      date,
+      icon: work?.type === "book" ? "book" : "movie",
+      iconTone: "orange",
+    });
+  }
+
+  for (const record of knowledge) {
+    items.push({
+      id: `knowledge-${record.id}`,
+      title: record.title,
+      category: "专业知识",
+      date: record.studyDate,
+      icon: "knowledge",
+      iconTone: "mint",
+    });
+  }
+
+  for (const trip of trips) {
+    items.push({
+      id: `travel-${trip.id}`,
+      title: trip.name || "旅行足迹",
+      category: "旅行",
+      date: trip.startDate,
+      icon: "travel",
+      iconTone: "blue",
+    });
+  }
+
+  for (const occurrence of occurrences) {
+    const definition = definitionsById.get(occurrence.eventDefinitionId);
+    items.push({
+      id: `event-${occurrence.id}`,
+      title: definition?.name ?? "关键事件",
+      category: "关键事件",
+      date: occurrence.occurrenceDate,
+      icon: definition?.iconKey ?? "cadence",
+      iconTone: "lemon",
+    });
+  }
+
+  return items
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 5);
+}
+
+function formatRecentDate(date: string): string {
+  const daysAgo = differenceInLocalDays(date, formatLocalDate());
+  if (daysAgo === 0) return "今天";
+  if (daysAgo === 1) return "昨天";
+  const [, month, day] = date.split("-");
+  return `${Number(month)}月${Number(day)}日`;
 }
 
 export default function HomeDashboard() {
   const [events, setEvents] = useState<CadenceEvent[]>([]);
   const [summary, setSummary] = useState<AnnualGoalSummary>();
+  const [recentActivities, setRecentActivities] = useState<RecentActivity[]>([]);
   const [backupReminder, setBackupReminder] = useState(true);
   const [loading, setLoading] = useState(true);
   const [busyEventId, setBusyEventId] = useState("");
@@ -38,13 +138,16 @@ export default function HomeDashboard() {
   const reload = useCallback(async () => {
     setLoading(true);
     try {
-      const [nextEvents, nextSummary, nextBackupAt] = await Promise.all([
-        cadenceService.listEvents({ homeOnly: true }),
-        goalService.getSummary(year),
-        backupService.getLastBackupAt(),
-      ]);
+      const [nextEvents, nextSummary, nextBackupAt, nextRecentActivities] =
+        await Promise.all([
+          cadenceService.listEvents({ homeOnly: true }),
+          goalService.getSummary(year),
+          backupService.getLastBackupAt(),
+          loadRecentActivities(),
+        ]);
       setEvents(nextEvents);
       setSummary(nextSummary);
+      setRecentActivities(nextRecentActivities);
       setBackupReminder(
         nextBackupAt === null ||
           Date.now() - nextBackupAt > BACKUP_REMINDER_AGE,
@@ -63,6 +166,22 @@ export default function HomeDashboard() {
   }, [reload]);
 
   const currentProgress = summary?.overallProgress ?? null;
+  const now = new Date();
+  const greeting =
+    now.getHours() < 11
+      ? "早上好"
+      : now.getHours() < 18
+        ? "下午好"
+        : "晚上好";
+  const greetingEmoji = now.getHours() < 18 ? "☀️" : "🌙";
+  const todayLabel = new Intl.DateTimeFormat("zh-CN", {
+    month: "long",
+    day: "numeric",
+  }).format(now);
+  const weekdayLabel = new Intl.DateTimeFormat("zh-CN", {
+    weekday: "long",
+  }).format(now);
+
   useEffect(() => {
     const previous = prevProgressRef.current;
     if (
@@ -95,16 +214,13 @@ export default function HomeDashboard() {
 
   return (
     <main className="page-shell phase3-page home-dashboard">
-      <header className="page-header">
-        <EmojiBadge name="home" className="page-emoji" />
-        <div>
-          <h1>总览</h1>
-          <p>
-            {new Date().getHours() < 18
-              ? "今天也为自己留一点时间吧 ☀️"
-              : "今天也辛苦啦，记下生活的小片段吧 🌙"}
-          </p>
-        </div>
+      <header className="home-greeting">
+        <h1>
+          {greeting} <span aria-hidden="true">{greetingEmoji}</span>
+        </h1>
+        <p>
+          {todayLabel} · {weekdayLabel} · 今天想记录点什么呢？
+        </p>
       </header>
       {error && (
         <p className="phase3-message error" role="alert">
@@ -165,6 +281,28 @@ export default function HomeDashboard() {
             )}
           </section>
 
+          <section className="home-shortcuts">
+            <h2>快速记录</h2>
+            <div>
+              <Link to="/archive">
+                <span className="home-shortcut-icon orange">🎬</span>
+                <span>影音</span>
+              </Link>
+              <Link to="/archive">
+                <span className="home-shortcut-icon mint">🧠</span>
+                <span>知识</span>
+              </Link>
+              <Link to="/archive">
+                <span className="home-shortcut-icon blue">✈️</span>
+                <span>旅行</span>
+              </Link>
+              <Link to="/cadence">
+                <span className="home-shortcut-icon lemon">⏰</span>
+                <span>事件</span>
+              </Link>
+            </div>
+          </section>
+
           <section className="home-events-section">
             <div className="home-section-heading">
               <div>
@@ -180,7 +318,11 @@ export default function HomeDashboard() {
                     className="home-event-card"
                     key={event.definition.id}
                   >
-                    <EmojiBadge name={event.definition.iconKey} decorative />
+                    <EmojiBadge
+                      name={event.definition.iconKey}
+                      decorative
+                      className="home-event-icon"
+                    />
                     <div className="home-event-copy">
                       <strong>{event.definition.name}</strong>
                       <span>
@@ -229,14 +371,40 @@ export default function HomeDashboard() {
             )}
           </section>
 
-          <section className="home-shortcuts">
-            <h2>快速记录</h2>
-            <div>
-              <Link to="/archive">娱乐 / 阅读</Link>
-              <Link to="/archive">专业学习</Link>
-              <Link to="/archive">旅行足迹</Link>
-              <Link to="/cadence">关键事件</Link>
+          <section className="home-recent-section">
+            <div className="home-section-heading">
+              <div>
+                <EmojiBadge name="archive" decorative />
+                <h2>近期动态</h2>
+              </div>
+              <Link to="/archive">全部</Link>
             </div>
+            {recentActivities.length ? (
+              <div className="home-recent-list">
+                {recentActivities.map((activity) => (
+                  <article className="home-recent-item" key={activity.id}>
+                    <EmojiBadge
+                      name={activity.icon}
+                      decorative
+                      className={`home-recent-icon ${activity.iconTone}`}
+                    />
+                    <div className="home-recent-copy">
+                      <strong>{activity.title}</strong>
+                      <span>
+                        {formatRecentDate(activity.date)} · {activity.category}
+                      </span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                variant="empty"
+                size="sm"
+                title="最近还没有新记录"
+                description="记下一个生活片段，它就会出现在这里。"
+              />
+            )}
           </section>
           {backupReminder && (
             <aside className="home-backup-reminder">

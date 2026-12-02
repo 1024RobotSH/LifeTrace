@@ -13,7 +13,7 @@
 
 React + TypeScript + Vite，数据存于浏览器 IndexedDB，零外部依赖的 PWA。
 
-- 设计令牌与组件规范：[`docs/DESIGN.md`](docs/DESIGN.md)
+- UI 页面、布局与视觉规范：[`docs/UI/时迹-LifeTrace-UI设计稿-v1.0.html`](docs/UI/时迹-LifeTrace-UI设计稿-v1.0.html)
 - 需求与情感化规范：[`docs/PRD.md`](docs/PRD.md)
 - 架构与数据模型：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) / [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md)
 - 决策记录：[`docs/DECISIONS.md`](docs/DECISIONS.md)

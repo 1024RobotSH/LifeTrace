@@ -31,9 +31,9 @@ function stripComments(text: string): string {
     .replace(/(^|[^:])\/\/[^\n]*/g, "$1");
 }
 
-describe("TC-56: 视觉令牌与 DESIGN.md 一致性（禁止硬编码色值）", () => {
+describe("TC-56: 视觉令牌与 UI 设计稿一致性（禁止硬编码色值）", () => {
   const tokensCss = readFile("src/styles/tokens.css");
-  const designMd = readFile("docs/DESIGN.md");
+  const designHtml = readFile("docs/UI/时迹-LifeTrace-UI设计稿-v1.0.html");
 
   const tokens: Record<string, string> = {};
   const rootMatch = tokensCss.match(/:root\s*\{([\s\S]*?)\}/);
@@ -45,54 +45,52 @@ describe("TC-56: 视觉令牌与 DESIGN.md 一致性（禁止硬编码色值）"
     }
   }
 
-  it("tokens.css :root 含完整颜色/字号/圆角/间距/阴影令牌", () => {
+  const designRoot = designHtml.match(/:root\s*\{([\s\S]*?)\}/)?.[1] ?? "";
+  const designTokens: Record<string, string> = {};
+  const designRe = /(--[\w-]+)\s*:\s*([^;]+);/g;
+  let designMatch: RegExpExecArray | null;
+  while ((designMatch = designRe.exec(designRoot)) !== null) {
+    designTokens[designMatch[1]] = designMatch[2]
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .trim();
+  }
+
+  it("tokens.css 保留设计稿规定的基础画布、字号和圆角", () => {
     expect(Object.keys(tokens).length).toBeGreaterThan(40);
-    expect(tokens["--color-primary"]).toBe("#ff9a5b");
-    expect(tokens["--fs-13"]).toBe("13px");
+    expect(tokens["--color-primary"]).toBe(
+      designTokens["--orange"].toLowerCase(),
+    );
+    expect(tokens["--color-mint"]).toBe(designTokens["--mint"].toLowerCase());
+    expect(tokens["--color-blue"]).toBe(designTokens["--blue"].toLowerCase());
+    expect(tokens["--fs-13"]).toBe(designTokens["--fs-13"]);
     expect(tokens["--radius-lg"]).toBe("20px");
     expect(tokens["--space-md"]).toBe("12px");
     expect(tokens["--shadow-warm"]).toMatch(/rgba?\(/);
   });
 
-  it("正文字号令牌与 DESIGN.md 字号表一一对应且值一致", () => {
-    const table: Record<string, string> = {};
-    const re = /\|\s*`(--fs-\d+)`\s*\|\s*(\d+px)\s*\|/g;
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(designMd)) !== null) {
-      table[m[1]] = m[2];
-    }
-    expect(Object.keys(table).length).toBeGreaterThanOrEqual(13);
-    for (const [name, value] of Object.entries(table)) {
-      expect(tokens[name], `${name} 应为 ${value}`).toBe(value);
+  it("展示字号与设计稿中的插画刻度一致", () => {
+    for (const name of ["--fs-art-md", "--fs-art-lg", "--fs-art-xl", "--fs-art-2xl"]) {
+      expect(tokens[name], `${name} 应与设计稿一致`).toBe(designTokens[name]);
     }
   });
 
-  it("展示字号令牌与 DESIGN.md 描述一致", () => {
-    const expected: Record<string, string> = {
-      "--fs-art-md": "25px",
-      "--fs-art-lg": "60px",
-      "--fs-art-xl": "76px",
-      "--fs-art-2xl": "82px",
+  it("设计稿定义的色彩令牌在运行时主题中有对应值", () => {
+    const aliases: Record<string, string> = {
+      "--orange": "--color-primary",
+      "--mint": "--color-mint",
+      "--blue": "--color-blue",
+      "--coral": "--color-coral",
+      "--lemon": "--color-lemon",
+      "--cream": "--color-canvas",
+      "--paper": "--color-surface",
+      "--ink": "--color-ink",
+      "--ink-2": "--color-ink-2",
     };
-    for (const [name, value] of Object.entries(expected)) {
-      expect(tokens[name], `${name} 应为 ${value}`).toBe(value);
+    for (const [designName, runtimeName] of Object.entries(aliases)) {
+      expect(tokens[runtimeName], `${runtimeName} 应映射至 ${designName}`).toBe(
+        designTokens[designName].toLowerCase(),
+      );
     }
-  });
-
-  it("DESIGN.md 引用的 {colors.*} 令牌在 tokens.css 均有定义（shadow 例外映射到 --shadow-*）", () => {
-    const refs = new Set<string>();
-    const re = /\{colors\.([\w-]+)\}/g;
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(designMd)) !== null) {
-      refs.add(m[1]);
-    }
-    expect(refs.size).toBeGreaterThan(15);
-    const missing: string[] = [];
-    for (const name of refs) {
-      const key = name.startsWith("shadow-") ? `--${name}` : `--color-${name}`;
-      if (!(key in tokens)) missing.push(key);
-    }
-    expect(missing, `缺失令牌: ${missing.join(", ")}`).toEqual([]);
   });
 
   it("源码 css/tsx 无硬编码十六进制或 rgb()/rgba() 色值（tokens.css 除外）", () => {

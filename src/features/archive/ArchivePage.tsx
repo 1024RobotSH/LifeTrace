@@ -45,6 +45,14 @@ const mediaTypeLabels: Record<MediaType, string> = {
   book: "书籍",
 };
 
+const mediaTypeIcons: Record<MediaType, string> = {
+  movie: "🎬",
+  series: "📺",
+  variety: "🎤",
+  documentary: "🎥",
+  book: "📖",
+};
+
 const mediaStatusLabels: Record<MediaActivity["status"], string> = {
   planned: "计划中",
   "in-progress": "进行中",
@@ -432,6 +440,35 @@ export default function ArchivePage() {
   const selectedActivities = activities.filter(
     (activity) => activity.workId === selectedWorkId,
   );
+  const archiveCategories = [
+    {
+      id: "media" as const,
+      accessibleLabel: "娱乐",
+      title: "影音与阅读",
+      description: "电影 · 剧集 · 综艺 · 纪录片 · 书籍",
+      count: `${works.length} 部作品`,
+      icon: "🎬",
+      tone: "orange",
+    },
+    {
+      id: "knowledge" as const,
+      accessibleLabel: "知识",
+      title: "专业知识",
+      description: `${knowledge.length} 条记录`,
+      count: "学习与成长",
+      icon: "🧠",
+      tone: "mint",
+    },
+    {
+      id: "travel" as const,
+      accessibleLabel: "旅行",
+      title: "旅行足迹",
+      description: `${travelStats?.uniqueCityCount ?? 0} 座城市`,
+      count: `${trips.length} 段旅程`,
+      icon: "✈️",
+      tone: "blue",
+    },
+  ];
 
   return (
     <main className="page-shell archive-page">
@@ -445,28 +482,40 @@ export default function ArchivePage() {
         </div>
       </header>
 
+      <label className="archive-search">
+        <span aria-hidden="true">🔍</span>
+        <span className="sr-only">搜索档案</span>
+        <input
+          aria-label="搜索档案"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="搜索作品、城市、知识点…"
+        />
+      </label>
+
       <div className="archive-sections" role="tablist" aria-label="档案分类">
-        {(
-          [
-            ["media", "娱乐"],
-            ["knowledge", "知识"],
-            ["travel", "旅行"],
-          ] as const
-        ).map(([id, label]) => (
+        {archiveCategories.map((category) => (
           <button
-            key={id}
+            key={category.id}
             role="tab"
-            aria-selected={section === id}
+            aria-label={category.accessibleLabel}
+            aria-selected={section === category.id}
             className={
-              section === id ? "archive-section active" : "archive-section"
+              `archive-section ${category.tone}${section === category.id ? " active" : ""}`
             }
             onClick={() => {
-              setSection(id);
-              setQuery("");
+              setSection(category.id);
               setForm("");
             }}
           >
-            {label}
+            <span className="archive-category-icon" aria-hidden="true">
+              {category.icon}
+            </span>
+            <span className="archive-category-copy">
+              <strong>{category.title}</strong>
+              <small>{category.description}</small>
+            </span>
+            <span className="archive-category-count">{category.count}</span>
           </button>
         ))}
       </div>
@@ -483,34 +532,9 @@ export default function ArchivePage() {
         </p>
       ) : (
         <>
-          {section !== "travel" && (
-            <label className="archive-search">
-              <span className="sr-only">搜索档案</span>
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="搜索你的档案"
-              />
-            </label>
-          )}
-
           {section === "media" && (
             <section className="archive-section-content">
               <div className="archive-toolbar">
-                <select
-                  aria-label="作品类型"
-                  value={mediaTypeFilter}
-                  onChange={(event) =>
-                    setMediaTypeFilter(event.target.value as MediaType | "")
-                  }
-                >
-                  <option value="">全部类型</option>
-                  {Object.entries(mediaTypeLabels).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
                 <button
                   className="primary-button"
                   onClick={() => {
@@ -520,6 +544,30 @@ export default function ArchivePage() {
                 >
                   新增作品
                 </button>
+              </div>
+              <div className="archive-type-chips" role="group" aria-label="作品类型">
+                <button
+                  type="button"
+                  aria-pressed={!mediaTypeFilter}
+                  className={mediaTypeFilter ? "" : "active"}
+                  onClick={() => setMediaTypeFilter("")}
+                >
+                  全部
+                </button>
+                {Object.entries(mediaTypeLabels).map(([value, label]) => {
+                  const type = value as MediaType;
+                  return (
+                    <button
+                      type="button"
+                      key={type}
+                      aria-pressed={mediaTypeFilter === type}
+                      className={mediaTypeFilter === type ? "active" : ""}
+                      onClick={() => setMediaTypeFilter(type)}
+                    >
+                      {mediaTypeIcons[type]} {label}
+                    </button>
+                  );
+                })}
               </div>
 
               {form === "work" && (
@@ -1053,14 +1101,6 @@ export default function ArchivePage() {
                 <span>座城市</span>
               </div>
               <div className="archive-toolbar">
-                <label className="archive-search">
-                  <span className="sr-only">搜索旅行记录</span>
-                  <input
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder="搜索旅程、城市或景点"
-                  />
-                </label>
                 <select
                   aria-label="旅行范围筛选"
                   value={travelScopeFilter}

@@ -30,29 +30,90 @@
 
 .archive-sections {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-sm);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   margin-bottom: var(--space-lg);
-  padding: var(--space-xs);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-warm-sm);
 }
 
 .archive-section {
-  min-height: 44px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-ink-2);
-  font-size: var(--fs-14);
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 112px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-lg);
+  padding: 14px;
   font-weight: 600;
+  text-align: left;
   cursor: pointer;
 }
 
+.archive-section:first-child {
+  min-height: 82px;
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+
+.archive-section.orange {
+  background: var(--color-primary-soft);
+}
+
+.archive-section.mint {
+  background: var(--color-mint-soft);
+}
+
+.archive-section.blue {
+  background: var(--color-blue-soft);
+}
+
 .archive-section.active {
-  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.archive-category-icon {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--fs-art-md);
+}
+
+.archive-category-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.archive-category-copy strong {
   color: var(--color-ink);
+  font-size: var(--fs-14);
+  font-weight: 700;
+}
+
+.archive-category-copy small {
+  color: var(--color-ink-2);
+  font-size: var(--fs-11);
+  line-height: 1.35;
+}
+
+.archive-category-count {
+  color: var(--color-ink-2);
+  font-size: var(--fs-10);
+  font-weight: 600;
+}
+
+.archive-section:first-child .archive-category-count {
+  margin-left: auto;
 }
 
 .archive-section-content {
@@ -80,8 +141,28 @@
 }
 
 .archive-search {
-  display: block;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
   width: 100%;
+  margin-bottom: 4px;
+  border-radius: var(--radius-sm);
+  padding: 0 14px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-warm-sm);
+  color: var(--color-ink-3);
+  font-size: var(--fs-13);
+}
+
+.archive-search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
 }
 
 .archive-toolbar .archive-search {
@@ -104,6 +185,15 @@
   color: var(--color-ink);
   box-shadow: var(--shadow-warm-sm);
   font-size: var(--fs-13);
+}
+
+.archive-search input {
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .archive-field textarea,
@@ -177,6 +267,38 @@
 .archive-actions {
   justify-content: flex-start;
   flex-wrap: wrap;
+}
+
+.archive-type-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 0 4px;
+  scrollbar-width: none;
+}
+
+.archive-type-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.archive-type-chips button {
+  min-height: 34px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 6px 13px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-warm-sm);
+  font-size: var(--fs-12);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.archive-type-chips button.active {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
   margin-top: var(--space-md);
 }
 
@@ -479,23 +601,6 @@ button.archive-card-main {
 .archive-message.success {
   background: var(--color-mint-soft);
   color: var(--color-mint-focus);
-}
-
-.knowledge-domain-settings h2 {
-  margin: 0;
-  font-size: var(--fs-18);
-}
-
-.knowledge-domain-settings > div > p {
-  margin: var(--space-xs) 0 0;
-  color: var(--color-ink-2);
-  font-size: var(--fs-13);
-  line-height: 1.5;
-}
-
-.knowledge-domain-settings a {
-  color: var(--color-primary-focus);
-  font-weight: 700;
 }
 
 .domain-chip-list {

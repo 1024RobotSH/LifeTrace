@@ -2,23 +2,31 @@
   --color-primary: #ff9a5b;
   --color-primary-focus: #a8592b;
   --color-primary-soft: #fff0e5;
+  --color-orange-dark: #f07f3e;
+  --color-orange-gradient: #ffa66d;
   --color-mint: #3fc9a8;
-  --color-mint-focus: #1c7d65;
+  --color-mint-focus: #28b18f;
   --color-mint-soft: #e4f8f1;
-  --color-blue: #417aad;
+  --color-mint-light: #7fd8c4;
+  --color-blue: #5aa9f0;
   --color-blue-soft: #e7f2fe;
   --color-coral: #ff7a95;
   --color-coral-soft: #ffe9ee;
   --color-lemon: #ffc93c;
-  --color-lemon-focus: #916a09;
+  --color-lemon-focus: #b8860b;
   --color-lemon-soft: #fff6dc;
+  --color-neutral-soft: #efeaF6;
   --color-ink: #3a3a44;
-  --color-ink-2: #71717e;
+  --color-ink-2: #7c7c8a;
   --color-ink-3: #afafbc;
   --color-canvas: #fff9f3;
   --color-surface: #ffffff;
   --color-line: #f0ece6;
+  --color-rule: #dcd5cb;
   --color-on-primary: #ffffff;
+  --color-on-primary-12: rgba(255, 255, 255, 0.12);
+  --color-on-primary-22: rgba(255, 255, 255, 0.22);
+  --color-on-primary-28: rgba(255, 255, 255, 0.28);
   --color-doc-backdrop: #efeae3;
   --color-device-frame: #2b2b31;
   --color-device-frame-edge: #45454d;
@@ -27,7 +35,36 @@
   --shadow-warm: 0 8px 24px rgba(120, 90, 60, 0.08);
   --shadow-warm-sm: 0 3px 10px rgba(120, 90, 60, 0.07);
   --shadow-brand: 0 10px 24px rgba(255, 138, 110, 0.3);
+  --shadow-cool: 0 10px 24px rgba(90, 140, 190, 0.28);
+  --shadow-emoji: 0 3px 6px rgba(120, 90, 60, 0.18);
+  --shadow-trophy: 0 6px 14px rgba(200, 138, 30, 0.35);
   --shadow-device: 0 20px 50px rgba(90, 70, 50, 0.18);
+  --gradient-warm: linear-gradient(
+    135deg,
+    var(--color-orange-gradient),
+    var(--color-coral)
+  );
+  --gradient-warm-solid: linear-gradient(
+    135deg,
+    var(--color-primary),
+    var(--color-coral)
+  );
+  --gradient-cool: linear-gradient(
+    135deg,
+    var(--color-mint-light),
+    var(--color-blue)
+  );
+  --gradient-cover-dark: linear-gradient(
+    135deg,
+    var(--color-ink-2),
+    var(--color-ink)
+  );
+  --gradient-cover-warm: var(--gradient-warm-solid);
+  --gradient-cover-mint: linear-gradient(
+    135deg,
+    var(--color-mint),
+    var(--color-blue)
+  );
 
   --font-family:
     -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",

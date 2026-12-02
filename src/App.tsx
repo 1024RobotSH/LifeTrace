@@ -12,9 +12,133 @@ import CadenceWorkspace from "./features/cadence/CadencePage";
 import AnnualGoalsPage from "./features/goals/AnnualGoalsPage";
 import ReportPage from "./features/report/ReportPage";
 import { db } from "./db/database";
+import { createRepositories } from "./db/repositories";
+import type { EntityBase } from "./db/models";
 
 const attachmentService = createAttachmentService(db);
+const profileRepositories = createRepositories(db);
 let startupStorageTask: Promise<void> | undefined;
+
+type ProfileStats = {
+  records: number;
+  cities: number;
+  activeDays: number;
+};
+
+function localDateKey(timestamp: number): string {
+  const date = new Date(timestamp);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function ProfileOverview() {
+  const [stats, setStats] = useState<ProfileStats>();
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([
+      profileRepositories.mediaWorks.getAll(),
+      profileRepositories.mediaActivities.getAll(),
+      profileRepositories.knowledgeRecords.getAll(),
+      profileRepositories.travelRecords.getAll(),
+      profileRepositories.travelVisits.getAll(),
+      profileRepositories.places.getAll(),
+      profileRepositories.eventOccurrences.getAll(),
+      profileRepositories.annualGoals.getAll(),
+      profileRepositories.annualReflections.getAll(),
+    ])
+      .then(
+        ([
+          works,
+          activities,
+          knowledge,
+          trips,
+          visits,
+          places,
+          occurrences,
+          goals,
+          reflections,
+        ]) => {
+          if (!active) return;
+          const placeById = new Map(places.map((place) => [place.id, place]));
+          const cityIds = new Set<string>();
+          for (const visit of visits) {
+            if (visit.visitType === "city") cityIds.add(visit.cityId);
+            else {
+              const cityId = placeById.get(visit.placeId)?.cityId;
+              if (cityId) cityIds.add(cityId);
+            }
+          }
+          const records: EntityBase[] = [
+            ...works,
+            ...activities,
+            ...knowledge,
+            ...trips,
+            ...visits,
+            ...occurrences,
+            ...goals,
+            ...reflections,
+          ];
+          setStats({
+            records: records.length,
+            cities: cityIds.size,
+            activeDays: new Set(
+              records.map((record) => localDateKey(record.createdAt)),
+            ).size,
+          });
+          setError("");
+        },
+      )
+      .catch((loadError: unknown) => {
+        if (active) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "无法读取个人概览数据。",
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <>
+      <section className="profile-hero">
+        <div className="profile-avatar" aria-hidden="true">
+          🧑‍🚀
+        </div>
+        <div>
+          <strong>你好，生活记录家 👋</strong>
+          <p>本地数据 · 无需登录 · 隐私由你掌控 🔒</p>
+        </div>
+      </section>
+      <section className="profile-stats" aria-label="个人记录概览">
+        <div>
+          <strong>{stats?.records ?? "—"}</strong>
+          <span>条记录</span>
+        </div>
+        <div>
+          <strong>{stats?.cities ?? "—"}</strong>
+          <span>座城市</span>
+        </div>
+        <div>
+          <strong>{stats?.activeDays ?? "—"}</strong>
+          <span>记录天数</span>
+        </div>
+      </section>
+      {error && (
+        <p className="profile-overview-error" role="alert">
+          个人概览加载失败：{error}
+        </p>
+      )}
+    </>
+  );
+}
 
 function initializeStorageAtStartup(): Promise<void> {
   if (!startupStorageTask) {
@@ -39,8 +163,25 @@ function ProfilePage() {
         <EmojiBadge name="profile" className="page-emoji" />
         <h1>我的</h1>
       </header>
-      <StorageBackupPanel />
-      <KnowledgeDomainSettings />
+      <ProfileOverview />
+      <StorageBackupPanel>
+        <KnowledgeDomainSettings />
+        <NavLink
+          to="/cadence"
+          className="profile-setting-card profile-setting-summary profile-setting-link"
+        >
+          <span className="profile-setting-icon reminder" aria-hidden="true">
+            🔔
+          </span>
+          <span className="profile-setting-copy">
+            <strong>提醒偏好</strong>
+            <small>按关键事件设置提前提醒</small>
+          </span>
+          <span className="profile-setting-chevron" aria-hidden="true">
+            ›
+          </span>
+        </NavLink>
+      </StorageBackupPanel>
       <section className="about-card" aria-label="关于时迹">
         <Illustration variant="mascot" size="sm" float />
         <h2 className="about-card-title">关于时迹</h2>
@@ -81,8 +222,8 @@ function StorageBootstrapNotice() {
 const tabs: Array<{ path: string; label: string; emoji: EmojiKey }> = [
   { path: "/", label: "总览", emoji: "home" },
   { path: "/archive", label: "档案", emoji: "archive" },
-  { path: "/cadence", label: "关键事件", emoji: "cadence" },
-  { path: "/report", label: "年度考核", emoji: "report" },
+  { path: "/cadence", label: "事件", emoji: "cadence" },
+  { path: "/report", label: "年度", emoji: "report" },
   { path: "/profile", label: "我的", emoji: "profile" },
 ];
 
@@ -104,6 +245,13 @@ export default function App() {
             key={tab.path}
             to={tab.path}
             end={tab.path === "/"}
+            aria-label={
+              tab.path === "/cadence"
+                ? "关键事件"
+                : tab.path === "/report"
+                  ? "年度考核"
+                  : undefined
+            }
             className={({ isActive }) => `tab-item${isActive ? " active" : ""}`}
           >
             <EmojiBadge name={tab.emoji} decorative className="tab-emoji" />

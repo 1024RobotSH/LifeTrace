@@ -51,37 +51,50 @@ export default function KnowledgeDomainSettings() {
   }
 
   return (
-    <section className="archive-section-content knowledge-domain-settings">
-      <div>
-        <h2>知识领域</h2>
-        <p>管理学习档案中可选的领域词表。系统默认领域不可删除。</p>
-      </div>
+    <>
       {error && (
         <p className="archive-message error" role="alert">
           {error}
         </p>
       )}
-      <DelightToast message={notice} onDone={() => setNotice("")} />
-      <form className="archive-inline-form" onSubmit={addDomain}>
-        <label htmlFor="profile-custom-domain">添加自定义领域</label>
-        <input
-          id="profile-custom-domain"
-          name="domain"
-          required
-          placeholder="例如：计算机视觉"
-        />
-        <button className="secondary-button" type="submit">
-          添加
-        </button>
-      </form>
-      <ul className="domain-chip-list">
-        {domains.map((domain) => (
-          <li key={domain}>
-            <span>{domain}</span>
-            {defaultDomains.has(domain) && <small>默认</small>}
-          </li>
-        ))}
-      </ul>
-    </section>
+      <details className="profile-setting-card knowledge-domain-settings">
+        <summary className="profile-setting-summary">
+          <span className="profile-setting-icon domains" aria-hidden="true">
+            🏷️
+          </span>
+          <span className="profile-setting-copy">
+            <strong>领域词表</strong>
+            <small>管理专业知识分类</small>
+          </span>
+          <span className="profile-setting-chevron" aria-hidden="true">
+            ›
+          </span>
+        </summary>
+        <div className="profile-setting-content archive-section-content">
+          <p>管理学习档案中可选的领域词表。系统默认领域不可删除。</p>
+          <DelightToast message={notice} onDone={() => setNotice("")} />
+          <form className="archive-inline-form" onSubmit={addDomain}>
+            <label htmlFor="profile-custom-domain">添加自定义领域</label>
+            <input
+              id="profile-custom-domain"
+              name="domain"
+              required
+              placeholder="例如：计算机视觉"
+            />
+            <button className="secondary-button" type="submit">
+              添加
+            </button>
+          </form>
+          <ul className="domain-chip-list">
+            {domains.map((domain) => (
+              <li key={domain}>
+                <span>{domain}</span>
+                {defaultDomains.has(domain) && <small>默认</small>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </details>
+    </>
   );
 }

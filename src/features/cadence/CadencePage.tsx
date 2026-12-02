@@ -39,7 +39,6 @@ function message(error: unknown): string {
 
 export default function CadencePage() {
   const [events, setEvents] = useState<CadenceEvent[]>([]);
-  const [definitions, setDefinitions] = useState<EventDefinition[]>([]);
   const [companions, setCompanions] = useState<Companion[]>([]);
   const [occurrences, setOccurrences] = useState<EventOccurrence[]>([]);
   const [selectedId, setSelectedId] = useState("");
@@ -60,7 +59,6 @@ export default function CadencePage() {
         service.listEvents({ includeDisabled: true }),
         service.listCompanions(),
       ]);
-      setDefinitions(nextDefinitions);
       setEvents(nextEvents);
       setCompanions(nextCompanions);
       setSelectedId((current) =>
@@ -84,6 +82,18 @@ export default function CadencePage() {
   const selectedEvent = events.find(
     (event) => event.definition.id === selectedId,
   );
+  const eventGroups = [
+    {
+      title: "自动关联",
+      description: "来自已有记录",
+      events: events.filter((event) => event.isAutomatic),
+    },
+    {
+      title: "独立事件",
+      description: "自己创建与记录",
+      events: events.filter((event) => !event.isAutomatic),
+    },
+  ];
 
   useEffect(() => {
     if (!selectedId) return;
@@ -114,6 +124,17 @@ export default function CadencePage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function recordToday(event: CadenceEvent) {
+    await perform(
+      () =>
+        service.createOccurrence({
+          eventDefinitionId: event.definition.id,
+          occurrenceDate: formatLocalDate(),
+        }),
+      "发生记录已记下。",
+    );
   }
 
   async function submitDefinition(event: FormEvent<HTMLFormElement>) {
@@ -308,28 +329,88 @@ export default function CadencePage() {
         <p role="status">正在读取事件…</p>
       ) : (
         <div className="cadence-layout">
-          <div className="cadence-list">
-            {definitions.map((definition) => {
-              const event = events.find(
-                (item) => item.definition.id === definition.id,
-              );
-              if (!event) return null;
-              return (
-                <button
-                  type="button"
-                  className={`cadence-list-item${selectedId === definition.id ? " selected" : ""}${definition.enabled ? "" : " disabled"}`}
-                  key={definition.id}
-                  onClick={() => setSelectedId(definition.id)}
-                >
-                  <EmojiBadge name={definition.iconKey} decorative />
-                  <span>{definition.name}</span>
-                  {event.reminder.kind !== "none" && (
-                    <span className="cadence-dot" aria-label="有提醒" />
+          <div className="cadence-overview">
+            {eventGroups.map((group) => (
+              <section className="cadence-event-group" key={group.title}>
+                <header className="cadence-event-group-heading">
+                  <h2>
+                    <span aria-hidden="true">
+                      {group.title === "自动关联" ? "🤖" : "📌"}
+                    </span>
+                    {group.title}
+                  </h2>
+                  <span>{group.description}</span>
+                </header>
+                <div className="cadence-event-cards">
+                  {group.events.map((event) => {
+                    const { definition } = event;
+                    const lastOccurred = event.lastOccurredDate
+                      ? `上次 ${event.lastOccurredDate} · ${event.daysSince ?? 0} 天前`
+                      : "还没有记录";
+                    const reminder =
+                      event.reminder.kind === "due-soon"
+                        ? { label: "即将到期", tone: "soon" }
+                        : event.reminder.kind === "overdue"
+                          ? {
+                              label: `已逾期 ${event.reminder.overdueDays} 天`,
+                              tone: "overdue",
+                            }
+                          : undefined;
+
+                    return (
+                      <article
+                        className="cadence-overview-card"
+                        key={definition.id}
+                      >
+                        <button
+                          type="button"
+                          aria-label={definition.name}
+                          className={`cadence-list-item${selectedId === definition.id ? " selected" : ""}${definition.enabled ? "" : " disabled"}`}
+                          onClick={() => setSelectedId(definition.id)}
+                        >
+                          <EmojiBadge
+                            name={definition.iconKey}
+                            decorative
+                            className="cadence-event-icon"
+                          />
+                          <span className="cadence-event-copy">
+                            <strong>{definition.name}</strong>
+                            <small>
+                              {lastOccurred}
+                              {event.isAutomatic
+                                ? ""
+                                : ` · 共 ${event.occurrenceCount} 次`}
+                            </small>
+                            {reminder && (
+                              <small className={`cadence-event-reminder ${reminder.tone}`}>
+                                {reminder.label}
+                              </small>
+                            )}
+                          </span>
+                          {event.isAutomatic ? (
+                            <span className="cadence-auto-label">自动</span>
+                          ) : null}
+                          {!definition.enabled && <small>已停用</small>}
+                        </button>
+                        {!event.isAutomatic && definition.enabled && (
+                          <button
+                            className="home-quick-button"
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void recordToday(event)}
+                          >
+                            {busy ? "记录中" : "今天完成"}
+                          </button>
+                        )}
+                      </article>
+                    );
+                  })}
+                  {!group.events.length && (
+                    <p className="cadence-event-empty">还没有相关事件。</p>
                   )}
-                  {!definition.enabled && <small>已停用</small>}
-                </button>
-              );
-            })}
+                </div>
+              </section>
+            ))}
           </div>
 
           {selectedEvent && (

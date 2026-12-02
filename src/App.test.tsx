@@ -4,6 +4,8 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { db } from "./db/database";
+import { createRepositories } from "./db/repositories";
+import { formatLocalDate } from "./utils/date";
 
 afterEach(async () => {
   db.close();
@@ -55,6 +57,29 @@ describe("Phase 0 application shell", () => {
     );
   });
 
+  it("shows a recent local knowledge record on the dashboard", async () => {
+    await db.open();
+    const repositories = createRepositories(db);
+    await repositories.knowledgeRecords.create({
+      title: "近期学习记录",
+      studyDate: formatLocalDate(),
+      status: "in-progress",
+      tagIds: [],
+      attachmentIds: [],
+    });
+
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    );
+
+    const recentRecord = await screen.findByText("近期学习记录");
+    expect(recentRecord.closest("article")).toHaveTextContent(
+      "今天 · 专业知识",
+    );
+  });
+
   it("opens the Phase 2 archive sections and profile domain settings", async () => {
     await db.open();
     const user = userEvent.setup();
@@ -100,16 +125,31 @@ describe("Phase 0 application shell", () => {
     ).toBeInTheDocument();
     await user.click(screen.getByRole("link", { name: "我的" }));
     expect(
+      await screen.findByRole("region", { name: "个人记录概览" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByText("领域词表"));
+    expect(
       await screen.findByText(
         "管理学习档案中可选的领域词表。系统默认领域不可删除。",
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "数据与存储" }),
+      screen.getByRole("heading", { name: "数据管理" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "系统配置" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /提醒偏好/ }),
+    ).toHaveAttribute("href", "/cadence");
+    expect(screen.getByText("数据备份").closest("details")).not.toHaveAttribute(
+      "open",
+    );
+    await user.click(screen.getByText("数据备份"));
     expect(
       screen.getByRole("button", { name: "立即完整备份（ZIP）" }),
     ).toBeInTheDocument();
+    await user.click(screen.getByText("数据恢复"));
     expect(
       screen.getByRole("button", { name: "选择 ZIP 恢复" }),
     ).toBeInTheDocument();
