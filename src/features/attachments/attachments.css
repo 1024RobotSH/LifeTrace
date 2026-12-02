@@ -1,0 +1,87 @@
+.attachment-field {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.attachment-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.attachment-thumbnail {
+  position: relative;
+  display: grid;
+  width: 92px;
+  gap: 4px;
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: var(--fs-10);
+}
+
+.attachment-thumbnail img,
+.attachment-thumbnail > span:first-child {
+  display: grid;
+  width: 92px;
+  height: 92px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  object-fit: cover;
+  font-size: var(--fs-art-md);
+}
+
+.attachment-thumbnail figcaption {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-remove,
+.attachment-pick {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--fs-12);
+  cursor: pointer;
+}
+
+.attachment-remove {
+  padding: 4px 10px;
+}
+
+.attachment-pick {
+  width: fit-content;
+  padding: 8px 14px;
+}
+
+.attachment-pick input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.attachment-pick:focus-within {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.attachment-error {
+  margin: 0;
+  color: var(--color-primary-focus);
+  font-size: var(--fs-12);
+  line-height: 1.5;
+}

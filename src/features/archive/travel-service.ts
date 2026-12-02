@@ -417,6 +417,17 @@ export function createTravelService(database: LifeTraceDatabase) {
       };
     },
 
+    async updateVisitAttachments(
+      id: string,
+      attachmentIds: string[],
+    ): Promise<boolean> {
+      const visit = await travelVisits.getById(id);
+      if (!visit) throw new Error("到访记录不存在或已删除。");
+      return travelVisits.update(id, {
+        attachmentIds: unique(attachmentIds),
+      });
+    },
+
     async getStatistics(year?: number) {
       const allTrips = await travelRecords.getAll();
       const trips =

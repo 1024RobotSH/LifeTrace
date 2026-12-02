@@ -1,0 +1,109 @@
+.illustration {
+  display: inline-block;
+  width: 120px;
+  height: 120px;
+  line-height: 0;
+}
+
+.illustration svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.illustration--sm {
+  width: 84px;
+  height: 84px;
+}
+
+.illustration--lg {
+  width: 160px;
+  height: 160px;
+}
+
+.illustration-float {
+  animation: lifetrace-float 3s ease-in-out infinite;
+}
+
+.empty-state .empty-illustration {
+  width: 120px;
+  height: 120px;
+  margin-bottom: var(--space-sm);
+  animation: lifetrace-float 3s ease-in-out infinite;
+}
+
+.empty-state h2 {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--fs-16);
+}
+
+.delight-toast {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: calc(100% - 32px);
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--color-mint-soft);
+  color: var(--color-mint-focus);
+  box-shadow: var(--shadow-warm);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  animation: lifetrace-toast-in 320ms ease-out;
+  pointer-events: none;
+}
+
+.star-rating {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.star-rating .star {
+  font-size: var(--fs-18);
+  line-height: 1;
+  color: var(--color-line);
+  transition: transform 150ms ease, color 150ms ease;
+}
+
+.star-rating .star.is-active {
+  color: var(--color-lemon-focus);
+  animation: lifetrace-sparkle 500ms ease-out both;
+}
+
+.celebration {
+  position: relative;
+}
+
+.celebration-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.celebration-confetti i {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation: lifetrace-confetti-fall 1400ms ease-in forwards;
+}
+
+.celebration-star {
+  position: absolute;
+  top: 8%;
+  font-size: var(--fs-24);
+  animation: lifetrace-sparkle 700ms ease-out both;
+}
+
+.completion-sparkle {
+  margin-left: 6px;
+  font-size: var(--fs-18);
+  animation: lifetrace-sparkle 600ms ease-out both;
+}

@@ -52,7 +52,7 @@
 
 .archive-section.active {
   background: var(--color-primary);
-  color: var(--color-on-primary);
+  color: var(--color-ink);
 }
 
 .archive-section-content {
@@ -519,7 +519,7 @@ button.archive-card-main {
 }
 
 .domain-chip-list small {
-  color: var(--color-ink-3);
+  color: var(--color-ink-2);
   font-size: var(--fs-10);
 }
 

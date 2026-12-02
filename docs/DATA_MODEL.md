@@ -23,7 +23,7 @@
 | `Place` | `cityId` → `City`（必填）、名称、类别、地址、备注、可选经纬度 |
 | `TravelVisit` | `travelId` → `TravelRecord`; `visitType` 为 `city` 或 `place`，并关联对应 City 或 Place、到访日期、点评及附件 IDs |
 | `Companion` | 称呼、本人/家庭/朋友/其他关系、备注、可选头像附件 |
-| `EventDefinition` | 名称、分类、emoji 映射 key、首页显示和启用状态、关联成员、结构化周期、提醒阈值 |
+| `EventDefinition` | 独立事件定义或自动事件配置；名称、分类、emoji 映射 key、首页显示和启用状态、关联成员、结构化周期、提醒阈值 |
 | `EventOccurrence` | `eventDefinitionId` → `EventDefinition`、发生日期、备注、同行人 IDs、附件 IDs |
 | `AnnualGoal` | 年份、目标类型、目标值、权重、数据来源与筛选、统计周期、手动值/增量、里程碑和状态 |
 | `AnnualReflection` | 年份和手动总结字段 |
@@ -63,6 +63,16 @@ Dexie schema 版本与 ZIP 备份 `formatVersion` 是两个独立版本号。
 - `TravelRecord` 与 `TravelVisit` 分离保存。城市访问与景点访问使用判别联合；景点必须引用城市，景点访问不会隐式新增城市访问。
 - 旅行年度按开始日期归属；旅行天数首尾日均计入。唯一城市数为显式城市访问与已访问景点所属城市的并集，访问次数仍分别按 `TravelVisit` 记录统计。
 - 同行人使用可复用的 `Companion` 记录；首次打开旅行档案时确保存在「我」这一默认同行人。
+
+## Phase 3 事件与目标规则
+
+- `EventDefinition.kind` 区分 `independent` 与 `automatic`。自动事件配置含 `automaticSource`，从影音、知识或旅行记录实时推导日期与次数，不创建 `EventOccurrence`。
+- 独立事件可配置 `period: { unit, value }` 和天数提醒阈值；月/年周期按日历顺延，目标月没有同日时取月末。提醒仅在应用内计算，不申请系统通知权限。
+- `AnnualGoal.dataSource` 为自动目标时不保存当前进度；手动目标保存 `currentValue`；混合目标只保存 `manualIncrement`，自动值始终从所选档案数据实时计算。
+- 年度目标数量/时间进度按目标值计算；时间记录分钟转换为小时。习惯型目标按日历周、月或季度计算达标周期比例；里程碑目标按已完成阶段比例计算。
+- 年度整体进度按权重加权，单个目标贡献封顶 100%。自动统计使用目标年份与可选起止日期筛选，不缓存派生进度。
+
+本阶段为现有 Dexie 表增加非索引属性，不改变索引定义或 Dexie schema 版本。
 
 ## 删除与清理
 

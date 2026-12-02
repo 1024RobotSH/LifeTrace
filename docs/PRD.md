@@ -862,6 +862,8 @@ IndexedDB
 | 分隔线 | `line` | `#F0ECE6` | 列表分隔、卡片描边 |
 
 > 每个功能色均配 `-soft` 浅底与 `-focus` 深字变体；浅底上必须使用 `-focus` 深字保证对比度 ≥ 4.5:1。🔴 铁律：产品界面内**不得出现孤立十六进制色值**，`#FFFFFF` 与 `#fff` 视为同一令牌，禁止混写。
+>
+> ⚠️ **色值更新说明（Phase 5 · 2026-12-02）**：为满足 WCAG AA 对比度，已加深 `primary-focus`（`#F07F3E`→`#A8592B`）、`mint-focus`（`#28B18F`→`#1C7D65`）、`lemon-focus`（`#B8860B`→`#916A09`）、`ink-2`（`#7C7C8A`→`#71717E`）、`blue`（`#5AA9F0`→`#417AAD`），并将彩底文字由白改 `ink`。上表为 v1.5 基线值，**权威色值以 [`DESIGN.md`](DESIGN.md) 与 `src/styles/tokens.css` 为准**，变更记录见 [`DECISIONS.md`](DECISIONS.md) ADR-01。
 
 **字号与圆角刻度**（详见 `DESIGN.md` §3）：
 - **正文字号 13 级**（`--fs-*`）：`38 / 32 / 28 / 26 / 24 / 21 / 18 / 16 / 14 / 13 / 12 / 11 / 10 px`；另有**展示字号 4 级**（仅 emoji/插画装饰用）：`--fs-art-md 25px` / `--fs-art-lg 60px` / `--fs-art-xl 76px` / `--fs-art-2xl 82px`。禁止 `11.5/12.5/14.5px` 等中间值扩散；展示字号不得用于正文。

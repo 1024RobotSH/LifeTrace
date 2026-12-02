@@ -111,7 +111,12 @@ export type Companion = EntityBase & {
 };
 
 export type EventPeriodUnit = "days" | "months" | "year";
-export type EventDefinition = EntityBase & {
+export type AutomaticEventSource =
+  | "last-movie"
+  | "last-book-completion"
+  | "last-knowledge-study"
+  | "last-family-trip";
+type EventDefinitionFields = {
   name: string;
   category?: string;
   iconKey: EmojiKey;
@@ -124,6 +129,18 @@ export type EventDefinition = EntityBase & {
   };
   reminderThresholdDays?: number;
 };
+export type EventDefinition = EntityBase &
+  EventDefinitionFields &
+  (
+    | {
+        kind?: "independent";
+        automaticSource?: never;
+      }
+    | {
+        kind: "automatic";
+        automaticSource: AutomaticEventSource;
+      }
+  );
 
 export type EventOccurrence = EntityBase & {
   eventDefinitionId: string;
@@ -161,21 +178,21 @@ export type AnnualGoal = EntityBase &
   AnnualGoalFields &
   (
     | {
-        dataSource: 'automatic'
-        currentValue?: never
-        manualIncrement?: never
+        dataSource: "automatic";
+        currentValue?: never;
+        manualIncrement?: never;
       }
     | {
-        dataSource: 'manual'
-        currentValue: number
-        manualIncrement?: never
+        dataSource: "manual";
+        currentValue: number;
+        manualIncrement?: never;
       }
     | {
-        dataSource: 'hybrid'
-        currentValue?: never
-        manualIncrement: number
+        dataSource: "hybrid";
+        currentValue?: never;
+        manualIncrement: number;
       }
-  )
+  );
 
 export type AnnualReflection = EntityBase & {
   year: number;

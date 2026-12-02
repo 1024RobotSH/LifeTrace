@@ -1,23 +1,23 @@
 ---
-version: 1.1.0
+version: 1.2.0
 name: 时迹 LifeTrace
 description: 轻松活泼欢快的彩色生活手账风个人档案 PWA；温暖米白画布、明快糖果色点缀、饱满圆角卡片、柔和阴影、emoji 作为统一视觉语言。
 colors:
   primary: "#FF9A5B"
-  primary-focus: "#F07F3E"
+  primary-focus: "#A8592B"
   primary-soft: "#FFF0E5"
   mint: "#3FC9A8"
-  mint-focus: "#28B18F"
+  mint-focus: "#1C7D65"
   mint-soft: "#E4F8F1"
-  blue: "#5AA9F0"
+  blue: "#417AAD"
   blue-soft: "#E7F2FE"
   coral: "#FF7A95"
   coral-soft: "#FFE9EE"
   lemon: "#FFC93C"
-  lemon-focus: "#B8860B"
+  lemon-focus: "#916A09"
   lemon-soft: "#FFF6DC"
   ink: "#3A3A44"
-  ink-2: "#7C7C8A"
+  ink-2: "#71717E"
   ink-3: "#AFAFBC"
   canvas: "#FFF9F3"
   surface: "#FFFFFF"
@@ -82,13 +82,13 @@ spacing:
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
+    textColor: "{colors.ink}"
     typography: "{typography.body-strong}"
     rounded: "{rounded.pill}"
     padding: 12px 24px
   button-success:
     backgroundColor: "{colors.mint}"
-    textColor: "{colors.on-primary}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     padding: 8px 12px
   card:
@@ -103,7 +103,7 @@ components:
   tabbar:
     backgroundColor: "{colors.scrim}"
     height: 78px
-    activeColor: "{colors.primary}"
+    activeColor: "{colors.primary-focus}"
 ---
 
 # 时迹 LifeTrace · DESIGN.md
@@ -112,6 +112,8 @@ components:
 > 目标：**简洁、清晰、大方、美观**，轻松活泼欢快、有温度，像一本彩色生活手账 📖。
 >
 > ✅ **一致性状态（2026-12-01 · v1.1 校准）**：设计稿已完成令牌化改造——正文区 **0 处硬编码颜色 / 0 处裸字号 / 0 处裸圆角**；所有色值、字号、圆角、渐变、阴影均引用 `:root` 令牌。设计稿 `:root` 与本文件 YAML 令牌一一对应。本版补齐了 6 个自引用空值令牌与 14 个被引用未定义令牌，并将字号刻度校准为设计稿实际使用的 13 级正文 + 4 级展示。新增界面必须复用这些令牌，禁止引入刻度之外的字号或圆角。
+>
+> ✅ **可访问性（2026-12-02 · v1.2 对比度整改）**：为满足 PRD §9.1 与 WCAG AA，正文/标签文字在其背景上对比度 ≥ 4.5:1。本轮加深 `{colors.primary-focus}` / `{colors.mint-focus}` / `{colors.lemon-focus}` / `{colors.ink-2}`、调深 `{colors.blue}`，并将彩底（primary / mint / 渐变封面、筛选 chip 选中态、主按钮 / 成功按钮）文字由白改为 `{colors.ink}`；底部 Tab 激活字色由 `{colors.primary}` 改为 `{colors.primary-focus}`、非激活由 `{colors.ink-3}` 改为 `{colors.ink-2}`。`{colors.ink-3}` 仅保留给占位符 / 禁用态（WCAG 对比度豁免）。实现见 `src/styles/tokens.css`，与本 YAML 一一对应。
 
 ## 1. Visual Theme & Atmosphere
 
@@ -134,11 +136,18 @@ components:
 - **分隔线**（`{colors.line}`）：列表分隔、卡片描边、统计栏竖线。
 
 ### Text
-- **墨色**（`{colors.ink}`）：标题与正文。
-- **次要**（`{colors.ink-2}`）：说明、副标题。
-- **占位**（`{colors.ink-3}`）：占位符、"查看更多"、非激活标签。
+- **墨色**（`{colors.ink}`）：标题与正文；同时是所有**彩底上的文字色**（primary / mint / 渐变封面等），不使用白字。
+- **次要**（`{colors.ink-2}`，已校准至在 canvas / surface 上 ≥ 4.5:1）：说明、副标题、非激活 Tab 文字。
+- **占位**（`{colors.ink-3}`，仅占位符 / 禁用态，WCAG 对比度豁免）：输入占位符、禁用项。
+
+### Contrast（对比度）
+- 正文与标签文字在其背景上对比度 **≥ 4.5:1**（WCAG AA），对应 PRD §9.1 铁律。
+- **浅底**（`-soft` / canvas / surface）：文字用对应 `-focus` 深字或 `{colors.ink}`；禁止用 `{colors.ink-3}` 承载正文。
+- **彩底**（`{colors.primary}` / `{colors.mint}` / 渐变封面 / 选中 chip）：文字一律用 `{colors.ink}`，不使用白字（白字在糖果色底上对比度仅 ~2:1，不达标）。
+- `{colors.ink-3}` 仅用于占位符与禁用态，不用于可读正文。
 
 > 🔴 铁律：产品界面内**不得**出现孤立十六进制色值，一律通过令牌引用；`#FFFFFF` 与 `#fff` 视为同一令牌 `{colors.on-primary}`，禁止混写。
+> 🔴 铁律：新增任何文字与背景的组合，须先验证对比度 ≥ 4.5:1（装饰性图形 / 带 `aria-label` 的 emoji 除外）。
 
 ## 3. Typography Rules
 
@@ -174,8 +183,8 @@ components:
 ## 4. Component Stylings
 
 ### Buttons
-- **`button-primary`**（主操作：保存、生成报告）：背景 `{colors.primary}`，文字 `{colors.on-primary}`，圆角 `{rounded.pill}`，`12px 24px`。按下态 `transform: scale(.96)`。
-- **`button-success`**（快捷"今天完成"）：背景 `{colors.mint}`，圆角 `{rounded.md}`，`8px 12px`。
+- **`button-primary`**（主操作：保存、生成报告）：背景 `{colors.primary}`，文字 `{colors.ink}`，圆角 `{rounded.pill}`，`12px 24px`。按下态 `transform: scale(.96)`。
+- **`button-success`**（快捷"今天完成"）：背景 `{colors.mint}`，文字 `{colors.ink}`，圆角 `{rounded.md}`，`8px 12px`。
 - **图标按钮**（返回/更多）：`38×38px`，圆角 `{rounded.sm}`，白底 + `{colors.shadow-warm-sm}`。触控目标实际可点击区 ≥ 44×44px。
 
 ### Cards
@@ -185,7 +194,7 @@ components:
 - 小卡/列表项：圆角 `{rounded.md}`(14px)。图标容器：`rounded.sm`(11px)，尺寸 38–50px。
 
 ### Chips & Badges
-- **筛选 chip**：`{rounded.pill}`，选中态 `{colors.primary}` + 白字；未选中白底 + 柔阴影。
+- **筛选 chip**：`{rounded.pill}`，选中态 `{colors.primary}` + `{colors.ink}` 字；未选中白底 + 柔阴影。
 - **状态 chip**（即将到期/逾期）：`{rounded.xs}`(6px)，浅色底 + 对应 `-focus` 深字，如 `{colors.lemon-soft}` + `{colors.lemon-focus}`。
 
 ### Inputs
@@ -193,7 +202,15 @@ components:
 
 ### Tab Bar
 - 高 78px，背景 `{colors.scrim}` + 毛玻璃，顶边 1px `{colors.line}`。
-- 5 个 Tab（🏠🗂️⏰📊👤）：非激活图标 `grayscale(.5) opacity(.6)`、字 `{colors.ink-3}`；激活图标原色 + `{colors.primary}` 字 + `font-weight:700`。底部门禁横条 `{colors.ink}`。
+- 5 个 Tab（🏠🗂️⏰📊👤）：非激活图标 `grayscale(.5) opacity(.6)`、字 `{colors.ink-2}`；激活图标原色 + `{colors.primary-focus}` 字 + `font-weight:700`。底部门禁横条 `{colors.ink}`。
+
+### Delight & Motion（情感化组件与动效）
+- **EmojiBadge**（`src/emotion`）：语义 emoji 必带 `aria-label`，纯装饰 emoji 加 `aria-hidden`；emoji 与中文标签集中映射在 `src/emotion/emoji-map.ts`，同一语义全应用同一 emoji（PRD 17.2.2）。
+- **StarRating**：激活星 `{colors.lemon-focus}`，未激活星 `{colors.line}`（装饰图形，整体由外层 `aria-label="评分 X / Y"` 提供文本替代，不依赖颜色单独传达信息）。
+- **DelightToast**：顶部轻提示，`{colors.mint-soft}` 底 + `{colors.mint-focus}` 字，`lifetrace-toast-in` 320ms 进入，`pointer-events: none`，仅作非阻塞正向反馈。
+- **CelebrationBurst / completion-sparkle**：目标达成 / 100% 进度的撒花与星星动效，`lifetrace-confetti-fall` 1400ms、`lifetrace-sparkle` 500–700ms。
+- **插画体系**（`Illustration`，`src/components/delight/Illustration.tsx`）：本地内联 SVG（无外部图床），统一 120×120 viewBox、令牌填色，变体含 `empty` / `no-result` / `goal-celebration` / `backup-success` / `storage-low` / `report-cover` / `mascot`；空状态配温暖文案 + 新增入口三件套，`mascot` 用于「我的」页关于区块；插画可带 `lifetrace-float` 3s 呼吸浮动。
+- **动效铁律**：时长 200–500ms（庆祝类 ≤ 1400ms），缓动 `ease-out`；动效关键帧集中在 `src/styles/delight.css`，必须尊重 `prefers-reduced-motion`（降低动态偏好的用户关闭非必要动效）。
 
 ## 5. Layout Principles
 

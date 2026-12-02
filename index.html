@@ -9,6 +9,19 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="apple-touch-icon" href="/LifeTrace/icon-192.svg" />
     <title>时迹 · LifeTrace</title>
+    <script>
+      // 配合 public/404.html：恢复 GitHub Pages 刷新子路由时暂存的路径。
+      // 必须在应用挂载前执行，确保 BrowserRouter 读到正确的 location。
+      (function () {
+        try {
+          var target = sessionStorage.getItem("lifetrace-spa-redirect");
+          if (target) {
+            sessionStorage.removeItem("lifetrace-spa-redirect");
+            window.history.replaceState(null, "", target);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

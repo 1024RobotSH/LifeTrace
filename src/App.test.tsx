@@ -1,9 +1,14 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { db } from "./db/database";
+
+afterEach(async () => {
+  db.close();
+  await db.delete();
+});
 
 describe("Phase 0 application shell", () => {
   it("renders the five primary navigation tabs", () => {
@@ -99,7 +104,62 @@ describe("Phase 0 application shell", () => {
         "管理学习档案中可选的领域词表。系统默认领域不可删除。",
       ),
     ).toBeInTheDocument();
-    db.close();
-    await db.delete();
+    expect(
+      screen.getByRole("heading", { name: "数据与存储" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "立即完整备份（ZIP）" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "选择 ZIP 恢复" }),
+    ).toBeInTheDocument();
+  });
+
+  it("creates an independent event and an annual goal through the Phase 3 pages", async () => {
+    await db.open();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/cadence"]}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    await user.click(
+      await screen.findByRole("button", { name: "新增独立事件" }),
+    );
+    await user.type(screen.getByRole("textbox", { name: "名称" }), "年度体检");
+    await user.click(screen.getByRole("button", { name: "保存" }));
+    await user.click(await screen.findByRole("button", { name: "年度体检" }));
+    await user.click(screen.getByRole("button", { name: "记录发生" }));
+    await user.click(screen.getByRole("button", { name: "保存" }));
+    expect(await screen.findByText("发生记录已记下。")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: "年度考核" }));
+    await user.click(await screen.findByRole("button", { name: "新增目标" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "目标名称" }),
+      "看完十部电影",
+    );
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "进度来源" }),
+      "manual",
+    );
+    await user.clear(screen.getByRole("spinbutton", { name: "目标值" }));
+    await user.type(screen.getByRole("spinbutton", { name: "目标值" }), "10");
+    await user.click(screen.getByRole("button", { name: "保存目标" }));
+    expect(
+      await screen.findByRole("heading", { name: "看完十部电影" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("progressbar")).toHaveLength(2);
+
+    await user.click(screen.getByRole("link", { name: "总览" }));
+    expect(
+      await screen.findByText(/已经一段时间没有备份啦/),
+    ).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "今天完成" }));
+    expect(
+      await screen.findByText("记好啦 ✨！这一刻已经被好好收藏～"),
+    ).toBeInTheDocument();
+    expect(await db.eventOccurrences.count()).toBe(2);
   });
 });

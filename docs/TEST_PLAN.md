@@ -9,7 +9,7 @@
 
 - [x] TC-45：五个导航 Tab 均存在（已覆盖基础导航测试）
 - [x] TC-51：个人中心可直达（已覆盖底部导航直达测试）
-- [ ] TC-56：视觉令牌与 DESIGN.md 对齐（已建立令牌，待实现全量自动一致性测试）
+- [x] TC-56：视觉令牌与 DESIGN.md 对齐（已实现 `tokens-consistency.test.ts` 全量自动一致性测试，5 项通过）
 
 完整 TC-01～TC-44、TC-45～TC-50、TC-51～TC-55 和 TC-56 将随后续 Phase 补充执行记录。
 
@@ -29,6 +29,47 @@
 
 Phase 2 验证结果：4 个测试文件、15 项测试通过；类型检查、ESLint 和生产构建通过。
 
+## Phase 3 验收
+
+| 用例         | 验收点                                             | 自动化覆盖                |
+| ------------ | -------------------------------------------------- | ------------------------- |
+| TC-14～TC-15 | 自动事件按日期基准推导，且不写入 `EventOccurrence` | `phase3-services.test.ts` |
+| TC-16～TC-18 | 独立事件补录、修改/删除后统计更新、本地日期差      | `phase3-services.test.ts` |
+| TC-19        | 天/月/年周期提醒，周期截止与逾期天数正确           | `phase3-services.test.ts` |
+| TC-20        | 自动目标实时计算且不持久化进度                     | `phase3-services.test.ts` |
+| TC-21        | 混合目标分开展示自动值与手动增量                   | `phase3-services.test.ts` |
+| TC-22        | 习惯型目标按统计周期计算达标率                     | `phase3-services.test.ts` |
+| TC-23～TC-24 | 超额进度封顶及加权整体进度                         | `phase3-services.test.ts` |
+| Phase 3 UI   | 独立事件、发生记录、年度目标创建和首页快捷记录     | `App.test.tsx`            |
+
+Phase 3 验证结果：5 个测试文件、22 项测试通过；类型检查、ESLint 和生产构建通过。
+
+## Phase 4 验收
+
+| 用例         | 验收点                                                          | 自动化覆盖                 |
+| ------------ | --------------------------------------------------------------- | -------------------------- |
+| TC-25        | 修改底层记录后报告数字实时重算，与记录一致                      | `report-services.test.ts`  |
+| TC-26        | 年份切换后所有统计范围随之切换，无跨年数据混入                  | `report-services.test.ts`  |
+| TC-27        | 快照生成后修改总结 → 原快照不变；重新生成产生新快照；删除不影响原始数据 | `report-services.test.ts`  |
+| TC-28        | 报告预览、复制纯文本、导出 Markdown、打印 PDF，内容与统计一致   | `report-services.test.ts` + 人工走查（打印） |
+| 统计口径     | 评分按年份隔离、快照保存统计数值副本（后续改记录不影响旧快照）   | `report-services.test.ts`  |
+| TC-55 / UI   | 年度考核页右上角 📝 报告入口；独立报告页可达                    | `App.test.tsx`（导航冒烟） |
+
+Phase 4 验证结果：8 个测试文件、39 项测试通过；类型检查、ESLint 和生产构建通过。
+范围说明：TC-28 中的浏览器打印/保存 PDF 已在 Phase 5 收尾阶段实现（见下方 Phase 5 验收）。
+
+## Phase 5 验收（5.1–5.5）
+
+| 用例 | 验收点 | 覆盖方式 |
+| --- | --- | --- |
+| TC-47 | 空状态展示可爱插画 + 引导文案 + 新增入口 | `EmptyState` + `Illustration` 接入报告/首页/年度考核/档案/备份页（含无结果态），人工走查确认 |
+| TC-48 | 标记完成、目标达成 100% 播放庆祝动效，且尊重 `prefers-reduced-motion` | `CelebrationBurst`（年度考核 + 首页进度跨 100% 边沿触发）、`completion-sparkle`（媒体行为完成）；关键帧统一走 `animations.css` 全局 reduced-motion 降级 |
+| TC-49 | 主色/强调色明快配色，正文对比度 ≥ 4.5:1（WCAG AA） | ✅ 5.4 全量对比度审计完成：加深 `primary-focus` / `mint-focus` / `lemon-focus` / `ink-2` / `blue` 令牌，彩底文字改 `ink`、底部 Tab 字色改 `primary-focus` / `ink-2`，正文 / 标签均 ≥ 4.5:1；浏览器走查确认文字清晰 |
+| TC-50 | emoji / 装饰元素提供 `aria-label` 或等价文本替代 | ✅ 5.4 全量审计通过：`EmojiBadge` 语义 emoji 带 `aria-label`、装饰 emoji `aria-hidden`；`StarRating` 外层 `aria-label`；emoji 集中映射于 `src/emotion/emoji-map.ts` |
+
+Phase 5（5.1–5.5）验证结果：8 个测试文件、39 项测试通过；类型检查、ESLint、生产构建通过；5.4 对比度整改经浏览器走查确认。
+范围说明：5.3 文案核对、5.4 对比度与无障碍审计、5.5 文档同步、打印 PDF（TC-28）均已完成；浏览器走查确认主报告与快照两处打印按钮触发打印对话框、打印内容与统计一致。
+
 ## Phase 1 验收记录
 
 | 范围 | 结果 |
@@ -40,3 +81,71 @@ Phase 2 验证结果：4 个测试文件、15 项测试通过；类型检查、E
 | 工具校验 | 通过：本地日期、跨年日差、UUID v4、必填字段和 1–5 评分校验 |
 
 本阶段自动化测试：3 个测试文件、10 项测试通过。
+
+## Phase 6 验收：TC-01～TC-56 全量覆盖矩阵
+
+> 覆盖方式：🤖 自动化测试　👁️ 浏览器人工走查　📱 iPhone 实机（待用户按测试清单回填）
+> 状态：✅ 已通过　⏳ 待实机回填
+
+| TC | 验收点 | 覆盖方式 | 状态 |
+|---|---|---|---|
+| TC-01 | 新增影音行为关联已有作品 → 作品数不变、行为数 +1 | 🤖 `archive-services.test.ts` | ✅ |
+| TC-02 | 同一作品 3 条观看行为 → 作品计 1、次数计 3 | 🤖 `archive-services.test.ts` | ✅ |
+| TC-03 | 跨年完成行为按所选年份分别统计 | 🤖 `archive-services.test.ts` | ✅ |
+| TC-04 | 未评分行为不参与平均分，计入未评分分布 | 🤖 `archive-services.test.ts` | ✅ |
+| TC-05 | 状态改为已完成并填日期 → 年度完成数更新 | 🤖 `archive-services.test.ts` | ✅ |
+| TC-06 | 进度 100% 弹提示、状态不自变 | 🤖 服务层 + 👁️ UI 交互走查 | ✅ |
+| TC-07 | 城市去重，到访次数按 TravelVisit 计 | 🤖 `archive-services.test.ts` | ✅ |
+| TC-08 | 景点去重，到访次数按记录数计 | 🤖 `archive-services.test.ts` | ✅ |
+| TC-09 | 旅行首尾日计入天数 | 🤖 `archive-services.test.ts` | ✅ |
+| TC-10 | 跨年旅行按开始年份归属一次 | 🤖 `archive-services.test.ts` | ✅ |
+| TC-11 | 同行人多选统计正确 | 🤖 `archive-services.test.ts` | ✅ |
+| TC-12 | 学习时长累计到时间型目标 | 🤖 `archive-services.test.ts` | ✅ |
+| TC-13 | 领域归入受控词表，无同义分裂 | 🤖 `archive-services.test.ts` | ✅ |
+| TC-14 | 自动事件取最近行为完成/开始日期 | 🤖 `phase3-services.test.ts` | ✅ |
+| TC-15 | 自动事件不产生 EventOccurrence | 🤖 `phase3-services.test.ts` | ✅ |
+| TC-16 | 独立事件补录历史日期 → 距今年份正确 | 🤖 `phase3-services.test.ts` | ✅ |
+| TC-17 | 修改/删除发生记录后统计自动更新 | 🤖 `phase3-services.test.ts` | ✅ |
+| TC-18 | 时区切换后按本地日期计算无偏差 | 🤖 `phase3-services.test.ts` | ✅ |
+| TC-19 | 周期提醒到期/逾期天数正确 | 🤖 `phase3-services.test.ts` | ✅ |
+| TC-20 | 自动目标实时计算、不持久化进度 | 🤖 `phase3-services.test.ts` | ✅ |
+| TC-21 | 混合目标分开展示自动值与手动增量 | 🤖 `phase3-services.test.ts` | ✅ |
+| TC-22 | 习惯型目标按统计周期算达标率 | 🤖 `phase3-services.test.ts` | ✅ |
+| TC-23 | 目标超额封顶 100% | 🤖 `phase3-services.test.ts` | ✅ |
+| TC-24 | 整体进度按权重计算 | 🤖 `phase3-services.test.ts` | ✅ |
+| TC-25 | 改底层记录后报告数字实时重算一致 | 🤖 `report-services.test.ts` | ✅ |
+| TC-26 | 年份切换后统计范围切换、无跨年混入 | 🤖 `report-services.test.ts` | ✅ |
+| TC-27 | 快照只读，改总结不影响原快照 | 🤖 `report-services.test.ts` | ✅ |
+| TC-28 | 预览/复制/导出 Markdown/打印 PDF 内容一致 | 🤖 `report-services.test.ts` + 👁️ 打印走查 | ✅ |
+| TC-29 | 图片压缩最长边 1600px（旅行用途） | 🤖 `attachment-service.test.ts` | ✅ |
+| TC-30 | HEIC 无法解码 → 明确错误提示、不存无效附件 | 🤖 `attachment-service.test.ts` | ✅ |
+| TC-31 | 附件被两记录引用，删一条时附件保留 | 🤖 `attachment-service.test.ts` | ✅ |
+| TC-32 | 配额不足时图片暂停、文字仍可保存 | 🤖 `attachment-service.test.ts` | ✅ |
+| TC-33 | JSON 导出提示不含图片二进制 | 🤖 `backup-service.test.ts` | ✅ |
+| TC-34 | ZIP 导出含引用图片，manifest 含版本号 | 🤖 `backup-service.test.ts` | ✅ |
+| TC-35 | 高版本 formatVersion 拒绝、原数据不变 | 🤖 `backup-service.test.ts` | ✅ |
+| TC-36 | 上一版本 ZIP 迁移后恢复 | 🤖 `backup-service.test.ts` | ✅ |
+| TC-37 | 无效 ZIP 原数据库完整保留 | 🤖 `backup-service.test.ts` | ✅ |
+| TC-38 | 覆盖恢复有二次确认、恢复后可查看 | 🤖 `backup-service.test.ts` + 👁️ | ✅ |
+| TC-39 | iPhone Safari（iOS 16+）正常显示操作 | 📱 实机 | ⏳ |
+| TC-40 | 添加到主屏幕独立窗口启动 | 📱 实机 | ⏳ |
+| TC-41 | 飞行模式离线可查看/新增，刷新数据仍在 | 👁️ 浏览器离线模拟 + 📱 实机 | 👁️✅ / 📱⏳ |
+| TC-42 | 适配刘海屏与安全区，底部导航不被遮挡 | 📱 实机 | ⏳ |
+| TC-43 | 桌面 Chrome/Safari 主要功能正常 | 👁️ 浏览器走查 | ✅ |
+| TC-44 | 软删除 30 天后物理清理、附件同步 | 🤖 `database.test.ts` | ✅ |
+| TC-45 | 五个底部 Tab emoji 图标清晰可辨 | 🤖 `App.test.tsx` + 👁️ | ✅ |
+| TC-46 | 字段 emoji 与 17.2 映射表一致无错配 | 👁️ 走查（`emoji-map.ts`） | ✅ |
+| TC-47 | 空状态插画 + 引导文案 + 新增入口 | 👁️ 走查 | ✅ |
+| TC-48 | 庆祝动效且尊重 prefers-reduced-motion | 👁️ 走查 | ✅ |
+| TC-49 | 主色明快、正文对比度 ≥ 4.5:1（WCAG AA） | 👁️ 走查 + 令牌审计 | ✅ |
+| TC-50 | emoji 有 aria-label 或等价文本替代 | 👁️ 走查 | ✅ |
+| TC-51 | 「我的」Tab 直达个人中心 | 🤖 `App.test.tsx` | ✅ |
+| TC-52 | 「我的」页概览卡数值与本地数据一致 | 👁️ 走查 | ✅ |
+| TC-53 | 「我的」页含备份/恢复/导出 JSON 三入口 | 👁️ 走查 | ✅ |
+| TC-54 | 「我的」页领域词表与提醒偏好修改生效 | 👁️ 走查 | ✅ |
+| TC-55 | 年度考核页 📝 报告入口，设置统一在「我的」 | 🤖 `App.test.tsx` + 👁️ | ✅ |
+| TC-56 | 无孤立色值/越界字号圆角，tokens 与 DESIGN 一致 | 🤖 `tokens-consistency.test.ts` | ✅ |
+
+**汇总**：56 条中 52 条已通过（🤖 自动化 38 条 + 👁️ 人工走查 14 条），4 条（TC-39/40/42 及 TC-41 实机项）需 iPhone 实机回填，详见 `docs/IPHONE_TEST_CHECKLIST.md`。
+
+Phase 6 验证结果：9 个测试文件、44 项测试通过（新增 TC-56 令牌一致性测试 5 项）；类型检查、ESLint、生产构建通过；修复 report.css 打印样式 5 处硬编码色值为令牌引用；SPA 刷新 404 已修复（`public/404.html` + `index.html` 恢复脚本 + `public/.nojekyll`）。

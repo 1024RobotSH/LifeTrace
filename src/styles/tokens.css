@@ -1,19 +1,19 @@
 :root {
   --color-primary: #ff9a5b;
-  --color-primary-focus: #f07f3e;
+  --color-primary-focus: #a8592b;
   --color-primary-soft: #fff0e5;
   --color-mint: #3fc9a8;
-  --color-mint-focus: #28b18f;
+  --color-mint-focus: #1c7d65;
   --color-mint-soft: #e4f8f1;
-  --color-blue: #5aa9f0;
+  --color-blue: #417aad;
   --color-blue-soft: #e7f2fe;
   --color-coral: #ff7a95;
   --color-coral-soft: #ffe9ee;
   --color-lemon: #ffc93c;
-  --color-lemon-focus: #b8860b;
+  --color-lemon-focus: #916a09;
   --color-lemon-soft: #fff6dc;
   --color-ink: #3a3a44;
-  --color-ink-2: #7c7c8a;
+  --color-ink-2: #71717e;
   --color-ink-3: #afafbc;
   --color-canvas: #fff9f3;
   --color-surface: #ffffff;

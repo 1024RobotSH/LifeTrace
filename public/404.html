@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>时迹 · LifeTrace</title>
+    <script>
+      // GitHub Pages SPA 回退：刷新子路由（如 /LifeTrace/annual-report）时，
+      // Pages 找不到对应静态文件会返回本 404.html。这里把原始路径暂存到
+      // sessionStorage，再跳回 base 根路径，由 index.html 在应用挂载前
+      // 用 history.replaceState 恢复路由，避免出现 404 白屏。
+      // 注意：base 须与 vite.config.ts 的 base 保持一致。
+      (function () {
+        var base = "/LifeTrace/";
+        var target = window.location.pathname + window.location.search + window.location.hash;
+        try {
+          sessionStorage.setItem("lifetrace-spa-redirect", target);
+        } catch (e) {
+          // sessionStorage 不可用时直接跳根，至少能进入应用首页
+        }
+        window.location.replace(window.location.origin + base);
+      })();
+    </script>
+  </head>
+  <body>
+    <p>正在进入时迹…</p>
+  </body>
+</html>

@@ -7,6 +7,10 @@ import {
   type ReactNode,
 } from "react";
 import { Link } from "react-router-dom";
+import { EmptyState } from "../../components/delight/EmptyState";
+import { StarRating } from "../../components/delight/StarRating";
+import { DelightToast } from "../../components/delight/DelightToast";
+import { emotionalCopy } from "../../emotion";
 import type {
   City,
   Companion,
@@ -22,6 +26,10 @@ import { formatLocalDate } from "../../utils/date";
 import { canTransitionMediaStatus, createMediaService } from "./media-service";
 import { createKnowledgeService } from "./knowledge-service";
 import { createTravelService } from "./travel-service";
+import {
+  AttachmentField,
+  AttachmentGallery,
+} from "../attachments/AttachmentField";
 
 const mediaService = createMediaService(db);
 const knowledgeService = createKnowledgeService(db);
@@ -53,7 +61,7 @@ const knowledgeStatusLabels: Record<KnowledgeRecord["status"], string> = {
 };
 
 function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "操作未能完成，请重试。";
+  return error instanceof Error ? error.message : emotionalCopy.retryHint;
 }
 
 function ArchiveForm({
@@ -266,6 +274,8 @@ export default function ArchivePage() {
       type: String(data.get("type") ?? "movie") as MediaType,
       authorOrDirector: String(data.get("authorOrDirector") ?? "") || undefined,
       year: data.get("year") ? Number(data.get("year")) : undefined,
+      coverAttachmentId:
+        String(data.get("coverAttachmentId") ?? "") || undefined,
     };
     await perform(
       async () => {
@@ -322,6 +332,7 @@ export default function ArchivePage() {
           : undefined,
         progress,
         review: String(data.get("review") ?? "") || undefined,
+        attachmentIds: data.getAll("attachmentIds").map(String),
       });
     }, "行为记录已保存。");
   }
@@ -345,6 +356,7 @@ export default function ArchivePage() {
       personalUnderstanding:
         String(data.get("personalUnderstanding") ?? "") || undefined,
       reviewDate: String(data.get("reviewDate") ?? "") || undefined,
+      attachmentIds: data.getAll("attachmentIds").map(String),
     };
     await perform(
       async () => {
@@ -371,6 +383,7 @@ export default function ArchivePage() {
       placeIds: selected("placeIds"),
       companionIds: selected("companionIds"),
       review: String(data.get("review") ?? "") || undefined,
+      attachmentIds: data.getAll("attachmentIds").map(String),
     };
     await perform(
       async () => {
@@ -463,11 +476,7 @@ export default function ArchivePage() {
           {error}
         </p>
       )}
-      {notice && (
-        <p className="archive-message success" role="status">
-          {notice}
-        </p>
-      )}
+      <DelightToast message={notice} onDone={() => setNotice("")} />
       {loading ? (
         <p className="archive-loading" role="status">
           正在打开本地档案…
@@ -556,6 +565,20 @@ export default function ArchivePage() {
                       defaultValue={editingWork?.year}
                     />
                   </Field>
+                  <div className="archive-field">
+                    <span>封面图片</span>
+                    <AttachmentField
+                      key={editingWork?.id ?? "new-work"}
+                      initialIds={
+                        editingWork?.coverAttachmentId
+                          ? [editingWork.coverAttachmentId]
+                          : []
+                      }
+                      inputName="coverAttachmentId"
+                      multiple={false}
+                      purpose="cover"
+                    />
+                  </div>
                 </ArchiveForm>
               )}
 
@@ -611,19 +634,27 @@ export default function ArchivePage() {
                   </article>
                 ))}
                 {!filteredWorks.length && (
-                  <div className="archive-empty">
-                    <span aria-hidden="true">🎬</span>
-                    <p>
-                      {query
-                        ? "没有找到匹配作品。"
-                        : "还没有收藏作品，添加一部想记录的作品吧。"}
-                    </p>
-                  </div>
+                  <EmptyState
+                    variant={query ? "no-result" : "empty"}
+                    size="sm"
+                    title={query ? "没有找到匹配作品" : "还没有收藏作品"}
+                    description={
+                      query ? "换个关键词试试吧。" : "添加一部想记录的作品吧。"
+                    }
+                    className="archive-empty"
+                  />
                 )}
               </div>
 
               {selectedWork && (
                 <section className="archive-subsection">
+                  <AttachmentGallery
+                    ids={
+                      selectedWork.coverAttachmentId
+                        ? [selectedWork.coverAttachmentId]
+                        : []
+                    }
+                  />
                   <div className="archive-subsection-heading">
                     <div>
                       <h2>{selectedWork.name}</h2>
@@ -695,6 +726,13 @@ export default function ArchivePage() {
                       <Field label="感想">
                         <textarea name="review" rows={2} />
                       </Field>
+                      <div className="archive-field">
+                        <span>行为照片</span>
+                        <AttachmentField
+                          key={selectedWork.id}
+                          purpose="event"
+                        />
+                      </div>
                     </ArchiveForm>
                   )}
                   {selectedActivities.length ? (
@@ -706,16 +744,31 @@ export default function ArchivePage() {
                           >
                             {mediaStatusLabels[activity.status]}
                           </span>
+                          {activity.status === "completed" && (
+                            <span
+                              key={`sparkle-${activity.status}`}
+                              className="completion-sparkle"
+                              aria-hidden="true"
+                            >
+                              ✨
+                            </span>
+                          )}
                           <p>
                             {activity.completionDate ??
                               activity.startDate ??
                               "未设置日期"}
-                            {activity.rating ? ` · ${activity.rating} 分` : ""}
+                            {activity.rating ? (
+                              <>
+                                {" · "}
+                                <StarRating value={activity.rating} animate />
+                              </>
+                            ) : null}
                           </p>
                           {activity.progress && (
                             <small>{activity.progress}</small>
                           )}
                           {activity.review && <p>{activity.review}</p>}
+                          <AttachmentGallery ids={activity.attachmentIds} />
                         </div>
                         <div className="archive-actions compact">
                           {(
@@ -912,6 +965,14 @@ export default function ArchivePage() {
                       defaultValue={editingKnowledge?.reviewDate}
                     />
                   </Field>
+                  <div className="archive-field">
+                    <span>学习照片</span>
+                    <AttachmentField
+                      key={editingKnowledge?.id ?? "new-knowledge"}
+                      initialIds={editingKnowledge?.attachmentIds}
+                      purpose="event"
+                    />
+                  </div>
                 </ArchiveForm>
               )}
               <p className="archive-hint">
@@ -940,6 +1001,7 @@ export default function ArchivePage() {
                           {record.corePoints}
                         </p>
                       )}
+                      <AttachmentGallery ids={record.attachmentIds} />
                     </div>
                     <div className="archive-actions compact">
                       <button
@@ -966,14 +1028,15 @@ export default function ArchivePage() {
                   </article>
                 ))}
                 {!filteredKnowledge.length && (
-                  <div className="archive-empty">
-                    <span aria-hidden="true">📚</span>
-                    <p>
-                      {query
-                        ? "没有找到匹配记录。"
-                        : "每一次学习都值得留下痕迹。"}
-                    </p>
-                  </div>
+                  <EmptyState
+                    variant={query ? "no-result" : "empty"}
+                    size="sm"
+                    title={query ? "没有找到匹配记录" : "还没有学习记录"}
+                    description={
+                      query ? "换个关键词试试吧。" : "每一次学习都值得留下痕迹。"
+                    }
+                    className="archive-empty"
+                  />
                 )}
               </div>
             </section>
@@ -1116,6 +1179,14 @@ export default function ArchivePage() {
                       defaultValue={editingTrip?.review}
                     />
                   </Field>
+                  <div className="archive-field">
+                    <span>旅途照片</span>
+                    <AttachmentField
+                      key={editingTrip?.id ?? "new-travel"}
+                      initialIds={editingTrip?.attachmentIds}
+                      purpose="travel"
+                    />
+                  </div>
                 </ArchiveForm>
               )}
 
@@ -1207,6 +1278,36 @@ export default function ArchivePage() {
                             {trip.review}
                           </p>
                         )}
+                        <AttachmentGallery ids={trip.attachmentIds} />
+                        {detail?.visits.map((visit) => {
+                          const visitName =
+                            visit.visitType === "city"
+                              ? cities.find((city) => city.id === visit.cityId)
+                                  ?.name
+                              : places.find((place) => place.id === visit.placeId)
+                                  ?.name;
+                          return (
+                            <details
+                              className="archive-visit-attachments"
+                              key={visit.id}
+                            >
+                              <summary>{visitName ?? "到访记录"}照片</summary>
+                              <AttachmentField
+                                key={visit.id}
+                                initialIds={visit.attachmentIds}
+                                purpose="travel"
+                                inputName={null}
+                                onChange={async (ids) => {
+                                  await travelService.updateVisitAttachments(
+                                    visit.id,
+                                    ids,
+                                  );
+                                  await reload();
+                                }}
+                              />
+                            </details>
+                          );
+                        })}
                       </div>
                       <div className="archive-actions compact">
                         <button
@@ -1236,14 +1337,15 @@ export default function ArchivePage() {
                   );
                 })}
                 {!filteredTrips.length && (
-                  <div className="archive-empty">
-                    <span aria-hidden="true">🧳</span>
-                    <p>
-                      {query
-                        ? "没有找到匹配旅程。"
-                        : "下一段旅程，等你来记录。"}
-                    </p>
-                  </div>
+                  <EmptyState
+                    variant={query ? "no-result" : "empty"}
+                    size="sm"
+                    title={query ? "没有找到匹配旅程" : "还没有旅行记录"}
+                    description={
+                      query ? "换个关键词试试吧。" : "下一段旅程，等你来记录。"
+                    }
+                    className="archive-empty"
+                  />
                 )}
               </div>
             </section>

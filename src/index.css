@@ -1,6 +1,11 @@
 @import "./styles/tokens.css";
 @import "./styles/animations.css";
+@import "./styles/delight.css";
 @import "./features/archive/archive.css";
+@import "./features/attachments/attachments.css";
+@import "./features/backup/storage-backup.css";
+@import "./features/phase3/phase3.css";
+@import "./features/report/report.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -121,7 +126,7 @@ a {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  color: var(--color-ink-3);
+  color: var(--color-ink-2);
   text-decoration: none;
   font-size: var(--fs-10);
   font-weight: 600;
@@ -129,7 +134,7 @@ a {
 }
 
 .tab-item.active {
-  color: var(--color-primary);
+  color: var(--color-primary-focus);
   font-weight: 700;
 }
 
@@ -168,7 +173,7 @@ a {
   border-radius: var(--radius-pill);
   padding: 12px 24px;
   background: var(--color-primary);
-  color: var(--color-on-primary);
+  color: var(--color-ink);
   box-shadow: var(--shadow-brand);
   font-size: var(--fs-14);
   font-weight: 700;
@@ -177,4 +182,37 @@ a {
 
 .primary-button:active {
   transform: scale(0.96);
+}
+
+.about-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-section);
+  padding: var(--space-xl) var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--color-coral-soft), var(--color-primary-soft));
+  box-shadow: var(--shadow-warm);
+}
+
+.about-card-title {
+  margin: 0;
+  font-size: var(--fs-18);
+  color: var(--color-ink);
+}
+
+.about-card-text {
+  margin: 0;
+  font-size: var(--fs-13);
+  color: var(--color-ink-2);
+  line-height: 1.7;
+  max-width: 26ch;
+}
+
+.about-card-version {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--fs-11);
+  color: var(--color-ink-3);
 }

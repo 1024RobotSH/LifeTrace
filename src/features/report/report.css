@@ -1,0 +1,408 @@
+.report-page .page-header {
+  justify-content: flex-start;
+}
+
+.report-entry {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-ink);
+  text-decoration: none;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  box-shadow: var(--shadow-warm-sm);
+}
+
+.page-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-warm-sm);
+  color: var(--color-ink);
+  text-decoration: none;
+  font-size: var(--fs-18);
+}
+
+.report-year-toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.report-year-toolbar label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: var(--fs-12);
+  color: var(--color-ink-2);
+}
+
+.report-year-toolbar select {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-warm-sm);
+  font-size: var(--fs-14);
+  color: var(--color-ink);
+}
+
+.report-cover {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  margin-bottom: var(--space-section);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--color-mint), var(--color-blue));
+  box-shadow: var(--shadow-brand);
+  color: var(--color-ink);
+}
+
+.report-cover h2 {
+  margin: 0;
+  font-size: var(--fs-24);
+}
+
+.report-cover p {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--fs-13);
+  opacity: 0.92;
+}
+
+.report-cover-emoji {
+  font-size: var(--fs-art-lg);
+}
+
+.report-empty {
+  margin-bottom: var(--space-section);
+  text-align: center;
+}
+
+.report-empty a {
+  display: inline-block;
+  margin-top: var(--space-md);
+  text-decoration: none;
+}
+
+.report-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+  margin-bottom: var(--space-section);
+}
+
+.report-stat-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-warm-sm);
+  padding: var(--space-lg);
+}
+
+.report-stat-card h3 {
+  margin: var(--space-xs) 0;
+  font-size: var(--fs-16);
+  color: var(--color-ink);
+}
+
+.report-stat-card p {
+  margin: 2px 0;
+  font-size: var(--fs-13);
+  color: var(--color-ink-2);
+}
+
+.report-stat-emoji {
+  font-size: var(--fs-art-md);
+}
+
+.report-section {
+  margin-bottom: var(--space-section);
+}
+
+.report-section > h2 {
+  margin: 0 0 var(--space-md);
+  font-size: var(--fs-18);
+  color: var(--color-ink);
+}
+
+.report-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.report-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.report-field-label {
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.report-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-warm-sm);
+  font-size: var(--fs-13);
+  color: var(--color-ink);
+  resize: vertical;
+  min-height: 72px;
+}
+
+.report-preview,
+.report-snapshot-content {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-warm-sm);
+  font-family: var(--font-family);
+  font-size: var(--fs-13);
+  line-height: 1.7;
+  color: var(--color-ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 420px;
+  overflow: auto;
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.report-snapshot-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.report-snapshot-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-warm-sm);
+}
+
+.report-snapshot-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.report-meta {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--color-ink-2);
+}
+
+.report-readonly-hint {
+  margin: 0 0 var(--space-md);
+  font-size: var(--fs-12);
+  color: var(--color-lemon-focus);
+  background: var(--color-lemon-soft);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-xs);
+}
+
+@media (max-width: 360px) {
+  .report-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .report-cover-emoji {
+    font-size: var(--fs-28);
+  }
+}
+
+/* ===== 打印 / 导出 PDF ===== */
+.print-area {
+  display: none;
+}
+
+.report-snapshot-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.report-snapshot-toolbar .report-meta,
+.report-snapshot-toolbar .report-readonly-hint {
+  margin: 0;
+}
+
+@media print {
+  /* 隐藏导航栏与所有屏幕交互元素，仅保留打印内容 */
+  .no-print,
+  .tab-bar {
+    display: none !important;
+  }
+
+  /* 重置画布：白底、铺满、去阴影 */
+  html,
+  body {
+    background: var(--color-surface) !important;
+  }
+
+  .app-shell {
+    background: var(--color-surface) !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  .page-shell {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    background: var(--color-surface) !important;
+  }
+
+  /* 显示打印专用只读视图 */
+  .print-area {
+    display: block !important;
+    color: var(--color-ink);
+    font-size: 12pt;
+    line-height: 1.7;
+  }
+
+  .print-cover {
+    text-align: center;
+    padding: 32px 0 24px;
+    border-bottom: 2px solid var(--color-primary);
+    margin-bottom: 24px;
+    page-break-after: avoid;
+  }
+
+  .print-cover h1 {
+    margin: 0 0 8px;
+    font-size: 22pt;
+    color: var(--color-ink);
+  }
+
+  .print-cover-subtitle {
+    margin: 0 0 8px;
+    font-size: 11pt;
+    color: var(--color-ink-2);
+  }
+
+  .print-meta {
+    margin: 0;
+    font-size: 9pt;
+    color: var(--color-ink-2);
+  }
+
+  .print-section {
+    margin-bottom: 20px;
+    page-break-inside: avoid;
+  }
+
+  .print-section > h2 {
+    margin: 0 0 10px;
+    font-size: 14pt;
+    color: var(--color-primary-focus);
+    border-bottom: 1px solid var(--color-line);
+    padding-bottom: 4px;
+  }
+
+  /* 统计卡片：白底轻边框，去阴影，避免跨页截断 */
+  .print-area .report-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 0;
+  }
+
+  .print-area .report-stat-card {
+    background: var(--color-surface);
+    box-shadow: none;
+    border: 1px solid var(--color-line);
+    padding: 10px 12px;
+    page-break-inside: avoid;
+  }
+
+  .print-area .report-stat-card h3 {
+    font-size: 11pt;
+    margin: 2px 0 4px;
+  }
+
+  .print-area .report-stat-card p {
+    font-size: 10pt;
+    margin: 1px 0;
+  }
+
+  .print-reflection-field {
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+  }
+
+  .print-reflection-field h3 {
+    margin: 0 0 4px;
+    font-size: 11pt;
+    color: var(--color-ink);
+  }
+
+  .print-reflection-field p {
+    margin: 0;
+    font-size: 10.5pt;
+    color: var(--color-ink);
+    white-space: pre-wrap;
+  }
+
+  .print-markdown {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    font-family: var(--font-family);
+    font-size: 10pt;
+    line-height: 1.7;
+    color: var(--color-ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* 快照打印：展开滚动容器，避免内容被 max-height 截断 */
+  .report-snapshot-content.report-printable {
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    background: var(--color-surface) !important;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 10pt;
+    line-height: 1.7;
+  }
+
+  /* 保留颜色（浏览器打印对话框仍需用户勾选“背景图形”以打印底色） */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

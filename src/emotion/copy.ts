@@ -7,6 +7,7 @@ export const emotionalCopy = {
   eventDueSoon: "快到时间啦 ⏳，要不要去完成一下？",
   eventOverdue: "已经过去 X 天了哦 ⚠️，补记一下也不迟～",
   storageLow: "空间有点紧张啦 📦，先备份一下会更安心哦 💾",
+  backupReminder: "已经一段时间没有备份啦 💾，去「我的」保存一份会更安心哦～",
   heicFailure:
     "这张照片暂时读不出来呢 🥲，可以在 iPhone 设置里把相机格式改成“兼容性最佳”，或转成 JPEG 再试试～",
   deleteConfirm: "确定要和这条记录说再见吗？🗑️ 删掉之后就找不回来啦。",
@@ -14,4 +15,8 @@ export const emotionalCopy = {
     "这一步会把当前数据全部换成备份里的内容哦 ⚠️，确定要继续吗？建议先备份现在的数据 💾。",
   reportEntry: "来看看这一年你的闪光时刻吧 ✨🎊",
   noGoal: "还没有设定今年的目标呢 🎯，立一个小目标试试？",
+  retryHint: "这一步好像没成功呢，再试一次吧～",
+  loadRetry: "数据暂时没加载出来呢，稍后再试试～",
+  attachmentSaveRetry: "图片没能保存成功 🥲，再试一次吧～",
+  attachmentLinkRetry: "图片关联没能更新呢，再试一次吧～",
 } as const;

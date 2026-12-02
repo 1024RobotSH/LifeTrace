@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { DelightToast } from "../../components/delight/DelightToast";
 import { db } from "../../db/database";
 import {
   DEFAULT_KNOWLEDGE_DOMAINS,
@@ -19,7 +20,9 @@ export default function KnowledgeDomainSettings() {
       setError("");
     } catch (loadError) {
       setError(
-        loadError instanceof Error ? loadError.message : "读取领域词表失败。",
+        loadError instanceof Error
+          ? loadError.message
+          : "领域词表暂时没读出来呢，稍后再试试～",
       );
     }
   }, []);
@@ -41,7 +44,9 @@ export default function KnowledgeDomainSettings() {
       setNotice("自定义领域已保存，可在学习记录中选择。");
       await reload();
     } catch (addError) {
-      setError(addError instanceof Error ? addError.message : "添加领域失败。");
+      setError(
+        addError instanceof Error ? addError.message : "这个领域没能加上呢，再试一次吧～",
+      );
     }
   }
 
@@ -56,11 +61,7 @@ export default function KnowledgeDomainSettings() {
           {error}
         </p>
       )}
-      {notice && (
-        <p className="archive-message success" role="status">
-          {notice}
-        </p>
-      )}
+      <DelightToast message={notice} onDone={() => setNotice("")} />
       <form className="archive-inline-form" onSubmit={addDomain}>
         <label htmlFor="profile-custom-domain">添加自定义领域</label>
         <input
