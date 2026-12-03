@@ -9,7 +9,15 @@ import {
 
 const attachmentService = createAttachmentService(db);
 
-function AttachmentImage({ id, name }: { id: string; name: string }) {
+export function AttachmentImage({
+  id,
+  name,
+  className,
+}: {
+  id: string;
+  name: string;
+  className?: string;
+}) {
   const [url, setUrl] = useState("");
   const [unavailable, setUnavailable] = useState(false);
 
@@ -31,7 +39,11 @@ function AttachmentImage({ id, name }: { id: string; name: string }) {
   }, [id]);
 
   if (unavailable) return <span>图片暂时无法读取</span>;
-  return url ? <img src={url} alt={name} /> : <span aria-hidden="true">🖼️</span>;
+  return url ? (
+    <img className={className} src={url} alt={name} />
+  ) : (
+    <span aria-hidden="true">🖼️</span>
+  );
 }
 
 export function AttachmentGallery({ ids }: { ids: string[] }) {

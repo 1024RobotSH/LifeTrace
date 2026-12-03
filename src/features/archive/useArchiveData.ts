@@ -1,0 +1,413 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
+import type {
+  City,
+  Companion,
+  KnowledgeRecord,
+  MediaActivity,
+  MediaType,
+  MediaWork,
+  Place,
+  TravelRecord,
+} from "../../db/models";
+import { formatLocalDate } from "../../utils/date";
+import {
+  mediaService,
+  knowledgeService,
+  travelService,
+  getErrorMessage,
+  mediaTypeLabels,
+} from "./archive-constants";
+
+export function useArchiveData() {
+  const [works, setWorks] = useState<MediaWork[]>([]);
+  const [activities, setActivities] = useState<MediaActivity[]>([]);
+  const [knowledge, setKnowledge] = useState<KnowledgeRecord[]>([]);
+  const [domains, setDomains] = useState<string[]>([]);
+  const [trips, setTrips] = useState<TravelRecord[]>([]);
+  const [cities, setCities] = useState<City[]>([]);
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [companions, setCompanions] = useState<Companion[]>([]);
+  const [tripDetails, setTripDetails] = useState<
+    Record<string, Awaited<ReturnType<typeof travelService.getTravelDetails>>>
+  >({});
+  const [travelStats, setTravelStats] =
+    useState<Awaited<ReturnType<typeof travelService.getStatistics>>>();
+  const [knowledgeStats, setKnowledgeStats] =
+    useState<Awaited<ReturnType<typeof knowledgeService.getStatistics>>>();
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [query, setQuery] = useState("");
+  const [mediaTypeFilter, setMediaTypeFilter] = useState<MediaType | "">("");
+  const [knowledgeDomainFilter, setKnowledgeDomainFilter] = useState("");
+  const [knowledgeStatusFilter, setKnowledgeStatusFilter] = useState("");
+  const [travelScopeFilter, setTravelScopeFilter] = useState("");
+  const [form, setForm] = useState("");
+  const [selectedWorkId, setSelectedWorkId] = useState("");
+  const [editingWork, setEditingWork] = useState<MediaWork>();
+  const [editingKnowledge, setEditingKnowledge] = useState<KnowledgeRecord>();
+  const [editingTrip, setEditingTrip] = useState<TravelRecord>();
+
+  const reload = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [
+        nextWorks,
+        nextActivities,
+        nextKnowledge,
+        nextDomains,
+        nextTrips,
+        nextCities,
+        nextPlaces,
+        nextCompanions,
+        nextTravelStats,
+        nextKnowledgeStats,
+      ] = await Promise.all([
+        mediaService.listWorks(),
+        mediaService.listActivities(),
+        knowledgeService.list(),
+        knowledgeService.getDomains(),
+        travelService.list(),
+        travelService.listCities(),
+        travelService.listPlaces(),
+        travelService.listCompanions(),
+        travelService.getStatistics(new Date().getFullYear()),
+        knowledgeService.getStatistics(new Date().getFullYear()),
+      ]);
+      const nextDetails = await Promise.all(
+        nextTrips.map(
+          async (trip) =>
+            [trip.id, await travelService.getTravelDetails(trip.id)] as const,
+        ),
+      );
+      setWorks(nextWorks);
+      setActivities(nextActivities);
+      setKnowledge(nextKnowledge);
+      setDomains(nextDomains);
+      setTrips(nextTrips);
+      setCities(nextCities);
+      setPlaces(nextPlaces);
+      setCompanions(nextCompanions);
+      setTravelStats(nextTravelStats);
+      setKnowledgeStats(nextKnowledgeStats);
+      setTripDetails(Object.fromEntries(nextDetails));
+      setSelectedWorkId((current) =>
+        nextWorks.some((work) => work.id === current)
+          ? current
+          : (nextWorks[0]?.id ?? ""),
+      );
+      setError("");
+    } catch (loadError) {
+      setError(getErrorMessage(loadError));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void reload(), 0);
+    return () => window.clearTimeout(timer);
+  }, [reload]);
+
+  async function perform(
+    action: () => Promise<unknown>,
+    successMessage: string,
+  ) {
+    setBusy(true);
+    setNotice("");
+    setError("");
+    try {
+      await action();
+      setNotice(successMessage);
+      setForm("");
+      setEditingWork(undefined);
+      setEditingKnowledge(undefined);
+      setEditingTrip(undefined);
+      await reload();
+    } catch (actionError) {
+      setError(getErrorMessage(actionError));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const filteredWorks = useMemo(
+    () =>
+      works.filter((work) => {
+        const matchesQuery =
+          !query ||
+          `${work.name} ${work.authorOrDirector ?? ""}`
+            .toLocaleLowerCase()
+            .includes(query.trim().toLocaleLowerCase());
+        return (
+          matchesQuery && (!mediaTypeFilter || work.type === mediaTypeFilter)
+        );
+      }),
+    [works, query, mediaTypeFilter],
+  );
+
+  const filteredKnowledge = useMemo(
+    () =>
+      knowledge.filter((record) => {
+        const matchesQuery =
+          !query ||
+          `${record.title} ${record.corePoints ?? ""} ${record.source ?? ""}`
+            .toLocaleLowerCase()
+            .includes(query.trim().toLocaleLowerCase());
+        return (
+          matchesQuery &&
+          (!knowledgeDomainFilter || record.domain === knowledgeDomainFilter) &&
+          (!knowledgeStatusFilter || record.status === knowledgeStatusFilter)
+        );
+      }),
+    [knowledge, query, knowledgeDomainFilter, knowledgeStatusFilter],
+  );
+
+  const filteredTrips = useMemo(
+    () =>
+      trips.filter((trip) => {
+        const detail = tripDetails[trip.id];
+        const matchesQuery =
+          !query ||
+          `${trip.name ?? ""} ${trip.review ?? ""} ${detail?.cityNames.join(" ") ?? ""} ${detail?.placeNames.join(" ") ?? ""}`
+            .toLocaleLowerCase()
+            .includes(query.trim().toLocaleLowerCase());
+        return (
+          matchesQuery &&
+          (!travelScopeFilter || trip.scope === travelScopeFilter)
+        );
+      }),
+    [trips, tripDetails, query, travelScopeFilter],
+  );
+
+  async function submitWork(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const draft = {
+      name: String(data.get("name") ?? ""),
+      type: String(data.get("type") ?? "movie") as MediaType,
+      authorOrDirector: String(data.get("authorOrDirector") ?? "") || undefined,
+      year: data.get("year") ? Number(data.get("year")) : undefined,
+      coverAttachmentId:
+        String(data.get("coverAttachmentId") ?? "") || undefined,
+    };
+    await perform(
+      async () => {
+        if (editingWork) {
+          await mediaService.updateWork(editingWork.id, draft);
+          return;
+        }
+        const result = await mediaService.createWork(draft);
+        if (result.kind === "duplicate") {
+          if (
+            !window.confirm(
+              `已存在同名${mediaTypeLabels[draft.type]}「${result.existing.name}」。仍要新增吗？`,
+            )
+          ) {
+            throw new Error("已取消新增重复作品。");
+          }
+          await mediaService.createWork(draft, true);
+        }
+      },
+      editingWork ? "作品已更新。" : "作品已保存。",
+    );
+  }
+
+  async function submitActivity(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const workId = String(data.get("workId") ?? "");
+    let status = String(
+      data.get("status") ?? "in-progress",
+    ) as MediaActivity["status"];
+    const progress = String(data.get("progress") ?? "") || undefined;
+    const completionDate =
+      String(data.get("completionDate") ?? "") || undefined;
+    const work = works.find((item) => item.id === workId);
+    if (
+      progress &&
+      work &&
+      status !== "completed" &&
+      mediaService.isProgressComplete(progress, work.type) &&
+      window.confirm("进度已达 100%，要将状态标记为已完成吗？")
+    ) {
+      status = "completed";
+    }
+    await perform(async () => {
+      await mediaService.createActivity({
+        workId,
+        status,
+        startDate: String(data.get("startDate") ?? "") || undefined,
+        completionDate:
+          completionDate ??
+          (status === "completed" ? formatLocalDate() : undefined),
+        rating: data.get("rating")
+          ? (Number(data.get("rating")) as 1 | 2 | 3 | 4 | 5)
+          : undefined,
+        progress,
+        review: String(data.get("review") ?? "") || undefined,
+        attachmentIds: data.getAll("attachmentIds").map(String),
+      });
+    }, "行为记录已保存。");
+  }
+
+  async function submitKnowledge(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const draft = {
+      title: String(data.get("title") ?? ""),
+      domain: String(data.get("domain") ?? "") || undefined,
+      studyDate: String(data.get("studyDate") ?? ""),
+      durationMinutes: data.get("durationMinutes")
+        ? Number(data.get("durationMinutes"))
+        : undefined,
+      status: String(
+        data.get("status") ?? "in-progress",
+      ) as KnowledgeRecord["status"],
+      source: String(data.get("source") ?? "") || undefined,
+      corePoints: String(data.get("corePoints") ?? "") || undefined,
+      resourceUrl: String(data.get("resourceUrl") ?? "") || undefined,
+      personalUnderstanding:
+        String(data.get("personalUnderstanding") ?? "") || undefined,
+      reviewDate: String(data.get("reviewDate") ?? "") || undefined,
+      attachmentIds: data.getAll("attachmentIds").map(String),
+    };
+    await perform(
+      async () => {
+        if (editingKnowledge)
+          await knowledgeService.update(editingKnowledge.id, draft);
+        else await knowledgeService.create(draft);
+      },
+      editingKnowledge ? "学习记录已更新。" : "学习记录已保存。",
+    );
+  }
+
+  async function submitTravel(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const selected = (key: string) => data.getAll(key).map(String);
+    const draft = {
+      name: String(data.get("name") ?? "") || undefined,
+      startDate: String(data.get("startDate") ?? ""),
+      endDate: String(data.get("endDate") ?? ""),
+      scope: String(
+        data.get("scope") ?? "out-of-town",
+      ) as TravelRecord["scope"],
+      cityIds: selected("cityIds"),
+      placeIds: selected("placeIds"),
+      companionIds: selected("companionIds"),
+      review: String(data.get("review") ?? "") || undefined,
+      attachmentIds: data.getAll("attachmentIds").map(String),
+    };
+    await perform(
+      async () => {
+        if (editingTrip) {
+          await travelService.updateTravel(editingTrip.id, draft);
+        } else {
+          await travelService.createTravel(draft);
+        }
+      },
+      editingTrip ? "旅行记录已更新。" : "旅行记录已保存。",
+    );
+  }
+
+  async function createReference(
+    event: FormEvent<HTMLFormElement>,
+    kind: "city" | "place" | "companion",
+  ) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const name = String(data.get("name") ?? "");
+    await perform(async () => {
+      if (kind === "city") {
+        await travelService.createCity({
+          name,
+          region: String(data.get("region") ?? "") || undefined,
+          country: String(data.get("country") ?? "") || undefined,
+        });
+      } else if (kind === "place") {
+        await travelService.createPlace({
+          name,
+          cityId: String(data.get("cityId") ?? ""),
+          category: String(data.get("category") ?? "") || undefined,
+        });
+      } else if (kind === "companion") {
+        await travelService.createCompanion({
+          name,
+          relation: String(
+            data.get("relation") ?? "friend",
+          ) as Companion["relation"],
+        });
+      }
+    }, "常用信息已保存。");
+  }
+
+  const selectedWork = works.find((work) => work.id === selectedWorkId);
+  const selectedActivities = activities
+    .filter((activity) => activity.workId === selectedWorkId)
+    .sort((a, b) =>
+      (b.completionDate ?? b.startDate ?? "").localeCompare(
+        a.completionDate ?? a.startDate ?? "",
+      ),
+    );
+
+  return {
+    works,
+    activities,
+    knowledge,
+    domains,
+    trips,
+    cities,
+    places,
+    companions,
+    tripDetails,
+    travelStats,
+    knowledgeStats,
+    loading,
+    busy,
+    error,
+    notice,
+    query,
+    mediaTypeFilter,
+    knowledgeDomainFilter,
+    knowledgeStatusFilter,
+    travelScopeFilter,
+    form,
+    selectedWorkId,
+    editingWork,
+    editingKnowledge,
+    editingTrip,
+    filteredWorks,
+    filteredKnowledge,
+    filteredTrips,
+    selectedWork,
+    selectedActivities,
+    setQuery,
+    setMediaTypeFilter,
+    setKnowledgeDomainFilter,
+    setKnowledgeStatusFilter,
+    setTravelScopeFilter,
+    setForm,
+    setSelectedWorkId,
+    setEditingWork,
+    setEditingKnowledge,
+    setEditingTrip,
+    setNotice,
+    reload,
+    perform,
+    submitWork,
+    submitActivity,
+    submitKnowledge,
+    submitTravel,
+    createReference,
+  };
+}
+
+export type ArchiveData = ReturnType<typeof useArchiveData>;

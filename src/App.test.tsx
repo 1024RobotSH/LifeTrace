@@ -80,7 +80,7 @@ describe("Phase 0 application shell", () => {
     );
   });
 
-  it("opens the Phase 2 archive sections and profile domain settings", async () => {
+  it("opens the archive overlays and profile domain settings", async () => {
     await db.open();
     const user = userEvent.setup();
     render(
@@ -89,6 +89,9 @@ describe("Phase 0 application shell", () => {
       </MemoryRouter>,
     );
 
+    await user.click(
+      await screen.findByRole("button", { name: "影音与阅读" }),
+    );
     expect(
       await screen.findByRole("button", { name: "新增作品" }),
     ).toBeInTheDocument();
@@ -103,7 +106,7 @@ describe("Phase 0 application shell", () => {
       "series",
     );
     await user.click(screen.getByRole("button", { name: "保存" }));
-    await user.click(await screen.findByRole("button", { name: "记录行为" }));
+    await user.click(await screen.findByRole("button", { name: "＋ 记一次" }));
     await user.type(screen.getByRole("textbox", { name: "进度" }), "100%");
     await user.click(screen.getByRole("button", { name: "保存" }));
     expect(confirm).toHaveBeenCalledWith(
@@ -114,12 +117,14 @@ describe("Phase 0 application shell", () => {
     ).toBeInTheDocument();
     confirm.mockRestore();
 
-    await user.click(screen.getByRole("tab", { name: "知识" }));
+    await user.click(screen.getByRole("button", { name: "返回档案" }));
+    await user.click(screen.getByRole("button", { name: "专业知识" }));
     expect(screen.getByRole("link", { name: "我的设置" })).toHaveAttribute(
       "href",
       "/profile",
     );
-    await user.click(screen.getByRole("tab", { name: "旅行" }));
+    await user.click(screen.getByRole("button", { name: "返回档案" }));
+    await user.click(screen.getByRole("button", { name: "旅行足迹" }));
     expect(
       screen.getByText("管理可复用的城市、景点和同行人"),
     ).toBeInTheDocument();
