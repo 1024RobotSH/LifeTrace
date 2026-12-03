@@ -155,3 +155,18 @@
 - **遗留（不阻塞本轮）**：`.danger-button` 白字例外；`--doc-bg` / `--frame` / `--frame-edge` 设计稿专用令牌；`.home-quick-button` 的 `fs-11` / `fw700` 属 §7.2 #9 范畴，留 I-02；4 项无实体组件随对应域轮次落地。
 - **回滚**：四组各自独立提交（`4d332fd` / `5488a59` / `cbc350f` / `f49c7f2`），可按组 `git revert`；禁止 `git checkout --` / `git reset --hard` / `git clean -fd`。
 - **停止点**：停在 **I-01 验收点**，未进入 I-02（五 Tab 主屏）。
+
+## 增量轮次 I-02（五 Tab 主屏骨架 / 边距铁律 / TabBar 复核）
+
+- **用户裁定 2 项**：① 状态栏策略选 **A** —— 仅设备外框模式（`>430px`）渲染 `.statusbar` + `.notch`，`≤430px` 全屏交还系统，避免 standalone 双状态栏；② G3 保持原范围（两处圆角），不做首页区块组织重排。
+- **盘点结论（393×852 逐元素实测）**：`.page-shell` 已是 `14px 22px 100px`，22px gutter 在位，五屏主体无真实顶死；真实缺口是设备外壳整体缺失（无 `.statusbar` / `.notch`，`--status-h: 54px` 零引用，正文从画布顶 14px 起）。另发现真实缺陷：`.archive-type-chips button.active` 多出 `margin-top: var(--sp-md)`，激活标签比同行低 12px。
+- **G1 屏幕骨架**（`d3e6925`）：`App.tsx` 新增 `.notch` / `.statusbar`（9:41 + 📶 🔋，`aria-hidden`），用 `.screen` 包裹 `Routes`；`index.css` 的 `.app-shell` 改纵向 flex，新增三条组件规则（状态栏 54/0 28/fs-14/fw-semi/ink/z5；灵动岛 126×37/top11/--frame/r-pill/z6；内容区 flex:1/min-height:0/overflow hidden/relative）；`≤430px` 隐藏 chrome。
+- **G2 筛选 chip 回正**（`86622ae`）：删除多余 `margin-top`，字重 `600 → var(--fw-semi)`。
+- **G3 圆角回归**（`629eed4`）：`.home-shortcuts > div > a` 与 `.profile-stats` 由 `--r-sm → --r-md`（§7.2 #9 / #33）。
+- **G4 守卫与记录**：新增 `src/styles/layout-guards.test.ts` **7 项**静态断言（外壳 flex、状态栏六属性、灵动岛六属性、内容区四属性、gutter 不写死、全仓无负横向 margin、≤430px 隐藏 chrome）。测试总数 52 → **59 项**（10 文件）。
+- **全套检查**：typecheck ✅ / lint ✅ / **10 文件 59 项测试** ✅ / build ✅。非阻塞提示沿用：`App.test.tsx` 的 `act(...)` 警告、主 bundle 体积。
+- **受控变化验收**：桌面 1280×1000（画布 393×852）+ 移动 393×852 双模式，五路由。实测 —— 画布 393×852、状态栏 54px / `0px 28px` / 14px / 600、内容区起点 54px、首元素 68px、Tab Bar 90 / 8 / z5、指示条 120×5 / bottom 7px；横向违规 **0**（`/archive` 筛选行为允许的横向滚动，容器左右各 22px，`scrollWidth 448 > 349`）。清单外差异 0。报告 `.screenshots/I02-受控变化报告.md`，截图 15 张（before 5 + after 桌面 5 + 移动 5）+ `metrics.json`。
+- **核对表交付**：`docs/增量轮次-I02-主屏核对表.md` —— 五屏逐项 + §7.2 八个相关条目逐条，`.home-ind` 记「等价实现」，`.home-goal-card` 16 vs 18 与 `/report` 内嵌白卡如实登记到 I-05。
+- **遗留（不阻塞本轮）**：首页 `sec-h` 区块组织与 `.feed` 形态（I-03~I-07 + I-09）；`/report` 目标卡内嵌白色空态（I-05）；`.home-quick-button` 字号字重（I-04）；提示文字 fs-12 / `--ink-2`（I-03）。
+- **回滚**：G1~G4 各自独立提交（`d3e6925` / `86622ae` / `629eed4` / 收口提交），可按组 `git revert`；禁止 `git checkout --` / `git reset --hard` / `git clean -fd`。另有两个 chore 提交清理 `.tmp-i02/` 误入版本库并补 `.tmp-*/` 忽略规则（`6084edf` / `cf2c990`）。
+- **停止点**：停在 **I-02 验收点**，未进入 I-03（档案域）。
