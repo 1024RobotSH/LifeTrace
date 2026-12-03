@@ -38,6 +38,13 @@ select {
   font: inherit;
 }
 
+/* §7.1 输入框：占位色 --ink-3 */
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
 button,
 a {
   -webkit-tap-highlight-color: transparent;
@@ -118,7 +125,9 @@ a {
   border-radius: var(--r-xs);
   background: var(--orange-l);
   color: var(--orange-ink);
-  font-size: var(--fs-12);
+  /* §7.1 状态 chip 同规格：--fs-10 / --fw-semi */
+  font-size: var(--fs-10);
+  font-weight: var(--fw-semi);
   padding: 2px 7px;
 }
 
@@ -211,7 +220,8 @@ a {
   color: var(--ink-deep);
   box-shadow: var(--shadow-brand);
   font-size: var(--fs-14);
-  font-weight: 700;
+  /* §7.1 主按钮：字重 --fw-semi */
+  font-weight: var(--fw-semi);
   cursor: pointer;
 }
 

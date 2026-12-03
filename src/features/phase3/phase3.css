@@ -127,7 +127,8 @@
   min-height: 44px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
-  padding: 10px 12px;
+  /* §7.1 输入框：padding 12px 14px */
+  padding: 12px 14px;
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-s);
@@ -613,10 +614,13 @@
 
 .goal-status {
   border-radius: var(--r-xs);
-  padding: 4px 8px;
+  /* §7.1 状态 chip：padding 2px 7px / --fs-10 / --fw-semi */
+  padding: 2px 7px;
   background: var(--blue-l);
   /* §2.2 旅行标签行：蓝底配 --blue-ink */
   color: var(--blue-ink);
+  font-size: var(--fs-10);
+  font-weight: var(--fw-semi);
 }
 
 .goal-description,
