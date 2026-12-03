@@ -72,6 +72,30 @@ export function formatHours(minutes?: number): string {
   return `${Number.isInteger(hours) ? hours : hours.toFixed(1)}h`;
 }
 
+/** 本地日期 `YYYY-MM-DD` → `M月D日`；空值给占位符。 */
+export function formatMonthDay(localDate?: string): string {
+  if (!localDate) return "—";
+  const [, month, day] = localDate.split("-");
+  if (!month || !day) return localDate;
+  return `${Number(month)}月${Number(day)}日`;
+}
+
+const cityPalette = [
+  { icon: "🏙️", tone: "blue" },
+  { icon: "🌿", tone: "mint" },
+  { icon: "⛰️", tone: "orange" },
+  { icon: "🌊", tone: "lemon" },
+  { icon: "🏛️", tone: "coral" },
+];
+
+/** 按城市名稳定映射图标与底色，同一城市每次渲染一致。 */
+export function cityVisual(name?: string) {
+  if (!name) return cityPalette[0];
+  let hash = 0;
+  for (const char of name) hash = (hash + char.charCodeAt(0)) % 997;
+  return cityPalette[hash % cityPalette.length];
+}
+
 export function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : emotionalCopy.retryHint;
 }

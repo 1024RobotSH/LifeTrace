@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { EmptyState } from "../../components/delight/EmptyState";
 import { StarRating } from "../../components/delight/StarRating";
-import type { MediaType } from "../../db/models";
+import type { MediaType, TravelRecord } from "../../db/models";
 import { formatLocalDate } from "../../utils/date";
 import {
   AttachmentField,
@@ -14,7 +14,9 @@ import {
 } from "./ArchiveForm";
 import {
   domainVisual,
+  cityVisual,
   formatHours,
+  formatMonthDay,
   knowledgeStatusLabels,
   mediaCoverGradients,
   mediaStatusLabels,
@@ -24,6 +26,7 @@ import {
   knowledgeService,
   travelService,
 } from "./archive-constants";
+import type { CityFootprintSort } from "./travel-service";
 import type { ArchiveData } from "./useArchiveData";
 import type { ArchiveView } from "./useArchiveStack";
 import { canTransitionMediaStatus } from "./media-service";
@@ -34,10 +37,12 @@ export function ArchiveList({
   view,
   archive,
   onClose,
+  onOpenCity,
 }: {
   view: ListView;
   archive: ArchiveData;
   onClose: () => void;
+  onOpenCity: (cityId: string) => void;
 }) {
   return (
     <section className="archive-list" aria-label={`${view.kind} 列表`}>
@@ -45,7 +50,13 @@ export function ArchiveList({
       {view.kind === "knowledge" && (
         <KnowledgeList archive={archive} onClose={onClose} />
       )}
-      {view.kind === "travel" && <TravelList archive={archive} onClose={onClose} />}
+      {view.kind === "travel" && (
+        <TravelList
+          archive={archive}
+          onClose={onClose}
+          onOpenCity={onOpenCity}
+        />
+      )}
     </section>
   );
 }
@@ -660,164 +671,337 @@ function KnowledgeList({
 function TravelList({
   archive,
   onClose,
+  onOpenCity,
 }: {
   archive: ArchiveData;
   onClose: () => void;
+  onOpenCity: (cityId: string) => void;
 }) {
+  const tripCount = archive.travelStats?.tripCount ?? 0;
+  const cityCount = archive.travelStats?.uniqueCityCount ?? 0;
+
+  function toggleTravelForm(trip?: TravelRecord) {
+    archive.setEditingTrip(trip);
+    archive.setForm(archive.form === "travel" && !trip ? "" : "travel");
+  }
+
   return (
     <>
       <SubHeader
-        title="旅行足迹"
+        title="旅行足迹 ✈️"
         onClose={onClose}
         actionLabel="新增旅程"
-        onAction={() => {
-          archive.setEditingTrip(undefined);
-          archive.setForm(archive.form === "travel" ? "" : "travel");
-        }}
+        onAction={() => toggleTravelForm()}
       />
 
-      <div className="archive-stats">
-        <strong>{archive.travelStats?.tripCount ?? 0}</strong>
-        <span>次旅行</span>
-        <strong>{archive.travelStats?.travelDays ?? 0}</strong>
-        <span>旅行天数</span>
-        <strong>{archive.travelStats?.uniqueCityCount ?? 0}</strong>
-        <span>座城市</span>
+      <div className="statgrid">
+        <div className="sg-item">
+          <span className="sg-icon" aria-hidden="true">
+            🏙️
+          </span>
+          <span className="sg-num">{cityCount}</span>
+          <span className="sg-label">去过的城市</span>
+        </div>
+        <div className="sg-item">
+          <span className="sg-icon" aria-hidden="true">
+            🧳
+          </span>
+          <span className="sg-num">{tripCount}</span>
+          <span className="sg-label">旅行次数</span>
+        </div>
       </div>
 
-      <div className="archive-toolbar">
+      <div className="blk">
+        <span>城市足迹</span>
         <select
-          aria-label="旅行范围筛选"
-          value={archive.travelScopeFilter}
-          onChange={(event) => archive.setTravelScopeFilter(event.target.value)}
+          className="blk-select"
+          aria-label="城市排序"
+          value={archive.citySort}
+          onChange={(event) =>
+            archive.setCitySort(event.target.value as CityFootprintSort)
+          }
         >
-          <option value="">全部范围</option>
-          <option value="local">本地</option>
-          <option value="out-of-town">外地</option>
+          <option value="recent">按到访时间</option>
+          <option value="count">按到访次数</option>
+          <option value="name">按城市名</option>
         </select>
-        <button
-          className="primary-button"
-          onClick={() => {
-            archive.setEditingTrip(undefined);
-            archive.setForm(archive.form === "travel" ? "" : "travel");
-          }}
-        >
-          新增旅程
-        </button>
       </div>
 
-      {archive.form === "travel" && (
-        <ArchiveForm
-          title={archive.editingTrip ? "编辑旅程" : "记录一段旅程"}
-          onSubmit={archive.submitTravel}
-          onCancel={() => {
-            archive.setForm("");
-            archive.setEditingTrip(undefined);
-          }}
-        >
-          <Field label="旅程名称">
-            <input
-              name="name"
-              placeholder="周末苏州行"
-              defaultValue={archive.editingTrip?.name}
-            />
-          </Field>
-          <Field label="范围">
-            <select
-              name="scope"
-              defaultValue={archive.editingTrip?.scope ?? "out-of-town"}
+      <div className="archive-rows">
+        {archive.sortedCityFootprints.map((footprint) => {
+          const visual = cityVisual(footprint.city.name);
+          return (
+            <button
+              type="button"
+              className="lrow"
+              key={footprint.city.id}
+              onClick={() => onOpenCity(footprint.city.id)}
+              aria-label={`${footprint.city.name}，到访 ${footprint.visitCount} 次`}
             >
-              <option value="out-of-town">外地旅行</option>
-              <option value="local">本地出游</option>
-            </select>
-          </Field>
-          <Field label="开始日期">
-            <input
-              name="startDate"
-              type="date"
-              required
-              defaultValue={archive.editingTrip?.startDate ?? formatLocalDate()}
-            />
-          </Field>
-          <Field label="结束日期">
-            <input
-              name="endDate"
-              type="date"
-              required
-              defaultValue={archive.editingTrip?.endDate ?? formatLocalDate()}
-            />
-          </Field>
-          <fieldset className="archive-choice-group">
-            <legend>到访城市</legend>
-            {archive.cities.map((city) => (
-              <label key={city.id}>
-                <input
-                  type="checkbox"
-                  name="cityIds"
-                  value={city.id}
-                  defaultChecked={archive.tripDetails[
-                    archive.editingTrip?.id ?? ""
-                  ]?.cityIds.includes(city.id)}
-                />
-                {city.name}
-              </label>
-            ))}
-          </fieldset>
-          <fieldset className="archive-choice-group">
-            <legend>到访景点</legend>
-            {archive.places.map((place) => (
-              <label key={place.id}>
-                <input
-                  type="checkbox"
-                  name="placeIds"
-                  value={place.id}
-                  defaultChecked={archive.tripDetails[
-                    archive.editingTrip?.id ?? ""
-                  ]?.placeIds.includes(place.id)}
-                />
-                {place.name} ·{" "}
-                {
-                  archive.cities.find((city) => city.id === place.cityId)
-                    ?.name
-                }
-              </label>
-            ))}
-          </fieldset>
-          <fieldset className="archive-choice-group">
-            <legend>同行人</legend>
-            {archive.companions.map((companion) => (
-              <label key={companion.id}>
-                <input
-                  type="checkbox"
-                  name="companionIds"
-                  value={companion.id}
-                  defaultChecked={
-                    archive.editingTrip
-                      ? archive.editingTrip.companionIds.includes(companion.id)
-                      : companion.relation === "self"
+              <span
+                className={`lrow-icon tone-${visual.tone}`}
+                aria-hidden="true"
+              >
+                {visual.icon}
+              </span>
+              <span className="lrow-main">
+                <span className="lrow-title">
+                  {footprint.city.name}
+                  {footprint.city.region ? ` · ${footprint.city.region}` : ""}
+                </span>
+                <span className="lrow-meta">
+                  到访 {footprint.visitCount} 次 · 最近{" "}
+                  {formatMonthDay(footprint.lastVisitDate)}
+                </span>
+              </span>
+              <span className="lrow-arrow" aria-hidden="true">
+                ›
+              </span>
+            </button>
+          );
+        })}
+        {!archive.sortedCityFootprints.length && (
+          <EmptyState
+            variant="empty"
+            size="sm"
+            title="还没有旅行记录"
+            description="下一段旅程，等你来记录。"
+            className="archive-empty"
+          />
+        )}
+      </div>
+
+      <p className="tip">
+        城市与景点可复用，统计「去过的城市数」按城市级到访去重 🗺️
+      </p>
+
+      <details className="archive-reference-manager">
+        <summary>旅程记录与编辑（{tripCount}）</summary>
+
+        <div className="archive-toolbar">
+          <select
+            aria-label="旅行范围筛选"
+            value={archive.travelScopeFilter}
+            onChange={(event) => archive.setTravelScopeFilter(event.target.value)}
+          >
+            <option value="">全部范围</option>
+            <option value="local">本地</option>
+            <option value="out-of-town">外地</option>
+          </select>
+          <button
+            className="primary-button"
+            onClick={() => toggleTravelForm()}
+          >
+            新增旅程
+          </button>
+        </div>
+
+        {archive.form === "travel" && (
+          <ArchiveForm
+            title={archive.editingTrip ? "编辑旅程" : "记录一段旅程"}
+            onSubmit={archive.submitTravel}
+            onCancel={() => {
+              archive.setForm("");
+              archive.setEditingTrip(undefined);
+            }}
+          >
+            <Field label="旅程名称">
+              <input
+                name="name"
+                placeholder="周末苏州行"
+                defaultValue={archive.editingTrip?.name}
+              />
+            </Field>
+            <Field label="范围">
+              <select
+                name="scope"
+                defaultValue={archive.editingTrip?.scope ?? "out-of-town"}
+              >
+                <option value="out-of-town">外地旅行</option>
+                <option value="local">本地出游</option>
+              </select>
+            </Field>
+            <Field label="开始日期">
+              <input
+                name="startDate"
+                type="date"
+                required
+                defaultValue={archive.editingTrip?.startDate ?? formatLocalDate()}
+              />
+            </Field>
+            <Field label="结束日期">
+              <input
+                name="endDate"
+                type="date"
+                required
+                defaultValue={archive.editingTrip?.endDate ?? formatLocalDate()}
+              />
+            </Field>
+            <fieldset className="archive-choice-group">
+              <legend>到访城市</legend>
+              {archive.cities.map((city) => (
+                <label key={city.id}>
+                  <input
+                    type="checkbox"
+                    name="cityIds"
+                    value={city.id}
+                    defaultChecked={archive.tripDetails[
+                      archive.editingTrip?.id ?? ""
+                    ]?.cityIds.includes(city.id)}
+                  />
+                  {city.name}
+                </label>
+              ))}
+            </fieldset>
+            <fieldset className="archive-choice-group">
+              <legend>到访景点</legend>
+              {archive.places.map((place) => (
+                <label key={place.id}>
+                  <input
+                    type="checkbox"
+                    name="placeIds"
+                    value={place.id}
+                    defaultChecked={archive.tripDetails[
+                      archive.editingTrip?.id ?? ""
+                    ]?.placeIds.includes(place.id)}
+                  />
+                  {place.name} ·{" "}
+                  {
+                    archive.cities.find((city) => city.id === place.cityId)
+                      ?.name
                   }
-                />
-                {companion.name}
-              </label>
-            ))}
-          </fieldset>
-          <Field label="旅途感想">
-            <textarea
-              name="review"
-              rows={2}
-              defaultValue={archive.editingTrip?.review}
+                </label>
+              ))}
+            </fieldset>
+            <fieldset className="archive-choice-group">
+              <legend>同行人</legend>
+              {archive.companions.map((companion) => (
+                <label key={companion.id}>
+                  <input
+                    type="checkbox"
+                    name="companionIds"
+                    value={companion.id}
+                    defaultChecked={
+                      archive.editingTrip
+                        ? archive.editingTrip.companionIds.includes(companion.id)
+                        : companion.relation === "self"
+                    }
+                  />
+                  {companion.name}
+                </label>
+              ))}
+            </fieldset>
+            <Field label="旅途感想">
+              <textarea
+                name="review"
+                rows={2}
+                defaultValue={archive.editingTrip?.review}
+              />
+            </Field>
+            <div className="archive-field">
+              <span>旅途照片</span>
+              <AttachmentField
+                key={archive.editingTrip?.id ?? "new-travel"}
+                initialIds={archive.editingTrip?.attachmentIds}
+                purpose="travel"
+              />
+            </div>
+          </ArchiveForm>
+        )}
+
+        <div className="archive-card-list">
+          {archive.filteredTrips.map((trip) => {
+            const detail = archive.tripDetails[trip.id];
+            return (
+              <article className="archive-card" key={trip.id}>
+                <div className="archive-card-main">
+                  <span className="archive-card-title">
+                    {trip.name || detail?.cityNames.join("、") || "未命名旅程"}
+                  </span>
+                  <span className="archive-card-meta">
+                    {trip.startDate}
+                    {trip.endDate !== trip.startDate
+                      ? ` 至 ${trip.endDate}`
+                      : ""}{" "}
+                    · {trip.scope === "local" ? "本地" : "外地"}
+                  </span>
+                  <span className="archive-card-meta">
+                    {[...new Set(detail?.placeNames ?? [])].join("、")}
+                    {detail?.companionNames.length
+                      ? ` · 与${detail.companionNames.join("、")}同行`
+                      : ""}
+                  </span>
+                  {trip.review && (
+                    <p className="archive-card-description">{trip.review}</p>
+                  )}
+                  <AttachmentGallery ids={trip.attachmentIds} />
+                  {detail?.visits.map((visit) => {
+                    const visitName =
+                      visit.visitType === "city"
+                        ? archive.cities.find(
+                            (city) => city.id === visit.cityId,
+                          )?.name
+                        : archive.places.find(
+                            (place) => place.id === visit.placeId,
+                          )?.name;
+                    return (
+                      <details
+                        className="archive-visit-attachments"
+                        key={visit.id}
+                      >
+                        <summary>{visitName ?? "到访记录"}照片</summary>
+                        <AttachmentField
+                          key={visit.id}
+                          initialIds={visit.attachmentIds}
+                          purpose="travel"
+                          inputName={null}
+                          onChange={async (ids) => {
+                            await travelService.updateVisitAttachments(
+                              visit.id,
+                              ids,
+                            );
+                            await archive.reload();
+                          }}
+                        />
+                      </details>
+                    );
+                  })}
+                </div>
+                <div className="archive-actions compact">
+                  <button
+                    className="text-button"
+                    onClick={() => toggleTravelForm(trip)}
+                  >
+                    编辑
+                  </button>
+                  <button
+                    className="text-button danger"
+                    onClick={() => {
+                      if (window.confirm("删除这段旅程及其到访记录？")) {
+                        void archive.perform(
+                          () => travelService.deleteTravel(trip.id),
+                          "旅程已移入回收站。",
+                        );
+                      }
+                    }}
+                  >
+                    删除
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+          {!archive.filteredTrips.length && (
+            <EmptyState
+              variant="empty"
+              size="sm"
+              title="还没有旅行记录"
+              description="下一段旅程，等你来记录。"
+              className="archive-empty"
             />
-          </Field>
-          <div className="archive-field">
-            <span>旅途照片</span>
-            <AttachmentField
-              key={archive.editingTrip?.id ?? "new-travel"}
-              initialIds={archive.editingTrip?.attachmentIds}
-              purpose="travel"
-            />
-          </div>
-        </ArchiveForm>
-      )}
+          )}
+        </div>
+      </details>
 
       <details className="archive-reference-manager">
         <summary>管理可复用的城市、景点和同行人</summary>
@@ -877,99 +1061,6 @@ function TravelList({
           </form>
         </div>
       </details>
-
-      <div className="archive-card-list">
-        {archive.filteredTrips.map((trip) => {
-          const detail = archive.tripDetails[trip.id];
-          return (
-            <article className="archive-card" key={trip.id}>
-              <div className="archive-card-main">
-                <span className="archive-card-title">
-                  {trip.name || detail?.cityNames.join("、") || "未命名旅程"}
-                </span>
-                <span className="archive-card-meta">
-                  {trip.startDate}
-                  {trip.endDate !== trip.startDate ? ` 至 ${trip.endDate}` : ""}{" "}
-                  · {trip.scope === "local" ? "本地" : "外地"}
-                </span>
-                <span className="archive-card-meta">
-                  {[...new Set(detail?.placeNames ?? [])].join("、")}
-                  {detail?.companionNames.length
-                    ? ` · 与${detail.companionNames.join("、")}同行`
-                    : ""}
-                </span>
-                {trip.review && (
-                  <p className="archive-card-description">{trip.review}</p>
-                )}
-                <AttachmentGallery ids={trip.attachmentIds} />
-                {detail?.visits.map((visit) => {
-                  const visitName =
-                    visit.visitType === "city"
-                      ? archive.cities.find((city) => city.id === visit.cityId)
-                          ?.name
-                      : archive.places.find(
-                          (place) => place.id === visit.placeId,
-                        )?.name;
-                  return (
-                    <details
-                      className="archive-visit-attachments"
-                      key={visit.id}
-                    >
-                      <summary>{visitName ?? "到访记录"}照片</summary>
-                      <AttachmentField
-                        key={visit.id}
-                        initialIds={visit.attachmentIds}
-                        purpose="travel"
-                        inputName={null}
-                        onChange={async (ids) => {
-                          await travelService.updateVisitAttachments(
-                            visit.id,
-                            ids,
-                          );
-                          await archive.reload();
-                        }}
-                      />
-                    </details>
-                  );
-                })}
-              </div>
-              <div className="archive-actions compact">
-                <button
-                  className="text-button"
-                  onClick={() => {
-                    archive.setEditingTrip(trip);
-                    archive.setForm("travel");
-                  }}
-                >
-                  编辑
-                </button>
-                <button
-                  className="text-button danger"
-                  onClick={() => {
-                    if (window.confirm("删除这段旅程及其到访记录？")) {
-                      void archive.perform(
-                        () => travelService.deleteTravel(trip.id),
-                        "旅程已移入回收站。",
-                      );
-                    }
-                  }}
-                >
-                  删除
-                </button>
-              </div>
-            </article>
-          );
-        })}
-        {!archive.filteredTrips.length && (
-          <EmptyState
-            variant="empty"
-            size="sm"
-            title="还没有旅行记录"
-            description="下一段旅程，等你来记录。"
-            className="archive-empty"
-          />
-        )}
-      </div>
     </>
   );
 }

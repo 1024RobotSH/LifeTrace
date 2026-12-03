@@ -170,3 +170,33 @@
 - **遗留（不阻塞本轮）**：首页 `sec-h` 区块组织与 `.feed` 形态（I-03~I-07 + I-09）；`/report` 目标卡内嵌白色空态（I-05）；`.home-quick-button` 字号字重（I-04）；提示文字 fs-12 / `--ink-2`（I-03）。
 - **回滚**：G1~G4 各自独立提交（`d3e6925` / `86622ae` / `629eed4` / 收口提交），可按组 `git revert`；禁止 `git checkout --` / `git reset --hard` / `git clean -fd`。另有两个 chore 提交清理 `.tmp-i02/` 误入版本库并补 `.tmp-*/` 忽略规则（`6084edf` / `cf2c990`）。
 - **停止点**：停在 **I-02 验收点**，未进入 I-03（档案域）。
+## 增量轮次 I-03（档案域 · 10 屏）
+
+- **范围**：屏 2 / 11 / 12 / 13 / 14 / 15 / 48 / 8 / 16 / 17，含规格首次要求但代码中不存在的结构件 `.sub-header` / `.blk` / `.mrow` / `.timeline` / `.tl-item` / `.badge` / `.detail-cover` / `.statgrid` / `.lrow`。
+- **用户裁定 4 项**：① 二级页用**覆盖层**承载，不动路由表；② 旅行改**城市聚合**，动 `travel-service`；③ 搜索做跨域合并 + 最近搜索（存 `appSettings`），**热门搜索不做**（无真实数据源）；④ 详情 8/16/17 **留在 I-03**，I-06 只做录入侧时间轴追加。
+
+### G1 · 档案入口重做与覆盖层骨架（`ed6c8a8`）
+
+- `ArchivePage` 1402 → **229 行**，拆为 `ArchivePage` / `ArchiveList`（975）/ `ArchiveForm`（45）/ `archive-constants`（96）/ `useArchiveData`（413）/ `useArchiveStack`（70）。
+- `useArchiveStack`：数组栈 + `history.pushState({archiveDepth})` / `popstate` 同步；`pop()` **先本地出栈再 `history.back()`**，保证 jsdom 与真机同路径；Esc 走同一路径；不新增路由。
+- 屏 2 改分类入口：`.catgrid` 大卡 + 两半卡（`aria-label` 影音与阅读 / 专业知识 / 旅行足迹）、影音类型 chips、最近记录 `.feed`（作品 + 知识按 `updatedAt` 取 3）。
+- 11：`sub-header` + `.blk` + chips + `.mrow`（52×70 封面，`mediaCoverGradients` 按类型；有 `coverAttachmentId` 用 `AttachmentImage`）；观看记录改 `.blk` + 「＋ 记一次」。
+- 12：`sub-header` + `.blk`（条数 / 累计时长 + 状态下拉）+ 领域 chips + `.lrow`（40×40 图标 + 状态 chip；编辑删除下移到副文案下方，标题不再折行）。
+- **踩坑 1**：`.screen` 实际占满外壳高度，TabBar 绝对定位覆盖其上（762–852），覆盖层 `inset:0` 会盖住 TabBar → 改 `inset:0 0 calc(56px + var(--safe-bottom)) 0`。
+- **踩坑 2**：6 个类型 chip 在 349px 内横向滚动会裁掉「纪录片」→ 改 `flex-wrap: wrap`。
+
+### G2 · 旅行城市聚合与城市详情（13 / 17）
+
+- **服务增量** `travel-service`：新增 `listCityFootprints({ sort })` 与 `getCityDetail(cityId)`，并导出 `CityFootprint` / `CityVisitSummary` / `CityDetail` / `CityFootprintSort`。
+  - 计数口径：城市级到访与景点级到访（按景点 `cityId` 归属）都计入，**同一旅程内重复出现只算 1 次到访**（`Set<travelId>` 去重）；`lastVisitDate` 取 `visit.visitDate || trip.startDate` 的最大值。
+  - `getCityDetail` 按 `trip.id` 聚合到访时间轴，`placeCount` 用**景点 id 去重**（不用名字反查，避免同名误判）。
+- **口径一致性**：测试断言 `getStatistics().uniqueCityCount === listCityFootprints().length`，并断言「足迹到访次数之和 > `cityVisitCount`」——前者证明两套算法不分叉，后者证明景点级到访被正确归属到城市。
+- **屏 13 重做**：`sub-header` + `.statgrid`（去过的城市 / 旅行次数）+ `.blk`（城市足迹 + 排序 `recent` / `count` / `name`）+ `button.lrow` 城市行（`cityVisual(name)` 稳定映射图标与底色、到访次数、最近到访）+ `.tip`；旅程增删改与可复用资料管理收进两个 `<details>`，功能零丢失。
+- **屏 17 新建** `ArchiveCityDetail.tsx`：`sub-header`（‹ + 城市名 + 编辑）+ `.detail-cover` 140px（`--grad-cover-mint`）+ `.blk`（到访次数 / 地方数 · 照片数）+ `.timeline` / `.tl-item`（20×20 `--mint` 圆点、竖线 `left:9px`、`2026.11.20 · 旅程名 · 景点 + 景点`）+ `photo-grid`（景点格子）。「编辑」展开内联表单，提交走既有 `updateCity`，改名后页头与列表行同步。
+- **新增样式**：`.statgrid` / `.sg-item` / `.sg-num` / `.blk-select` / `button.lrow` / `.lrow-arrow` / `.timeline` / `.tl-item` / `.tl-dot` / `.tl-title` / `.tl-meta` / `.detail-cover` / `.detail-cover-emoji` / `.sub-header-act` / `.photo-grid` / `.photo-cell`，`archive.css` 950 → 1136。
+- **测试**：`archive-services.test.ts` 新增 1 项城市足迹聚合用例（同旅程去重、景点归属、排序单调、与 `uniqueCityCount` 交叉校验、`getCityDetail` 时间轴倒序、缺省城市返回 `undefined`）。总数 59 → **60 项**（10 文件）。
+- **全套检查**：typecheck ✅ / lint ✅ / **10 文件 60 项测试** ✅ / build ✅。
+- **视觉验收**：桌面 1280×1000 与移动 393×852 双模式。实测 `statgrid` 2 列 169px / gap 11 / padding 0 22；`sg-item` r14 / padding 13 14 / `--surface` / `--shadow-s`；`sg-num` 24 / 800 / margin-top 4；`lrow` r14 / padding 13 14 / 宽 349；`lrow-icon` 40×40 / r11 / fs-18；`tl-dot` 20×20 / 50% / `--mint` / `--ink-deep` / fs-10；`detail-cover` 高 140 / `--grad-cover-mint`；`photo-cell` r14。横向溢出 `false`，覆盖层 0–762 与 TabBar 762–852 不重叠。
+- **功能闭环验证**：展开「旅程记录与编辑」得 5 张旅程卡；城市详情「编辑」改名「上海市」→ 页头即时更新、封面保留、返回列表行同步为「上海市 · 老家」。
+- **回滚**：G1 / G2 各自独立提交，可按组 `git revert`；禁止 `git checkout --` / `git reset --hard` / `git clean -fd`。
+- **停止点**：停在 **G2 验收点**，未进入 G3（搜索四态 14 / 15 / 48）。

@@ -948,3 +948,189 @@ button.archive-card-main {
     width: 100%;
   }
 }
+
+/* ============================================================
+   屏 13 城市足迹 / 屏 17 城市详情
+   依据：DESIGN.md §7.2 #12 #13 #30 #31 #40
+   ============================================================ */
+
+/* #31 统计栅格：2 列，单项 --surface / r-md / padding 13 14 / shadow-s */
+.statgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 12px;
+  padding: 0 var(--gutter);
+}
+
+.sg-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: var(--r-md);
+  padding: 13px 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+}
+
+.sg-icon {
+  color: var(--ink-2);
+  font-size: var(--fs-18);
+  line-height: 1.2;
+}
+
+.sg-num {
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-extra);
+  line-height: 1;
+}
+
+.sg-label {
+  color: var(--ink-2);
+  font-size: var(--fs-11);
+}
+
+/* 区块标题右侧的排序选择器，视觉上等同纯文字 */
+.blk-select {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  text-align: right;
+  cursor: pointer;
+  appearance: none;
+}
+
+/* #40 列表项作为可点击行：清除 button 默认外观 */
+button.lrow {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lrow-arrow {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: var(--fs-18);
+  line-height: 1;
+}
+
+/* #12 时间线容器 */
+.timeline {
+  padding: 6px var(--gutter);
+}
+
+/* #13 时间线节点：竖线 left 9 / 圆点 20×20 --mint */
+.tl-item {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+
+.tl-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  bottom: 0;
+  left: 9px;
+  width: 2px;
+  background: var(--line);
+}
+
+.tl-dot {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  place-items: center;
+  border-radius: var(--r-circle);
+  background: var(--mint);
+  color: var(--ink-deep);
+  font-size: var(--fs-10);
+  font-weight: var(--fw-semi);
+  z-index: 1;
+}
+
+.tl-content {
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.tl-title {
+  color: var(--ink);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+  line-height: 1.45;
+}
+
+.tl-meta {
+  margin-top: 3px;
+  color: var(--ink-2);
+  font-size: var(--fs-11);
+}
+
+/* #30 详情封面：本屏为 140px 变体，230px 变体留给作品详情 */
+.detail-cover {
+  display: flex;
+  height: 140px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+  background: var(--grad-cover-mint);
+}
+
+.detail-cover-emoji {
+  font-size: var(--fs-art-lg);
+  filter: drop-shadow(var(--shadow-emoji));
+}
+
+/* 子页头右侧文字动作（编辑 / 收起） */
+.sub-header-act {
+  flex: 0 0 auto;
+  border: 0;
+  padding: 4px 6px;
+  background: transparent;
+  color: var(--orange-ink);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+}
+
+.city-edit-form {
+  margin: 12px var(--gutter) 0;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  padding: 0 var(--gutter);
+}
+
+.photo-cell {
+  display: flex;
+  min-height: 84px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--r-md);
+  padding: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  font-size: var(--fs-18);
+}
+
+.photo-cell-label {
+  color: var(--ink-2);
+  font-size: var(--fs-11);
+  line-height: 1.3;
+  text-align: center;
+}

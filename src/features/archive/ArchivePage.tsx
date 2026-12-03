@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { DelightToast } from "../../components/delight/DelightToast";
 import type { MediaType } from "../../db/models";
 import { ArchiveList } from "./ArchiveList";
+import { ArchiveCityDetail } from "./ArchiveCityDetail";
 import {
   domainVisual,
   mediaTypeIcons,
@@ -213,13 +214,20 @@ export default function ArchivePage() {
 
       {nav.top && (
         <div className="archive-overlay" role="dialog" aria-modal="true">
-          {nav.top.kind === "media" ||
-          nav.top.kind === "knowledge" ||
-          nav.top.kind === "travel" ? (
+          {nav.top.kind === "city" ? (
+            <ArchiveCityDetail
+              archive={archive}
+              cityId={nav.top.id}
+              onClose={nav.pop}
+            />
+          ) : nav.top.kind === "media" ||
+            nav.top.kind === "knowledge" ||
+            nav.top.kind === "travel" ? (
             <ArchiveList
               view={nav.top}
               archive={archive}
               onClose={nav.pop}
+              onOpenCity={(cityId) => nav.push({ kind: "city", id: cityId })}
             />
           ) : null}
         </div>

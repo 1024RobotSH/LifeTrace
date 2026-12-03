@@ -253,4 +253,104 @@ describe("travel archive service", () => {
     ).toBe(0);
     await expect(service.deletePlace(place.id)).rejects.toThrow();
   });
+
+  it("aggregates city footprints by distinct trip and keeps uniqueCityCount consistent", async () => {
+    const database = await createDatabase();
+    const service = createTravelService(database);
+    const shanghai = await service.createCity({ name: "上海", region: "老家" });
+    const suzhou = await service.createCity({ name: "苏州" });
+    const bund = await service.createPlace({
+      name: "外滩",
+      cityId: shanghai.id,
+      category: "地标",
+    });
+    const garden = await service.createPlace({
+      name: "拙政园",
+      cityId: suzhou.id,
+      category: "园林",
+    });
+    const self = (await service.listCompanions()).find(
+      ({ relation }) => relation === "self",
+    );
+    const companionIds = self ? [self.id] : [];
+
+    // 同一旅程内既有城市级又有景点级到访 → 只算一次到访
+    await service.createTravel({
+      startDate: "2026-10-01",
+      endDate: "2026-10-02",
+      scope: "out-of-town",
+      cityIds: [shanghai.id],
+      placeIds: [bund.id],
+      companionIds,
+    });
+    // 只有景点级到访 → 按景点所属城市归属
+    await service.createTravel({
+      startDate: "2026-09-15",
+      endDate: "2026-09-15",
+      scope: "out-of-town",
+      placeIds: [garden.id],
+      companionIds,
+    });
+    // 一段旅程去了两座城市
+    await service.createTravel({
+      startDate: "2026-11-20",
+      endDate: "2026-11-21",
+      scope: "out-of-town",
+      cityIds: [shanghai.id, suzhou.id],
+      companionIds,
+    });
+
+    const footprints = await service.listCityFootprints();
+    const shanghaiRow = footprints.find((row) => row.city.id === shanghai.id);
+    const suzhouRow = footprints.find((row) => row.city.id === suzhou.id);
+
+    expect(shanghaiRow).toMatchObject({
+      visitCount: 2,
+      lastVisitDate: "2026-11-20",
+      photoCount: 0,
+    });
+    expect(suzhouRow).toMatchObject({
+      visitCount: 2,
+      lastVisitDate: "2026-11-20",
+    });
+    expect(suzhouRow?.placeIds).toEqual([garden.id]);
+    expect(shanghaiRow?.placeIds).toEqual([bund.id]);
+
+    // 与既有统计口径必须一致，防止两套算法分叉
+    const stats = await service.getStatistics();
+    expect(stats.uniqueCityCount).toBe(footprints.length);
+    expect(
+      footprints.reduce((sum, row) => sum + row.visitCount, 0),
+    ).toBeGreaterThan(stats.cityVisitCount);
+
+    // 排序字段可切换，且始终单调
+    for (const sort of ["recent", "count", "name"] as const) {
+      const rows = await service.listCityFootprints({ sort });
+      expect(rows).toHaveLength(footprints.length);
+      if (sort === "count") {
+        expect(rows[0].visitCount).toBeGreaterThanOrEqual(
+          rows[rows.length - 1].visitCount,
+        );
+      }
+      if (sort === "name") {
+        expect(rows.map((row) => row.city.name)).toEqual(
+          [...rows.map((row) => row.city.name)].sort((a, b) =>
+            a.localeCompare(b),
+          ),
+        );
+      }
+    }
+
+    const detail = await service.getCityDetail(suzhou.id);
+    expect(detail?.visitCount).toBe(2);
+    expect(detail?.placeCount).toBe(1);
+    expect(detail?.places.map((place) => place.name)).toEqual(["拙政园"]);
+    expect(detail?.visits.map((visit) => visit.visitDate)).toEqual([
+      "2026-11-20",
+      "2026-09-15",
+    ]);
+    expect(detail?.visits[1].placeNames).toEqual(["拙政园"]);
+    expect(detail?.visits[1].companionNames).toEqual(["我"]);
+    expect(await service.getCityDetail("missing-city")).toBeUndefined();
+  });
 });

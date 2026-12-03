@@ -49,6 +49,38 @@ export type PlaceDraft = Pick<Place, "name" | "cityId"> &
 export type CompanionDraft = Pick<Companion, "name" | "relation"> &
   Partial<Pick<Companion, "notes" | "avatarAttachmentId">>;
 
+export type CityFootprintSort = "recent" | "count" | "name";
+
+export type CityFootprint = {
+  city: City;
+  /** 去重后的旅程数（同一旅程内多次城市/景点到访只算一次） */
+  visitCount: number;
+  /** 最近一次到访日期，无到访时为空串 */
+  lastVisitDate: string;
+  placeIds: string[];
+  photoCount: number;
+};
+
+export type CityVisitSummary = {
+  travelId: string;
+  name: string;
+  visitDate: string;
+  endDate: string;
+  scope: TravelScope;
+  placeNames: string[];
+  companionNames: string[];
+  photoCount: number;
+};
+
+export type CityDetail = {
+  city: City;
+  visits: CityVisitSummary[];
+  places: Place[];
+  visitCount: number;
+  placeCount: number;
+  photoCount: number;
+};
+
 function unique(values: string[] = []): string[] {
   return [...new Set(values)];
 }
@@ -414,6 +446,182 @@ export function createTravelService(database: LifeTraceDatabase) {
           const companion = companionById.get(companionId);
           return companion ? [companion.name] : [];
         }),
+      };
+    },
+
+    /**
+     * 城市足迹：以「城市」为行聚合到访历史。
+     * 计数口径与 getStatistics().uniqueCityCount 对齐——城市级到访与景点级
+     * 到访（按景点所属城市归属）都计入；同一旅程内重复出现只算一次到访。
+     */
+    async listCityFootprints(
+      options: { sort?: CityFootprintSort } = {},
+    ): Promise<CityFootprint[]> {
+      const [allCities, allPlaces, allTrips, allVisits] = await Promise.all([
+        cities.getAll(),
+        places.getAll(),
+        travelRecords.getAll(),
+        travelVisits.getAll(),
+      ]);
+      const cityById = new Map(allCities.map((city) => [city.id, city]));
+      const placeById = new Map(allPlaces.map((place) => [place.id, place]));
+      const tripById = new Map(allTrips.map((trip) => [trip.id, trip]));
+
+      const accumulators = new Map<
+        string,
+        {
+          tripIds: Set<string>;
+          placeIds: Set<string>;
+          lastVisitDate: string;
+          photoCount: number;
+        }
+      >();
+
+      for (const visit of allVisits) {
+        const trip = tripById.get(visit.travelId);
+        if (!trip) continue;
+        const cityId =
+          visit.visitType === "city"
+            ? visit.cityId
+            : placeById.get(visit.placeId)?.cityId;
+        if (!cityId || !cityById.has(cityId)) continue;
+
+        let accumulator = accumulators.get(cityId);
+        if (!accumulator) {
+          accumulator = {
+            tripIds: new Set<string>(),
+            placeIds: new Set<string>(),
+            lastVisitDate: "",
+            photoCount: 0,
+          };
+          accumulators.set(cityId, accumulator);
+        }
+        accumulator.tripIds.add(trip.id);
+        if (visit.visitType === "place")
+          accumulator.placeIds.add(visit.placeId);
+        const visitDate = visit.visitDate || trip.startDate;
+        if (visitDate > accumulator.lastVisitDate)
+          accumulator.lastVisitDate = visitDate;
+        accumulator.photoCount += visit.attachmentIds.length;
+      }
+
+      const footprints: CityFootprint[] = [...accumulators.entries()].map(
+        ([cityId, accumulator]) => ({
+          city: cityById.get(cityId)!,
+          visitCount: accumulator.tripIds.size,
+          lastVisitDate: accumulator.lastVisitDate,
+          placeIds: [...accumulator.placeIds],
+          photoCount: accumulator.photoCount,
+        }),
+      );
+
+      const sort = options.sort ?? "recent";
+      return footprints.sort((a, b) => {
+        if (sort === "name") return a.city.name.localeCompare(b.city.name);
+        if (sort === "count")
+          return (
+            b.visitCount - a.visitCount ||
+            b.lastVisitDate.localeCompare(a.lastVisitDate)
+          );
+        return (
+          b.lastVisitDate.localeCompare(a.lastVisitDate) ||
+          b.visitCount - a.visitCount ||
+          a.city.name.localeCompare(b.city.name)
+        );
+      });
+    },
+
+    /** 城市详情：到访时间轴（按旅程聚合）+ 去过的景点 + 统计。 */
+    async getCityDetail(cityId: string): Promise<CityDetail | undefined> {
+      const city = await cities.getById(cityId);
+      if (!city) return undefined;
+
+      const [allTrips, allVisits, allPlaces, allCompanions] = await Promise.all([
+        travelRecords.getAll(),
+        travelVisits.getAll(),
+        places.getAll(),
+        companions.getAll(),
+      ]);
+      const tripById = new Map(allTrips.map((trip) => [trip.id, trip]));
+      const placeById = new Map(allPlaces.map((place) => [place.id, place]));
+      const companionById = new Map(
+        allCompanions.map((companion) => [companion.id, companion]),
+      );
+
+      const grouped = new Map<
+        string,
+        {
+          trip: TravelRecord;
+          visitDate: string;
+          placeNames: string[];
+          placeIds: string[];
+          photoCount: number;
+        }
+      >();
+
+      for (const visit of allVisits) {
+        const trip = tripById.get(visit.travelId);
+        if (!trip) continue;
+        const belongsToCity =
+          visit.visitType === "city"
+            ? visit.cityId === cityId
+            : placeById.get(visit.placeId)?.cityId === cityId;
+        if (!belongsToCity) continue;
+
+        let entry = grouped.get(trip.id);
+        if (!entry) {
+          entry = {
+            trip,
+            visitDate: visit.visitDate || trip.startDate,
+            placeNames: [],
+            placeIds: [],
+            photoCount: 0,
+          };
+          grouped.set(trip.id, entry);
+        }
+        if (visit.visitType === "place") {
+          const place = placeById.get(visit.placeId);
+          if (place) {
+            entry.placeNames.push(place.name);
+            entry.placeIds.push(place.id);
+          }
+        }
+        if ((visit.visitDate || trip.startDate) > entry.visitDate)
+          entry.visitDate = visit.visitDate || trip.startDate;
+        entry.photoCount += visit.attachmentIds.length;
+      }
+
+      const visits = [...grouped.values()]
+        .sort((a, b) => b.visitDate.localeCompare(a.visitDate))
+        .map((entry) => ({
+          travelId: entry.trip.id,
+          name: entry.trip.name ?? "",
+          visitDate: entry.visitDate,
+          endDate: entry.trip.endDate,
+          scope: entry.trip.scope,
+          placeNames: unique(entry.placeNames),
+          companionNames: entry.trip.companionIds.flatMap((companionId) => {
+            const companion = companionById.get(companionId);
+            return companion ? [companion.name] : [];
+          }),
+          photoCount: entry.photoCount,
+        }));
+
+      const cityPlaces = allPlaces
+        .filter((place) => place.cityId === cityId)
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      const visitedPlaceIds = new Set(
+        [...grouped.values()].flatMap((entry) => entry.placeIds),
+      );
+
+      return {
+        city,
+        visits,
+        places: cityPlaces,
+        visitCount: visits.length,
+        placeCount: visitedPlaceIds.size,
+        photoCount: visits.reduce((sum, visit) => sum + visit.photoCount, 0),
       };
     },
 

@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FormEvent,
 } from "react";
@@ -23,6 +24,11 @@ import {
   getErrorMessage,
   mediaTypeLabels,
 } from "./archive-constants";
+import type {
+  CityDetail,
+  CityFootprint,
+  CityFootprintSort,
+} from "./travel-service";
 
 export function useArchiveData() {
   const [works, setWorks] = useState<MediaWork[]>([]);
@@ -38,6 +44,11 @@ export function useArchiveData() {
   >({});
   const [travelStats, setTravelStats] =
     useState<Awaited<ReturnType<typeof travelService.getStatistics>>>();
+  const [cityFootprints, setCityFootprints] = useState<CityFootprint[]>([]);
+  const [citySort, setCitySort] = useState<CityFootprintSort>("recent");
+  const [cityDetail, setCityDetail] = useState<CityDetail>();
+  /** 当前打开的城市详情 id，reload 后据此刷新聚合结果 */
+  const cityDetailIdRef = useRef("");
   const [knowledgeStats, setKnowledgeStats] =
     useState<Awaited<ReturnType<typeof knowledgeService.getStatistics>>>();
   const [loading, setLoading] = useState(true);
@@ -69,6 +80,8 @@ export function useArchiveData() {
         nextCompanions,
         nextTravelStats,
         nextKnowledgeStats,
+        nextCityFootprints,
+        nextCityDetail,
       ] = await Promise.all([
         mediaService.listWorks(),
         mediaService.listActivities(),
@@ -80,6 +93,10 @@ export function useArchiveData() {
         travelService.listCompanions(),
         travelService.getStatistics(new Date().getFullYear()),
         knowledgeService.getStatistics(new Date().getFullYear()),
+        travelService.listCityFootprints(),
+        cityDetailIdRef.current
+          ? travelService.getCityDetail(cityDetailIdRef.current)
+          : Promise.resolve(undefined),
       ]);
       const nextDetails = await Promise.all(
         nextTrips.map(
@@ -97,6 +114,8 @@ export function useArchiveData() {
       setCompanions(nextCompanions);
       setTravelStats(nextTravelStats);
       setKnowledgeStats(nextKnowledgeStats);
+      setCityFootprints(nextCityFootprints);
+      setCityDetail(nextCityDetail);
       setTripDetails(Object.fromEntries(nextDetails));
       setSelectedWorkId((current) =>
         nextWorks.some((work) => work.id === current)
@@ -289,6 +308,51 @@ export function useArchiveData() {
     );
   }
 
+  const sortedCityFootprints = useMemo(() => {
+    const rows = [...cityFootprints];
+    if (citySort === "name")
+      return rows.sort((a, b) => a.city.name.localeCompare(b.city.name));
+    if (citySort === "count")
+      return rows.sort(
+        (a, b) =>
+          b.visitCount - a.visitCount ||
+          b.lastVisitDate.localeCompare(a.lastVisitDate),
+      );
+    return rows.sort(
+      (a, b) =>
+        b.lastVisitDate.localeCompare(a.lastVisitDate) ||
+        b.visitCount - a.visitCount ||
+        a.city.name.localeCompare(b.city.name),
+    );
+  }, [cityFootprints, citySort]);
+
+  const loadCityDetail = useCallback(async (cityId: string) => {
+    cityDetailIdRef.current = cityId;
+    setCityDetail(await travelService.getCityDetail(cityId));
+  }, []);
+
+  const clearCityDetail = useCallback(() => {
+    cityDetailIdRef.current = "";
+    setCityDetail(undefined);
+  }, []);
+
+  async function submitCityEdit(
+    event: FormEvent<HTMLFormElement>,
+    cityId: string,
+  ) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const draft = {
+      name: String(data.get("name") ?? ""),
+      region: String(data.get("region") ?? "") || undefined,
+      country: String(data.get("country") ?? "") || undefined,
+    };
+    await perform(
+      () => travelService.updateCity(cityId, draft),
+      "城市信息已更新。",
+    );
+  }
+
   async function submitTravel(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -370,6 +434,10 @@ export function useArchiveData() {
     tripDetails,
     travelStats,
     knowledgeStats,
+    cityFootprints,
+    sortedCityFootprints,
+    citySort,
+    cityDetail,
     loading,
     busy,
     error,
@@ -387,13 +455,13 @@ export function useArchiveData() {
     filteredWorks,
     filteredKnowledge,
     filteredTrips,
-    selectedWork,
-    selectedActivities,
+    selectedWork,    selectedActivities,
     setQuery,
     setMediaTypeFilter,
     setKnowledgeDomainFilter,
     setKnowledgeStatusFilter,
     setTravelScopeFilter,
+    setCitySort,
     setForm,
     setSelectedWorkId,
     setEditingWork,
@@ -407,6 +475,9 @@ export function useArchiveData() {
     submitKnowledge,
     submitTravel,
     createReference,
+    loadCityDetail,
+    clearCityDetail,
+    submitCityEdit,
   };
 }
 
