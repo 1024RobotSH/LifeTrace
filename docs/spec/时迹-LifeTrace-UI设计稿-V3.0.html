@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>时迹 LifeTrace · UI 设计稿 V3.0（术语统一 · 五份基准文档版）</title>
+<style>
+/* ============================================================
+   时迹 LifeTrace · Design Tokens（设计系统）
+   依据 DESIGN.md V3.0 强制规范（唯一事实来源）· 所有视觉取值确定化
+   ============================================================ */
+:root {
+  /* ---------- 1. 字体族（唯一） ---------- */
+  --font-family: "PingFang SC", sans-serif;
+
+  /* ---------- 2. 字重（唯一 5 档） ---------- */
+  --fw-regular: 400;    /* 正文、说明、次要文字 */
+  --fw-medium: 500;     /* 输入值、列表副文案 */
+  --fw-semi: 600;       /* 按钮、chip、Tab 激活、列表主文案 */
+  --fw-bold: 700;       /* 区块标题、卡片标题、普通数字 */
+  --fw-extra: 800;      /* 页面主标题、Hero 大数字、报告年份、庆祝数字 */
+
+  /* ---------- 3. 字号（正文 13 级） ---------- */
+  --fs-38: 38px;  --fs-32: 32px;  --fs-28: 28px;  --fs-26: 26px;
+  --fs-24: 24px;  --fs-21: 21px;  --fs-18: 18px;  --fs-16: 16px;
+  --fs-14: 14px;  --fs-13: 13px;  --fs-12: 12px;  --fs-11: 11px;
+  --fs-10: 10px;
+
+  /* ---------- 4. 展示字号（仅 emoji / 插画装饰，禁用于文字） ---------- */
+  --fs-art-md: 25px;   --fs-art-lg: 60px;
+  --fs-art-xl: 76px;   --fs-art-2xl: 82px;
+
+  /* ---------- 5. 明快主色（填充色；其上文字必须用 --ink-deep） ---------- */
+  --orange: #FF9A5B;   /* 暖橙 🧡 主色 */
+  --mint:   #3FC9A8;   /* 薄荷绿 💚 */
+  --blue:   #5AA9F0;   /* 天蓝 💙 */
+  --coral:  #FF7A95;   /* 珊瑚粉 🌸 */
+  --lemon:  #FFC93C;   /* 柠檬黄 💛 */
+
+  /* ---------- 6. 深色变体（按下态 / 深墨字之外的强调） ---------- */
+  --orange-d: #F07F3E;
+  --mint-d:   #28B18F;
+  --lemon-d:  #B8860B;
+
+  /* ---------- 7. 浅色底（标签 / 图标容器背景） ---------- */
+  --orange-l: #FFF0E5;
+  --mint-l:   #E4F8F1;
+  --blue-l:   #E7F2FE;
+  --coral-l:  #FFE9EE;
+  --lemon-l:  #FFF6DC;
+
+  /* ---------- 8. 浅底专用深字（对比度 ≥5.2:1，唯一配对） ---------- */
+  --orange-ink: #A8480E;  /* 配 --orange-l */
+  --mint-ink:   #126B57;  /* 配 --mint-l */
+  --blue-ink:   #1B5FA8;  /* 配 --blue-l */
+  --coral-ink:  #B22545;  /* 配 --coral-l */
+  --lemon-ink:  #7A5A00;  /* 配 --lemon-l */
+
+  /* ---------- 9. 中性色 ---------- */
+  --canvas:   #FFF9F3;  /* 米白画布 🧈 */
+  --surface:  #FFFFFF;  /* 纯白卡片 */
+  --ink:      #3A3A44;  /* 正文墨色（10.75:1） */
+  --ink-2:    #6B6B78;  /* 次要文字（5.02:1，已修正） */
+  --ink-3:    #AFAFBC;  /* 占位 / 非激活（仅装饰性文字） */
+  --ink-deep: #1F1F27;  /* 明快彩色底上的唯一文字色（6.5–10.6:1） */
+  --line:     #F0ECE6;  /* 分隔线 */
+
+  /* ---------- 10. 圆角（唯一 9 档） ---------- */
+  --r-none: 0px;   --r-xs: 6px;   --r-sm: 11px;  --r-md: 14px;
+  --r-lg: 20px;    --r-xl: 26px;  --r-device: 44px;
+  --r-pill: 9999px; --r-circle: 50%;
+
+  /* ---------- 11. 间距（唯一 7 档） ---------- */
+  --sp-xs: 4px;  --sp-sm: 8px;  --sp-md: 12px; --sp-lg: 16px;
+  --sp-xl: 22px; --sp-section: 34px; --sp-doc: 44px;
+
+  /* ---------- 11b. 屏幕安全边距（V3.0 强制 · 禁止顶死） ---------- */
+  --gutter: 22px;        /* 屏幕内容左右统一边距：所有横向内容两侧必须留 22px，不得贴边/顶死 */
+  --status-h: 54px;      /* iPhone 16 状态栏/灵动岛高度 */
+  --safe-bottom: 34px;   /* iPhone 16 底部 Home Indicator 安全区 */
+
+  /* ---------- 12. 阴影（唯一 7 档，全部暖色/品牌色，无灰黑） ---------- */
+  --shadow-flat:   none;
+  --shadow-s:      0 3px 10px rgba(120,90,60,0.07);
+  --shadow:        0 8px 24px rgba(120,90,60,0.08);
+  --shadow-brand:  0 10px 24px rgba(255,138,110,0.30);
+  --shadow-device: 0 20px 50px rgba(90,70,50,0.18);
+  --shadow-cool:   0 10px 24px rgba(90,140,190,0.28);
+  --shadow-trophy: 0 6px 14px rgba(200,138,30,0.35);
+
+  /* ---------- 13. 渐变（唯一 6 组，禁止另写 linear-gradient） ---------- */
+  --grad-warm:       linear-gradient(135deg, #FFA66D, #FF7A95);
+  --grad-cool:       linear-gradient(135deg, #7FD8C4, #5AA9F0);
+  --grad-warm-solid: linear-gradient(135deg, #FF9A5B, #FF7A95);
+  --grad-cover-dark: linear-gradient(135deg, #5F5F6B, #3A3A44);
+  --grad-cover-warm: linear-gradient(135deg, #FF9A5B, #FF7A95);
+  --grad-cover-mint: linear-gradient(135deg, #3FC9A8, #5AA9F0);
+
+  /* ---------- 14. 叠层 / 插图专用（非业务色） ---------- */
+  --scrim: rgba(255,255,255,0.96);
+  --on-primary: #FFFFFF;       /* 仅用于 --grad-cover-dark 深色封面之上的文字 */
+  --on-primary-12: rgba(255,255,255,0.12);
+  --on-primary-22: rgba(255,255,255,0.22);
+  --on-primary-28: rgba(255,255,255,0.28);
+  --stars-off: #E4E0D8;
+  --doc-bg: #EFEAE3;           /* 仅设计稿展示背景，不进产品 UI */
+  --frame: #2B2B31;            /* 仅设计稿手机外框 */
+  --frame-edge: #45454D;       /* 仅设计稿手机外框 */
+  --rule: #DCD5CB;             /* 仅设计稿标尺 */
+  --neutral-l: #EFEAF6;
+  --art-eye: #5A4A2A; --art-mouth: #5A4A2A; --art-cheek: #FFC9C9;
+  --art-page-line: #C98A1E; --art-page-rule: #D8CFC0;
+  --shadow-emoji: 0 3px 6px rgba(120,90,60,0.18); /* 仅供 filter:drop-shadow 的 emoji 装饰阴影，不计入 §12 业务阴影 7 档 */
+
+  /* ---------- 15. 动效时长（唯一 4 档） ---------- */
+  --dur-fast: 160ms;   /* Tab 切换、chip 选中 */
+  --dur-base: 240ms;   /* 按钮、卡片、输入框 */
+  --dur-celebrate: 420ms; /* 庆祝、目标达成 */
+  --dur-slow: 600ms;   /* 进度环填充 */
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+body{
+  font-family:"PingFang SC",sans-serif;
+  background:var(--doc-bg);
+  color:var(--ink);
+  line-height:1.5;
+  padding:40px 20px 80px;
+}
+
+/* ---------- 文档头部 ---------- */
+.doc-head{max-width:1500px;margin:0 auto 34px;text-align:center}
+.doc-head .logo{
+  width:64px;height:64px;border-radius:var(--r-lg);margin:0 auto 14px;
+  background:var(--grad-warm-solid);
+  display:flex;align-items:center;justify-content:center;font-size:var(--fs-32);
+  box-shadow:var(--shadow-brand);
+}
+.doc-head h1{font-size:var(--fs-28);letter-spacing:.5px;margin-bottom:6px}
+.doc-head .sub{color:var(--ink-2);font-size:var(--fs-14)}
+.doc-head .tags{margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.doc-head .tag{background:var(--surface);border-radius:var(--r-pill);padding:6px 14px;font-size:var(--fs-12);color:var(--ink-2);box-shadow:var(--shadow-s)}
+.doc-head .tag b{color:var(--ink)}
+
+/* ---------- 设计系统面板 ---------- */
+.ds{max-width:1500px;margin:0 auto 44px;background:var(--surface);border-radius:var(--r-xl);padding:30px 34px;box-shadow:var(--shadow)}
+.ds h2{font-size:var(--fs-18);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+.ds-block h3{font-size:var(--fs-13);color:var(--ink-2);margin-bottom:12px;font-weight:600;letter-spacing:.5px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:64px;text-align:center}
+.sw .chip{width:64px;height:52px;border-radius:var(--r-md);margin-bottom:6px;box-shadow:var(--shadow-s)}
+.sw small{font-size:var(--fs-11);color:var(--ink-2);display:block;line-height:1.3}
+.type-row{display:flex;align-items:baseline;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.type-row:last-child{border:none}
+.type-row .t{font-weight:600}
+.type-row .m{margin-left:auto;font-size:var(--fs-11);color:var(--ink-3)}
+.comp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn-demo{border:none;border-radius:var(--r-pill);padding:9px 18px;font-size:var(--fs-13);font-weight:600;cursor:pointer}
+.btn-primary{background:var(--orange);color:var(--ink-deep)}
+.btn-mint{background:var(--mint);color:var(--ink-deep)}
+.btn-ghost{background:var(--orange-l);color:var(--orange-ink)}
+.pill-demo{font-size:var(--fs-12);padding:5px 12px;border-radius:var(--r-pill);background:var(--mint-l);color:var(--mint-ink);font-weight:600}
+.pill-demo.pink{background:var(--coral-l);color:var(--coral-ink)}
+.pill-demo.blue{background:var(--blue-l);color:var(--blue-ink)}
+.pill-demo.lemon{background:var(--lemon-l);color:var(--lemon-ink)}
+.radius-row{display:flex;gap:14px}
+.radius-row div{text-align:center;font-size:var(--fs-11);color:var(--ink-2)}
+.radius-row .rb{width:56px;height:44px;background:var(--canvas);border:1.5px solid var(--line);margin-bottom:5px}
+
+/* ---------- 分区标题 ---------- */
+.sec-title{max-width:1500px;margin:0 auto 22px;display:flex;align-items:center;gap:10px}
+.sec-title h2{font-size:var(--fs-18)}
+.sec-title .line{flex:1;height:1px;background:var(--rule)}
+.sec-title .note{font-size:var(--fs-12);color:var(--ink-2)}
+
+/* ---------- 手机屏网格 ---------- */
+.gallery{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(410px,1fr));gap:42px 34px;justify-items:center}
+.unit{width:393px}
+.unit .caption{text-align:center;margin-bottom:12px}
+.unit .caption .no{display:inline-block;background:var(--ink);color:var(--on-primary);font-size:var(--fs-11);width:22px;height:22px;line-height:22px;border-radius:var(--r-circle);margin-right:7px}
+.unit .caption .name{font-size:var(--fs-14);font-weight:600}
+.unit .caption .desc{display:block;font-size:var(--fs-12);color:var(--ink-2);margin-top:4px}
+
+/* ---------- 手机外框 ---------- */
+.phone{
+  width:393px;height:852px;background:var(--canvas);
+  border-radius:var(--r-device);position:relative;overflow:hidden;
+  box-shadow:var(--shadow-device),0 0 0 9px var(--frame),0 0 0 11px var(--frame-edge);
+  display:flex;flex-direction:column;
+}
+.statusbar{
+  height:var(--status-h);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;font-size:var(--fs-14);font-weight:600;color:var(--ink);position:relative;z-index:5;
+}
+.statusbar .icons{display:flex;align-items:center;gap:6px;font-size:var(--fs-12)}
+.notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:126px;height:37px;background:var(--frame);border-radius:var(--r-pill);z-index:6}
+.screen{flex:1;overflow:hidden;position:relative}
+
+/* ---------- 通用组件（屏内） ---------- */
+.app-header{padding:6px 22px 14px;display:flex;align-items:center;justify-content:space-between}
+.app-header h1{font-size:var(--fs-26);font-weight:800;letter-spacing:.3px}
+.app-header .h-actions{display:flex;gap:10px}
+.icon-btn{width:38px;height:38px;border-radius:var(--r-sm);background:var(--surface);box-shadow:var(--shadow-s);display:flex;align-items:center;justify-content:center;font-size:var(--fs-16)}
+.greet{padding:4px 22px 0}
+.greet .hi{font-size:var(--fs-24);font-weight:800}
+.greet .hi span{color:var(--orange)}
+.greet .date{font-size:var(--fs-13);color:var(--ink-2);margin-top:3px}
+
+.card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-s);padding:16px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;padding:0 22px;margin:18px 0 10px}
+.sec-h .title{font-size:var(--fs-16);font-weight:700}
+.sec-h .more{font-size:var(--fs-12);color:var(--ink-3)}
+
+/* 目标进度卡 */
+.goal-hero{margin:14px 22px 0;border-radius:var(--r-lg);padding:18px;color:var(--ink-deep);background:var(--grad-warm);box-shadow:var(--shadow-brand);position:relative;overflow:hidden}
+.goal-hero::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:var(--r-circle);background:var(--on-primary-12)}
+.goal-hero .lbl{font-size:var(--fs-13);opacity:.92;display:flex;align-items:center;gap:6px}
+.goal-hero .pct{font-size:var(--fs-38);font-weight:800;margin:6px 0 10px;line-height:1}
+.goal-hero .pct small{font-size:var(--fs-16);font-weight:600}
+.bar{height:9px;border-radius:var(--r-pill);background:var(--on-primary-28);overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:var(--r-pill);background:var(--on-primary)}
+.goal-hero .foot{display:flex;justify-content:space-between;font-size:var(--fs-12);opacity:.9;margin-top:8px}
+
+/* 快捷入口 */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 22px}
+.quick .q{background:var(--surface);border-radius:var(--r-md);padding:13px 4px 10px;text-align:center;box-shadow:var(--shadow-s)}
+.quick .q .ic{width:44px;height:44px;border-radius:var(--r-md);margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-21)}
+.quick .q span{font-size:var(--fs-12);color:var(--ink-2)}
+
+/* 事件卡 */
+.evt{margin:0 22px;background:var(--surface);border-radius:var(--r-md);padding:14px;box-shadow:var(--shadow-s);display:flex;align-items:center;gap:13px;margin-bottom:10px}
+.evt .ic{width:46px;height:46px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:var(--fs-24);flex-shrink:0}
+.evt .info{flex:1;min-width:0}
+.evt .info .n{font-size:var(--fs-14);font-weight:700;display:flex;align-items:center;gap:6px}
+.evt .info .d{font-size:var(--fs-12);color:var(--ink-2);margin-top:3px}
+.evt .done{border:none;background:var(--mint);color:var(--ink-deep);font-size:var(--fs-12);font-weight:600;padding:8px 12px;border-radius:var(--r-pill);white-space:nowrap}
+.evt .done.w{background:var(--orange)}
+.chip{font-size:var(--fs-10);font-weight:600;padding:2px 7px;border-radius:var(--r-xs)}
+.chip.warn{background:var(--coral-l);color:var(--coral-ink)}
+.chip.soon{background:var(--lemon-l);color:var(--lemon-ink)}
+
+/* 近期动态 */
+.feed{padding:0 22px}
+.feed .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.feed .row:last-child{border:none}
+.feed .ic{width:38px;height:38px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:var(--fs-18);flex-shrink:0}
+.feed .t{flex:1;min-width:0}
+.feed .t .a{font-size:var(--fs-13);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed .t .b{font-size:var(--fs-11);color:var(--ink-3);margin-top:2px}
+
+/* 底部导航 */
+.tabbar{
+  position:absolute;bottom:0;left:0;right:0;height:calc(56px + var(--safe-bottom));background:var(--scrim);
+  backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  display:flex;align-items:flex-start;justify-content:space-around;padding-top:8px;z-index:5;
+}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;width:60px}
+.tab .ic{font-size:var(--fs-21);filter:grayscale(.5);opacity:.6;line-height:1.2}
+.tab .lb{font-size:var(--fs-11);color:var(--ink-3)}
+.tab.on .ic{filter:none;opacity:1;transform:translateY(-1px)}
+.tab.on .lb{color:var(--orange);font-weight:700}
+.home-ind{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:120px;height:5px;border-radius:var(--r-pill);background:var(--ink);opacity:.85}
+
+/* 搜索栏 */
+.search{margin:0 22px 4px;background:var(--surface);border-radius:var(--r-sm);padding:11px 14px;display:flex;align-items:center;gap:9px;box-shadow:var(--shadow-s);color:var(--ink-3);font-size:var(--fs-13)}
+
+/* 分类大卡 */
+.catgrid{padding:0 22px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.catgrid .big{grid-column:span 2;border-radius:var(--r-lg);padding:16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-s)}
+.catgrid .big.wide{grid-column:span 2}
+.catgrid .half{grid-column:span 1;border-radius:var(--r-lg);padding:15px;box-shadow:var(--shadow-s)}
+.catgrid .ic{width:50px;height:50px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:var(--fs-art-md);flex-shrink:0}
+.catgrid .tt{font-size:var(--fs-14);font-weight:700}
+.catgrid .dd{font-size:var(--fs-11);color:var(--ink-2);margin-top:3px}
+
+/* 类型 chips */
+.chips{display:flex;gap:8px;padding:0 22px;overflow:hidden}
+.chips .c{font-size:var(--fs-12);padding:6px 13px;border-radius:var(--r-pill);background:var(--surface);box-shadow:var(--shadow-s);white-space:nowrap}
+.chips .c.on{background:var(--orange);color:var(--ink-deep);font-weight:600}
+
+/* 影音列表项 */
+.mrow{padding:12px 22px;display:flex;gap:12px;align-items:center}
+.mrow .cover{width:52px;height:70px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:var(--fs-26);flex-shrink:0}
+.mrow .t{flex:1;min-width:0}
+.mrow .t .a{font-size:var(--fs-14);font-weight:700}
+.mrow .t .b{font-size:var(--fs-12);color:var(--ink-2);margin-top:3px}
+.stars{font-size:var(--fs-12);color:var(--lemon);letter-spacing:1px;margin-top:4px}
+
+/* 目标列表卡 */
+.goal{padding:0 22px;margin-bottom:11px}
+.goal .g{background:var(--surface);border-radius:var(--r-md);padding:14px;box-shadow:var(--shadow-s)}
+.goal .g .top{display:flex;align-items:center;gap:11px}
+.goal .g .ic{width:40px;height:40px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:var(--fs-18);flex-shrink:0}
+.goal .g .nm{font-size:var(--fs-14);font-weight:700;flex:1}
+.goal .g .val{font-size:var(--fs-12);color:var(--ink-2)}
+.goal .g .bar{background:var(--line);margin-top:11px;height:7px}
+.goal .g .bar > i{background:var(--mint)}
+.goal .g .bar.o > i{background:var(--orange)}
+.goal .g .bar.b > i{background:var(--blue)}
+.goal .g .meta{display:flex;justify-content:space-between;font-size:var(--fs-11);color:var(--ink-3);margin-top:6px}
+
+/* 统计小卡 */
+.statgrid{padding:0 22px;display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.statgrid .s{background:var(--surface);border-radius:var(--r-md);padding:13px 14px;box-shadow:var(--shadow-s)}
+.statgrid .s .ic{font-size:var(--fs-18)}
+.statgrid .s .num{font-size:var(--fs-24);font-weight:800;margin-top:4px;line-height:1}
+.statgrid .s .lb{font-size:var(--fs-11);color:var(--ink-2);margin-top:3px}
+
+/* 设置项 */
+.setgroup{padding:0 var(--gutter);margin-bottom:18px}
+.setgroup .gt{font-size:var(--fs-12);color:var(--ink-3);padding:0 6px 7px;font-weight:600}
+.setitem{background:var(--surface);border-radius:var(--r-md);display:flex;align-items:center;gap:12px;padding:13px 14px;box-shadow:var(--shadow-s);margin-bottom:9px}
+.setitem .ic{width:38px;height:38px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:var(--fs-18);flex-shrink:0}
+.setitem .tt{flex:1;font-size:var(--fs-14);font-weight:600}
+.setitem .ex{font-size:var(--fs-11);color:var(--ink-3);font-weight:400;margin-top:2px}
+.setitem .arrow{color:var(--ink-3);font-size:var(--fs-14)}
+.setitem.danger .tt{color:var(--coral)}
+.setitem.compact{padding:9px 12px}
+.setitem.compact .ic{width:32px;height:32px;font-size:var(--fs-16)}
+
+/* 个人中心卡 */
+.profile-hero{margin:2px 22px 6px;border-radius:var(--r-lg);padding:16px;display:flex;align-items:center;gap:14px;color:var(--ink-deep);background:var(--grad-warm);box-shadow:var(--shadow-brand);position:relative;overflow:hidden}
+.profile-hero::after{content:"";position:absolute;right:-24px;top:-24px;width:100px;height:100px;border-radius:var(--r-circle);background:var(--on-primary-12)}
+.profile-hero .ava{width:56px;height:56px;border-radius:var(--r-circle);background:var(--on-primary-28);display:flex;align-items:center;justify-content:center;font-size:var(--fs-28);flex-shrink:0}
+.profile-hero .nm{font-size:var(--fs-16);font-weight:800}
+.profile-hero .sb{font-size:var(--fs-12);opacity:.9;margin-top:3px}
+.profile-stats{display:flex;gap:0;margin:0 22px 6px;background:var(--surface);border-radius:var(--r-md);padding:12px 0;box-shadow:var(--shadow-s)}
+.profile-stats div{flex:1;text-align:center;border-right:1px solid var(--line)}
+.profile-stats div:last-child{border:none}
+.profile-stats b{display:block;font-size:var(--fs-18);font-weight:800;line-height:1.1}
+.profile-stats small{font-size:var(--fs-11);color:var(--ink-2)}
+
+/* 报告页 */
+.report-cover{margin:6px 22px 0;border-radius:var(--r-lg);height:150px;background:var(--grad-cool);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-deep);box-shadow:var(--shadow-cool);position:relative;overflow:hidden}
+.report-cover .yr{font-size:var(--fs-32);font-weight:800;letter-spacing:2px}
+.report-cover .tl{font-size:var(--fs-13);opacity:.92;margin-top:3px}
+.report-cover .deco{position:absolute;font-size:var(--fs-art-lg);opacity:.25;right:10px;bottom:-10px}
+
+/* 表单（新增记录） */
+.sheet-head{padding:8px 22px 12px;text-align:center;position:relative}
+.sheet-head h1{font-size:var(--fs-18);font-weight:800}
+.sheet-head .x{position:absolute;left:22px;top:6px;width:34px;height:34px;border-radius:var(--r-circle);background:var(--surface);box-shadow:var(--shadow-s);display:flex;align-items:center;justify-content:center;font-size:var(--fs-16);color:var(--ink-2)}
+.typetabs{display:flex;gap:8px;padding:0 22px;overflow:hidden;margin-bottom:16px}
+.typetabs .t{padding:7px 14px;border-radius:var(--r-sm);background:var(--surface);box-shadow:var(--shadow-s);font-size:var(--fs-12);white-space:nowrap}
+.typetabs .t.on{background:var(--orange);color:var(--ink-deep);font-weight:600}
+.form{padding:0 22px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:var(--fs-12);color:var(--ink-2);margin-bottom:6px;font-weight:600}
+.field .input{background:var(--surface);border-radius:var(--r-sm);padding:12px 14px;font-size:var(--fs-13);box-shadow:var(--shadow-s);color:var(--ink)}
+.field .input.ph{color:var(--ink-3)}
+.field .star-row{font-size:var(--fs-26);letter-spacing:6px;color:var(--lemon)}
+.field .star-row .off{color:var(--stars-off)}
+.save-btn{margin:6px 22px;background:var(--grad-warm-solid);color:var(--ink-deep);border-radius:var(--r-md);padding:15px;text-align:center;font-size:var(--fs-14);font-weight:700;box-shadow:var(--shadow-brand)}
+
+/* 作品详情 */
+.detail-cover{height:230px;background:var(--grad-cover-dark);display:flex;align-items:center;justify-content:center;position:relative;color:var(--on-primary)}
+.detail-cover .big-emoji{font-size:var(--fs-art-xl);filter:drop-shadow(var(--shadow-emoji))}
+.detail-cover .bk{position:absolute;top:56px;left:22px;width:34px;height:34px;border-radius:var(--r-circle);background:var(--on-primary-22);display:flex;align-items:center;justify-content:center}
+.detail-body{padding:18px 22px}
+.detail-body h2{font-size:var(--fs-21);font-weight:800}
+.detail-body .sub{font-size:var(--fs-12);color:var(--ink-2);margin-top:4px}
+.detail-body .badges{display:flex;gap:8px;margin-top:12px}
+.badge{font-size:var(--fs-11);padding:5px 11px;border-radius:var(--r-pill);font-weight:600}
+
+/* 时间轴 */
+.timeline{padding:6px 22px}
+.tl-item{display:flex;gap:12px;position:relative;padding-bottom:16px}
+.tl-item::before{content:"";position:absolute;left:9px;top:20px;bottom:0;width:2px;background:var(--line)}
+.tl-item:last-child::before{display:none}
+.tl-item .dot{width:20px;height:20px;border-radius:var(--r-circle);background:var(--mint);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:var(--fs-10);color:var(--ink-deep);z-index:1}
+.tl-item .c .a{font-size:var(--fs-13);font-weight:600}
+.tl-item .c .b{font-size:var(--fs-11);color:var(--ink-3);margin-top:2px}
+
+/* 空状态 */
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 40px;text-align:center}
+.empty .art{width:170px;height:150px;margin-bottom:20px}
+.empty h3{font-size:var(--fs-16);font-weight:700}
+.empty p{font-size:var(--fs-12);color:var(--ink-2);margin-top:8px;line-height:1.7}
+.empty .cta{margin-top:22px;background:var(--orange);color:var(--ink-deep);padding:12px 26px;border-radius:var(--r-pill);font-size:var(--fs-13);font-weight:700;box-shadow:var(--shadow-brand)}
+
+/* 庆祝态 */
+.celebrate{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,var(--lemon-l),var(--canvas) 70%);text-align:center;position:relative;overflow:hidden}
+.confetti{position:absolute;font-size:var(--fs-18);opacity:.9}
+.celebrate .trophy{font-size:var(--fs-art-2xl);margin-bottom:12px;filter:drop-shadow(var(--shadow-trophy))}
+.celebrate h3{font-size:var(--fs-24);font-weight:800;color:var(--orange-ink)}
+.celebrate p{font-size:var(--fs-13);color:var(--ink-2);margin-top:8px}
+.celebrate .stats{margin-top:26px;display:flex;gap:26px}
+.celebrate .stats div{font-size:var(--fs-12);color:var(--ink-2)}
+.celebrate .stats b{display:block;font-size:var(--fs-21);color:var(--ink);margin-bottom:2px}
+
+/* 页脚说明 */
+.doc-foot{max-width:1500px;margin:50px auto 0;text-align:center;color:var(--ink-2);font-size:var(--fs-12);line-height:1.8}
+
+/* ========== 交互流程组件 ========== */
+.unit .caption .no{width:auto;min-width:22px;padding:0 6px}
+.grp-title{grid-column:1/-1;max-width:1500px;margin:26px auto -8px;display:flex;align-items:center;gap:10px;width:100%}
+.grp-title h3{font-size:var(--fs-16);font-weight:800;color:var(--ink)}
+.grp-title .line{flex:1;height:1px;background:var(--rule)}
+.grp-title .hint{font-size:var(--fs-12);color:var(--ink-2)}
+
+/* 二级页头（返回） */
+.sub-header{padding:6px var(--gutter) 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.sub-header .bk{width:34px;height:34px;border-radius:var(--r-circle);background:var(--surface);box-shadow:var(--shadow-s);display:flex;align-items:center;justify-content:center;font-size:var(--fs-18);flex-shrink:0}
+.sub-header h2{font-size:var(--fs-18);font-weight:800;flex:1}
+.sub-header .act{font-size:var(--fs-12);color:var(--orange-ink);font-weight:600}
+.sub-header .icon-btn{width:34px;height:34px}
+
+/* 分组标题（屏内） */
+.blk{margin:16px var(--gutter) 8px;font-size:var(--fs-12);color:var(--ink-2);font-weight:700;letter-spacing:.3px;display:flex;justify-content:space-between}
+
+/* 通用列表行 */
+.lrow{background:var(--surface);border-radius:var(--r-md);box-shadow:var(--shadow-s);padding:13px 14px;margin:0 var(--gutter) 9px;display:flex;align-items:center;gap:12px}
+.lrow .ic{width:40px;height:40px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:var(--fs-18);flex-shrink:0}
+.lrow .t{flex:1;min-width:0}
+.lrow .t .a{font-size:var(--fs-13);font-weight:700}
+.lrow .t .b{font-size:var(--fs-11);color:var(--ink-2);margin-top:3px}
+.lrow .r{font-size:var(--fs-12);color:var(--ink-3)}
+.lrow .arrow{color:var(--ink-3)}
+
+/* 开关 */
+.switch{width:44px;height:25px;border-radius:var(--r-pill);background:var(--line);position:relative;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:var(--r-circle);background:var(--surface);box-shadow:var(--shadow-s);transition:.2s}
+.switch.on{background:var(--mint)}
+.switch.on::after{left:22px}
+
+/* 弹窗 */
+.dialog-wrap{position:absolute;inset:0;background:rgba(58,58,68,.42);display:flex;align-items:center;justify-content:center;z-index:20;padding:24px}
+.dialog{background:var(--surface);border-radius:var(--r-lg);padding:22px 20px;width:100%;box-shadow:var(--shadow-device);text-align:center}
+.dialog .dico{font-size:var(--fs-32);margin-bottom:8px}
+.dialog h3{font-size:var(--fs-16);font-weight:800;margin-bottom:8px}
+.dialog p{font-size:var(--fs-12);color:var(--ink-2);line-height:1.7}
+.dialog .btns{display:flex;gap:10px;margin-top:18px}
+.dialog .btns div{flex:1;padding:11px;border-radius:var(--r-sm);font-size:var(--fs-13);font-weight:700}
+.dialog .cancel{background:var(--line);color:var(--ink-2)}
+.dialog .ok{background:var(--grad-warm-solid);color:var(--ink-deep)}
+.dialog .ok.danger{background:var(--coral)}
+
+/* 轻提示 */
+.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(58,58,68,.92);color:var(--on-primary);border-radius:var(--r-pill);padding:11px 20px;font-size:var(--fs-12);font-weight:600;z-index:30;white-space:nowrap;box-shadow:var(--shadow-device)}
+.toast.good{background:var(--mint-d)}
+
+/* 警告/提示框 */
+.warn-box{margin:0 var(--gutter) 12px;background:var(--lemon-l);border-radius:var(--r-sm);padding:12px 14px;font-size:var(--fs-12);color:var(--lemon-ink);line-height:1.6}
+.warn-box.bad{background:var(--coral-l);color:var(--coral-ink)}
+
+/* 多选图片格 */
+.photo-grid{padding:0 var(--gutter);display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.photo-grid .ph{aspect-ratio:1;border-radius:var(--r-sm);background:var(--grad-cool);display:flex;align-items:center;justify-content:center;font-size:var(--fs-26);position:relative}
+.photo-grid .ph.add{background:var(--canvas);border:1.5px dashed var(--line);color:var(--ink-3);font-size:var(--fs-24)}
+
+/* 文本域与选择器 */
+.field .ta{background:var(--surface);border-radius:var(--r-sm);padding:12px 14px;font-size:var(--fs-12);box-shadow:var(--shadow-s);min-height:76px;color:var(--ink);line-height:1.7}
+.field .ta.ph{color:var(--ink-3)}
+.sel-row{background:var(--surface);border-radius:var(--r-sm);padding:12px 14px;box-shadow:var(--shadow-s);font-size:var(--fs-13);display:flex;justify-content:space-between;margin-bottom:12px}
+.sel-row .v{color:var(--ink-3)}
+
+/* screen 直接放置的选择器行（设置页）：补左右边距 */
+.screen > .sel-row{margin-left:var(--gutter);margin-right:var(--gutter)}
+/* 键值行 */
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px var(--gutter);border-bottom:1px solid var(--line);font-size:var(--fs-12)}
+.kv:last-child{border:none}
+.kv .k{color:var(--ink-2);flex:0 0 auto;white-space:nowrap}
+.kv .v{font-weight:700;text-align:right;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 进度环 */
+.ring{width:104px;height:104px;border-radius:var(--r-circle);background:conic-gradient(var(--mint) 0 68%,var(--line) 68% 100%);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.ring::before{content:"";position:absolute;width:78px;height:78px;border-radius:var(--r-circle);background:var(--surface)}
+.ring span{position:relative;font-size:var(--fs-24);font-weight:800}
+
+/* 报告预览纸 */
+.paper-preview{margin:8px var(--gutter);background:var(--surface);border-radius:var(--r-md);box-shadow:var(--shadow);padding:20px;min-height:340px;border:1px solid var(--line)}
+.paper-preview .yr{text-align:center;font-size:var(--fs-26);font-weight:800;letter-spacing:2px}
+.paper-preview .st{text-align:center;font-size:var(--fs-11);color:var(--ink-2);margin:4px 0 16px}
+.paper-preview .rule{height:1px;background:var(--line);margin:12px 0}
+.paper-preview p{font-size:var(--fs-12);color:var(--ink-2);line-height:1.9;margin:8px 0}
+
+/* 文件卡片 */
+.file-card{margin:0 var(--gutter) 10px;background:var(--surface);border-radius:var(--r-md);box-shadow:var(--shadow-s);padding:14px;display:flex;gap:12px;align-items:center}
+.file-card .f{width:42px;height:42px;border-radius:var(--r-sm);background:var(--blue-l);display:flex;align-items:center;justify-content:center;font-size:var(--fs-21)}
+.file-card .t{flex:1}
+.file-card .t .a{font-size:var(--fs-13);font-weight:700}
+.file-card .t .b{font-size:var(--fs-11);color:var(--ink-2);margin-top:3px}
+
+/* 可删标签 */
+.tag-del{display:inline-flex;align-items:center;gap:7px;background:var(--mint-l);color:var(--mint-ink);border-radius:var(--r-pill);padding:7px 12px;font-size:var(--fs-12);font-weight:600;margin:0 8px 8px 0}
+.tag-del .x{opacity:.7}
+
+/* 危险按钮 */
+.danger-btn{margin:10px var(--gutter);background:var(--coral-l);color:var(--coral-ink);border-radius:var(--r-md);padding:14px;text-align:center;font-size:var(--fs-13);font-weight:700}
+
+/* 年份格 */
+.year-grid{padding:0 var(--gutter);display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.year-grid .y{background:var(--surface);border-radius:var(--r-md);padding:15px;text-align:center;box-shadow:var(--shadow-s);font-size:var(--fs-14);font-weight:700}
+.year-grid .y.on{background:var(--grad-warm-solid);color:var(--ink-deep)}
+
+/* 空提示小字 */
+.tip{text-align:center;font-size:var(--fs-11);color:var(--ink-3);margin:12px var(--gutter) 0;line-height:1.7}
+</style>
+</head>
+<body>
+
+<!-- ============ 文档头 ============ -->
+<div class="doc-head">
+  <div class="logo">🕐</div>
+  <h1>时迹 LifeTrace</h1>
+  <div class="sub">UI 设计稿 <b>V3.0 · 术语统一 · 五份基准文档版</b> · 依据 PRD V3.0 · DESIGN.md V3.0 · 48 屏覆盖全部关键跳转</div>
+  <div class="tags">
+    <span class="tag"><b>风格</b> 轻松 · 活泼 · 欢快 · 有温度</span>
+    <span class="tag"><b>形态</b> 移动端 PWA</span>
+    <span class="tag"><b>导航</b> 5 个 Tab（含「我的」个人中心）</span>
+    <span class="tag"><b>画布</b> 393 × 852（iPhone 16）</span>
+    <span class="tag"><b>新增</b> 分类列表 · 搜索 · 表单 · 详情 · 弹窗 · 反馈 · 设置</span>
+    <span class="tag"><b>标语</b> 记录生活的点滴，留下时间的轨迹 🌈</span>
+  </div>
+</div>
+
+<!-- ============ 设计系统 ============ -->
+<div class="ds">
+  <h2>🎨 设计系统 Design System</h2>
+  <div class="ds-grid">
+    <div class="ds-block">
+      <h3>配色 · Color Tokens</h3>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:var(--orange)"></div><small>暖橙 🧡<br>var(--orange)</small></div>
+        <div class="sw"><div class="chip" style="background:var(--mint)"></div><small>薄荷绿 💚<br>var(--mint)</small></div>
+        <div class="sw"><div class="chip" style="background:var(--blue)"></div><small>天蓝 💙<br>var(--blue)</small></div>
+        <div class="sw"><div class="chip" style="background:var(--coral)"></div><small>珊瑚粉 🌸<br>var(--coral)</small></div>
+        <div class="sw"><div class="chip" style="background:var(--lemon)"></div><small>柠檬黄 💛<br>var(--lemon)</small></div>
+        <div class="sw"><div class="chip" style="background:var(--canvas);border:1px solid var(--line)"></div><small>米白 🧈<br>var(--canvas)</small></div>
+      </div>
+    </div>
+    <div class="ds-block">
+      <h3>字体层级 · Type Scale</h3>
+      <div class="type-row"><span class="t" style="font-size:var(--fs-21)">页面标题</span><span class="m">26 / 800</span></div>
+      <div class="type-row"><span class="t" style="font-size:var(--fs-18)">区块标题</span><span class="m">16 / 700</span></div>
+      <div class="type-row"><span class="t" style="font-size:var(--fs-14)">正文强调</span><span class="m">13.5 / 600</span></div>
+      <div class="type-row"><span class="t" style="font-size:var(--fs-13)">正文</span><span class="m">13 / 400</span></div>
+      <div class="type-row"><span class="t" style="font-size:var(--fs-11)">辅助说明</span><span class="m">11 / 400</span></div>
+    </div>
+    <div class="ds-block">
+      <h3>组件 · Components</h3>
+      <div class="comp-row">
+        <button class="btn-demo btn-primary">主要按钮</button>
+        <button class="btn-demo btn-mint">成功按钮</button>
+        <button class="btn-demo btn-ghost">次要按钮</button>
+      </div>
+      <div class="comp-row" style="margin-top:12px">
+        <span class="pill-demo">进行中</span>
+        <span class="pill-demo pink">逾期</span>
+        <span class="pill-demo blue">自动</span>
+        <span class="pill-demo lemon">即将到期</span>
+      </div>
+    </div>
+    <div class="ds-block">
+      <h3>圆角 & 间距 · Radius / Spacing</h3>
+      <div class="radius-row">
+        <div><div class="rb" style="border-radius:var(--r-lg)"></div>20px 卡片</div>
+        <div><div class="rb" style="border-radius:var(--r-md)"></div>14px 小卡</div>
+        <div><div class="rb" style="border-radius:var(--r-pill)"></div>99px 胶囊</div>
+      </div>
+      <div style="font-size:var(--fs-12);color:var(--ink-2);margin-top:12px;line-height:1.9">
+        栅格基线 8pt · 页面左右边距 22px · 卡片间距 10–12px<br>
+        阴影柔和（0 8px 24px / 8% 暖色）· 正文对比度 ≥ 4.5:1 ♿
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 交互跳转地图 ============ -->
+<div class="ds" style="margin-bottom:38px">
+  <h2>🧭 交互跳转地图（点击按钮 → 去往哪一屏）</h2>
+  <p style="font-size:var(--fs-12);color:var(--ink-2);margin-bottom:16px">屏号对应下方 Frame 编号；1–10 为 v1.0 已有页面，11–48 为本次新增。分组按用户任务流组织，覆盖所有可点击元素的去向。</p>
+  <table style="font-size:var(--fs-12)">
+    <tr><th>流程组</th><th>起点屏</th><th>触发点</th><th>跳转到</th></tr>
+    <tr><td rowspan="4">🏠 总览入口流</td><td>1 总览</td><td>快捷记录 · 影音 / 知识 / 旅行 / 事件</td><td>11 / 12 / 13 / 3</td></tr>
+    <tr><td>1 总览</td><td>年度目标进度卡</td><td>15 年度</td></tr>
+    <tr><td>1 总览</td><td>关键事件「查看全部」/「今天完成」</td><td>3 事件页 / 10 庆祝反馈</td></tr>
+    <tr><td>1 总览</td><td>近期动态条目</td><td>8 作品详情 / 16 知识详情</td></tr>
+    <tr><td rowspan="6">🗂️ 档案流</td><td>2 档案</td><td>分类大卡 · 影音 / 知识 / 旅行</td><td>11 / 12 / 13</td></tr>
+    <tr><td>2 档案</td><td>搜索框 / 🔍 图标</td><td>14 搜索输入态</td></tr>
+    <tr><td>14 搜索</td><td>输入关键词并搜索</td><td>15 搜索结果</td></tr>
+    <tr><td>15 结果</td><td>点作品 / 知识点 / 城市</td><td>8 / 16 / 17</td></tr>
+    <tr><td>11 列表</td><td>＋ 新增 / 点条目</td><td>7 新增记录 / 8 详情</td></tr>
+    <tr><td>12 列表</td><td>无记录时的「记第一条」</td><td>9 空状态 → 43 / 44</td></tr>
+    <tr><td rowspan="6">✍️ 录入流</td><td>7 新增记录</td><td>切换类型 书籍 / 知识 / 旅行</td><td>42 / 43 / 44</td></tr>
+    <tr><td>7 / 42–44</td><td>「关联作品」搜索或新建</td><td>45 关联作品选择</td></tr>
+    <tr><td>7 / 42–44</td><td>点「记好啦」保存</td><td>47 保存成功反馈</td></tr>
+    <tr><td>8 详情</td><td>「＋ 记一次」</td><td>46 记录一次观看</td></tr>
+    <tr><td>任一表单</td><td>选 HEIC 图片解码失败</td><td>40 异常提示</td></tr>
+    <tr><td>任一表单</td><td>存储配额不足</td><td>41 降级提示 → 29 备份</td></tr>
+    <tr><td rowspan="5">⏰ 事件流</td><td>3 事件</td><td>右上角 ＋</td><td>18 新建独立事件</td></tr>
+    <tr><td>3 事件</td><td>点任一事件卡片</td><td>19 事件详情</td></tr>
+    <tr><td>19 详情</td><td>「编辑事件」</td><td>20 编辑定义</td></tr>
+    <tr><td>20 编辑</td><td>「删除事件」</td><td>21 二次确认弹窗</td></tr>
+    <tr><td>3 事件</td><td>「今天完成」</td><td>10 庆祝反馈 → 返回 3</td></tr>
+    <tr><td rowspan="5">📊 年度流</td><td>15 年度</td><td>年份切换 / ＋新建 / 目标卡</td><td>22 / 23 / 24</td></tr>
+    <tr><td>15 年度</td><td>「生成报告」</td><td>5 年度报告</td></tr>
+    <tr><td>5 报告</td><td>「写给自己」卡片</td><td>25 编辑总结</td></tr>
+    <tr><td>5 报告</td><td>「生成年度报告」</td><td>26 报告预览</td></tr>
+    <tr><td>26 预览</td><td>保存快照 / 导出打印</td><td>27 / 28</td></tr>
+    <tr><td rowspan="8">👤 我的流</td><td>6 我的</td><td>数据备份 / 数据恢复 / 导出 JSON</td><td>29 / 31 / 33</td></tr>
+    <tr><td>6 我的</td><td>存储空间 / 附件管理</td><td>34 / 35</td></tr>
+    <tr><td>6 我的</td><td>领域词表 / 提醒偏好</td><td>36 / 37</td></tr>
+    <tr><td>6 我的</td><td>关于时迹 / 清空数据</td><td>38 / 39 确认弹窗</td></tr>
+    <tr><td>31 恢复</td><td>选择 ZIP 并点恢复</td><td>32 覆盖确认弹窗</td></tr>
+    <tr><td>32 确认</td><td>确认恢复</td><td>6 我的（数据已覆盖）</td></tr>
+    <tr><td>29 备份</td><td>点「立即备份」</td><td>备份进度 → 6 我的</td></tr>
+    <tr><td>39 确认</td><td>确认清空</td><td>1 总览（空态）</td></tr>
+  </table>
+</div>
+
+<!-- ============ 核心页面 ============ -->
+<div class="sec-title"><h2>📱 完整界面（48 屏）</h2><div class="line"></div><span class="note">emoji 密度克制（每屏 ≤ 5–7）· 数字不加 emoji 前缀 · 按任务流分组</span></div>
+
+<div class="gallery">
+
+<!-- ===== 1. 首页 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">1</span><span class="name">总览 Home</span><span class="desc">问候 + 年度进度 + 关键事件 + 快捷入口</span></div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="greet">
+        <div class="hi">早上好 <span>☀️</span></div>
+        <div class="date">12月1日 · 星期二 · 今天想记录点什么呢？</div>
+      </div>
+      <!-- 年度进度 -->
+      <div class="goal-hero">
+        <div class="lbl">🎯 2026 年度目标进度</div>
+        <div class="pct">68<small>%</small></div>
+        <div class="bar"><i style="width:68%"></i></div>
+        <div class="foot"><span>已完成 4 / 6 个目标</span><span>继续保持哦 ✨</span></div>
+      </div>
+      <!-- 快捷入口 -->
+      <div class="sec-h"><span class="title">快捷记录</span><span class="more">轻点即记 ⚡</span></div>
+      <div class="quick">
+        <div class="q"><div class="ic" style="background:var(--orange-l)">🎬</div><span>影音</span></div>
+        <div class="q"><div class="ic" style="background:var(--mint-l)">🧠</div><span>知识</span></div>
+        <div class="q"><div class="ic" style="background:var(--blue-l)">✈️</div><span>旅行</span></div>
+        <div class="q"><div class="ic" style="background:var(--lemon-l)">⏰</div><span>事件</span></div>
+      </div>
+      <!-- 关键事件 -->
+      <div class="sec-h"><span class="title">关键事件 ⏰</span><span class="more">查看全部</span></div>
+      <div class="evt">
+        <div class="ic" style="background:var(--blue-l)">🚗</div>
+        <div class="info"><div class="n">洗车</div><div class="d">上次 11月8日 · 距今 23 天</div></div>
+        <button class="done">今天完成</button>
+      </div>
+      <div class="evt">
+        <div class="ic" style="background:var(--coral-l)">🏥</div>
+        <div class="info"><div class="n">体检 <span class="chip soon">即将到期</span></div><div class="d">上次 6月2日 · 距今 182 天</div></div>
+        <button class="done">今天完成</button>
+      </div>
+      <!-- 近期动态 -->
+      <div class="sec-h"><span class="title">近期动态 📰</span><span class="more">全部</span></div>
+      <div class="feed">
+        <div class="row"><div class="ic" style="background:var(--orange-l)">🎬</div><div class="t"><div class="a">重看《星际穿越》</div><div class="b">昨天 · 影音</div></div></div>
+        <div class="row"><div class="ic" style="background:var(--mint-l)">🧠</div><div class="t"><div class="a">具身智能：模仿学习</div><div class="b">11月28日 · 专业知识</div></div></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab on"><div class="ic">🏠</div><div class="lb">总览</div></div>
+      <div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div>
+      <div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div>
+      <div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 11. 影音与阅读列表 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">11</span><span class="name">影音与阅读列表</span><span class="desc">入口：1 首页快捷「影音」/ 2 档案分类卡 → 点作品进 8 详情</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>影音与阅读 🎬</h2><div class="icon-btn">🔍</div><div class="icon-btn">＋</div></div>
+      <div class="blk"><span>已记录 30 部作品</span><span>按时间 ▾</span></div>
+      <div class="chips" style="padding-bottom:12px"><div class="c on">全部</div><div class="c">🎬 电影</div><div class="c">📺 剧集</div><div class="c">📖 书籍</div><div class="c">🎤 综艺</div></div>
+      <div class="mrow"><div class="cover" style="background:var(--grad-cover-dark)">🎬</div><div class="t"><div class="a">星际穿越</div><div class="b">电影 · 观看 2 次 · 最近 11.30</div><div class="stars">⭐⭐⭐⭐⭐</div></div><span class="r">›</span></div>
+      <div class="mrow"><div class="cover" style="background:var(--grad-cover-warm)">📖</div><div class="t"><div class="a">人类简史</div><div class="b">书籍 · 阅读 1 次 · 11.20</div><div class="stars">⭐⭐⭐⭐</div></div><span class="r">›</span></div>
+      <div class="mrow"><div class="cover" style="background:var(--grad-cover-mint)">📺</div><div class="t"><div class="a">黑镜 第七季</div><div class="b">剧集 · 看到 S1E4 · 11.12</div></div><span class="r">›</span></div>
+      <div class="mrow"><div class="cover" style="background:var(--orange-l)">🎤</div><div class="t"><div class="a">喜剧大赛</div><div class="b">综艺 · 想看 💭</div></div><span class="r">›</span></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab on"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 12. 专业知识列表 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">12</span><span class="name">专业知识列表</span><span class="desc">入口：1 首页快捷「知识」/ 2 档案分类卡 → 点条目进 16 详情</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>专业知识 🧠</h2><div class="icon-btn">＋</div></div>
+      <div class="blk"><span>42 条记录 · 累计 124 小时</span><span>领域 ▾</span></div>
+      <div class="chips" style="padding-bottom:12px"><div class="c on">全部</div><div class="c">🤖 机器人</div><div class="c">💡 AI</div><div class="c">⚙️ 控制</div></div>
+      <div class="lrow"><div class="ic" style="background:var(--mint-l)">🤖</div><div class="t"><div class="a">具身智能：模仿学习</div><div class="b">机器人 · 3.5h · 11月28日</div></div><span class="arrow">›</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--blue-l)">📐</div><div class="t"><div class="a">卡尔曼滤波推导</div><div class="b">控制 · 2.0h · 11月22日</div></div><span class="arrow">›</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--lemon-l)">🧭</div><div class="t"><div class="a">IMU 姿态解算综述</div><div class="b">机器人 · 4.2h · 11月18日</div></div><span class="arrow">›</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--coral-l)">📊</div><div class="t"><div class="a">Transformer 注意力机制</div><div class="b">AI · 1.5h · 11月10日</div></div><span class="arrow">›</span></div>
+      <div class="tip">领域分类来自「我的 → 领域词表」管理 🏷️</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab on"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 13. 旅行足迹列表 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">13</span><span class="name">旅行足迹列表</span><span class="desc">入口：1 首页快捷「旅行」/ 2 档案分类卡 → 点城市进 17 详情</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>旅行足迹 ✈️</h2><div class="icon-btn">＋</div></div>
+      <div class="statgrid" style="margin-top:12px">
+        <div class="s"><div class="ic">🏙️</div><div class="num">12</div><div class="lb">去过的城市</div></div>
+        <div class="s"><div class="ic">🧳</div><div class="num">8</div><div class="lb">旅行次数</div></div>
+      </div>
+      <div class="blk"><span>城市足迹</span><span>按到访时间 ▾</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--blue-l)">🏙️</div><div class="t"><div class="a">上海 · 老家</div><div class="b">到访 6 次 · 最近 10月1日</div></div><span class="arrow">›</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--mint-l)">🌿</div><div class="t"><div class="a">苏州</div><div class="b">到访 2 次 · 最近 9月15日</div></div><span class="arrow">›</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--orange-l)">⛰️</div><div class="t"><div class="a">成都</div><div class="b">到访 1 次 · 8月20日</div></div><span class="arrow">›</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--lemon-l)">🌊</div><div class="t"><div class="a">青岛</div><div class="b">到访 1 次 · 5月3日</div></div><span class="arrow">›</span></div>
+      <div class="tip">城市与景点可复用，统计「去过的城市数」按城市级到访去重 🗺️</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab on"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 2. 档案 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">2</span><span class="name">档案 Archive</span><span class="desc">分类浏览 + 搜索 + 标签筛选</span></div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="app-header"><h1>档案 🗂️</h1><div class="h-actions"><div class="icon-btn">🔍</div><div class="icon-btn">＋</div></div></div>
+      <div class="search">🔍　搜索作品、城市、知识点…</div>
+      <div class="catgrid">
+        <div class="big wide" style="background:var(--orange-l)">
+          <div class="ic" style="background:var(--on-primary)">🎬</div>
+          <div><div class="tt">影音与阅读</div><div class="dd">电影 · 剧集 · 综艺 · 纪录片 · 书籍</div></div>
+          <div style="margin-left:auto;font-size:var(--fs-18)">›</div>
+        </div>
+        <div class="half" style="background:var(--mint-l)">
+          <div class="ic" style="background:var(--on-primary)">🧠</div>
+          <div class="tt">专业知识</div><div class="dd">42 条记录</div>
+        </div>
+        <div class="half" style="background:var(--blue-l)">
+          <div class="ic" style="background:var(--on-primary)">✈️</div>
+          <div class="tt">旅行足迹</div><div class="dd">12 座城市</div>
+        </div>
+      </div>
+      <div class="sec-h"><span class="title">影音类型</span><span class="more">全部 ›</span></div>
+      <div class="chips">
+        <div class="c on">全部</div><div class="c">🎬 电影</div><div class="c">📺 电视剧</div><div class="c">📖 书籍</div><div class="c">🎤 综艺</div>
+      </div>
+      <div class="sec-h"><span class="title">最近记录</span><span class="more">按时间</span></div>
+      <div class="mrow"><div class="cover" style="background:var(--grad-cover-dark)">🎬</div><div class="t"><div class="a">星际穿越</div><div class="b">电影 · 2026.11.30 · 已完成</div><div class="stars">⭐⭐⭐⭐⭐</div></div></div>
+      <div class="mrow"><div class="cover" style="background:var(--grad-cover-warm)">📖</div><div class="t"><div class="a">人类简史</div><div class="b">书籍 · 2026.11.20 · 已完成</div><div class="stars">⭐⭐⭐⭐</div></div></div>
+      <div class="mrow"><div class="cover" style="background:var(--grad-cover-mint)">🤖</div><div class="t"><div class="a">模仿学习综述</div><div class="b">专业知识 · 2026.11.18</div></div></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div>
+      <div class="tab on"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div>
+      <div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div>
+      <div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 14. 搜索输入态 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">14</span><span class="name">搜索 · 输入态</span><span class="desc">入口：2 档案搜索框 / 🔍 → 输入后进入 15 结果页</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>搜索 🔍</h2><div class="act">搜索</div></div>
+      <div style="padding:14px var(--gutter)"><div class="input" style="background:var(--surface);border-radius:var(--r-sm);padding:13px 14px;box-shadow:var(--shadow-s);font-size:var(--fs-13)">🔍　输入作品、城市或知识点…　<span style="color:var(--ink-3)">✕</span></div></div>
+      <div class="blk"><span>热门搜索 🔥</span></div>
+      <div style="padding:0 var(--gutter)"><span class="tag-del">星际穿越</span><span class="tag-del">模仿学习</span><span class="tag-del">苏州</span><span class="tag-del">洗车</span></div>
+      <div class="blk" style="margin-top:20px"><span>最近搜索 🕐</span><span>清空</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--canvas)">🔍</div><div class="t"><div class="a">机器人课程</div></div><span class="r">今天</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--canvas)">🔍</div><div class="t"><div class="a">2025 年度报告</div></div><span class="r">昨天</span></div>
+      <div class="tip">搜索覆盖：作品名 / 城市 / 知识点 / 标签 / 点评全文 🔎</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab on"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 15. 搜索结果 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">15</span><span class="name">搜索 · 结果态</span><span class="desc">入口：14 输入后 → 点作品进 8 / 知识进 16 / 城市进 17</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>搜索结果</h2><div class="act">筛选 ▾</div></div>
+      <div style="padding:12px var(--gutter)"><div style="background:var(--surface);border-radius:var(--r-sm);padding:12px 14px;box-shadow:var(--shadow-s);font-size:var(--fs-13)">🔍　星际　<span style="color:var(--ink-3)">✕</span></div></div>
+      <div class="blk"><span>找到 3 条相关记录</span><span>全部 ▾</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--orange-l)">🎬</div><div class="t"><div class="a">星际穿越 <span class="chip" style="background:var(--orange-l);color:var(--orange-ink)">影音</span></div><div class="b">电影 · 观看 2 次 · 评分 5.0</div></div><span class="arrow">›</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--mint-l)">🤖</div><div class="t"><div class="a">星际航行中的控制问题 <span class="chip" style="background:var(--mint-l);color:var(--mint-ink)">知识</span></div><div class="b">专业知识 · 2.1h</div></div><span class="arrow">›</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--blue-l)">✈️</div><div class="t"><div class="a">星际主题展 · 上海 <span class="chip" style="background:var(--blue-l);color:var(--blue-ink)">旅行</span></div><div class="b">景点到访 · 2026.07.12</div></div><span class="arrow">›</span></div>
+      <div class="warn-box">🔎 没有找到想要的？换个关键词，或到「我的 → 领域词表」检查分类名称。</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab on"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 16. 知识详情 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">16</span><span class="name">知识详情</span><span class="desc">入口：12 列表 / 15 结果 / 1 近期动态 → 可编辑进 43</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>知识详情 🧠</h2><div class="act">编辑</div></div>
+      <div style="padding:16px var(--gutter) 4px"><div style="font-size:var(--fs-21);font-weight:800">具身智能：模仿学习</div><div style="margin-top:8px"><span class="badge" style="background:var(--mint-l);color:var(--mint-ink)">🤖 机器人</span><span class="badge" style="background:var(--orange-l);color:var(--orange-ink)">⭐ 重点</span></div></div>
+      <div class="statgrid" style="margin-top:10px">
+        <div class="s"><div class="ic">⏱️</div><div class="num">3.5<span style="font-size:var(--fs-13)">h</span></div><div class="lb">累计学习时长</div></div>
+        <div class="s"><div class="ic">📅</div><div class="num">2</div><div class="lb">学习次数</div></div>
+      </div>
+      <div class="blk"><span>学习笔记 📝</span></div>
+      <div class="paper-preview" style="min-height:120px">
+        <p>行为克隆（Behavior Cloning）通过专家演示数据直接学习策略映射，优点是简单直接；缺点是分布偏移问题。</p>
+        <p>DAgger 通过交互式收集纠正数据缓解协变量偏移……</p>
+      </div>
+      <div class="blk"><span>图片附件 🖼️</span><span>2 张</span></div>
+      <div class="photo-grid"><div class="ph">📷</div><div class="ph">📷</div><div class="ph add">＋</div></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab on"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 17. 城市/旅行详情 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">17</span><span class="name">城市 · 旅行详情</span><span class="desc">入口：13 城市列表 / 15 搜索结果 → 展示到访历史与同行人</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>苏州 🌿</h2><div class="act">编辑</div></div>
+      <div class="detail-cover" style="height:140px;background:var(--grad-cover-mint)"><div class="big-emoji" style="font-size:var(--fs-art-lg)">🌿</div></div>
+      <div class="blk"><span>到访 2 次</span><span>上海市内 / 出沪</span></div>
+      <div class="timeline" style="margin-top:8px">
+        <div class="tl-item"><div class="dot">✓</div><div class="c"><div class="a">2026.09.15 · 平江路 + 拙政园</div><div class="b">同行：家人 👨‍👩‍👧 · 2 张照片</div></div></div>
+        <div class="tl-item"><div class="dot">✓</div><div class="c"><div class="a">2025.04.21 · 太湖一日游</div><div class="b">同行：朋友 🧑‍🤝‍🧑 · 4 张照片</div></div></div>
+      </div>
+      <div class="blk"><span>去过的地方</span></div>
+      <div class="photo-grid"><div class="ph">🏞️</div><div class="ph">🏛️</div><div class="ph add">＋</div></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab on"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 3. 关键事件 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">3</span><span class="name">事件 Cadence</span><span class="desc">自动关联 + 独立事件 + 今天完成</span></div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="app-header"><h1>事件 ⏰</h1><div class="h-actions"><div class="icon-btn">＋</div></div></div>
+      <div class="sec-h" style="margin-top:4px"><span class="title">🤖 自动关联</span><span class="more">来自已有记录</span></div>
+      <div class="evt">
+        <div class="ic" style="background:var(--orange-l)">🎬</div>
+        <div class="info"><div class="n">上次看电影</div><div class="d">上次 11月30日 · 距今 1 天</div></div>
+        <span style="font-size:var(--fs-11);color:var(--ink-3)">自动</span>
+      </div>
+      <div class="evt">
+        <div class="ic" style="background:var(--mint-l)">📖</div>
+        <div class="info"><div class="n">上次读完书</div><div class="d">上次 11月20日 · 距今 11 天</div></div>
+        <span style="font-size:var(--fs-11);color:var(--ink-3)">自动</span>
+      </div>
+      <div class="sec-h"><span class="title">📌 独立事件</span><span class="more">管理事件</span></div>
+      <div class="evt">
+        <div class="ic" style="background:var(--blue-l)">🚗</div>
+        <div class="info"><div class="n">洗车</div><div class="d">23 天前 · 共 12 次</div></div>
+        <button class="done">今天完成</button>
+      </div>
+      <div class="evt">
+        <div class="ic" style="background:var(--lemon-l)">⛺</div>
+        <div class="info"><div class="n">露营 <span class="chip warn">已逾期 5 天</span></div><div class="d">上次 10月27日 · 共 3 次</div></div>
+        <button class="done">今天完成</button>
+      </div>
+      <div class="evt">
+        <div class="ic" style="background:var(--coral-l)">🏥</div>
+        <div class="info"><div class="n">体检 <span class="chip soon">即将到期</span></div><div class="d">182 天前 · 每 6 个月</div></div>
+        <button class="done">今天完成</button>
+      </div>
+      <div class="evt">
+        <div class="ic" style="background:var(--neutral-l)">🔧</div>
+        <div class="info"><div class="n">车辆保养</div><div class="d">45 天前 · 共 5 次</div></div>
+        <button class="done">今天完成</button>
+      </div>
+      <div style="text-align:center;color:var(--ink-3);font-size:var(--fs-12);margin-top:14px">点按「今天完成」有小惊喜哦 🎉</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div>
+      <div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab on"><div class="ic">⏰</div><div class="lb">事件</div></div>
+      <div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div>
+      <div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 18. 新建独立事件 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">18</span><span class="name">新建独立事件</span><span class="desc">入口：3 事件页右上角 ＋ → 保存后回到 3 事件页</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sheet-head"><div class="x">✕</div><h1>新建事件 ⏰</h1><div style="font-size:var(--fs-12);color:var(--ink-2);margin-top:3px">给重要的事设置一个节奏</div></div>
+      <div class="form">
+        <div class="field"><label>事件名称</label><div class="input">洗车</div></div>
+        <div class="field"><label>图标</label><div style="display:flex;gap:8px"><span class="pill-demo">🚗</span><span class="pill-demo pink">🏥</span><span class="pill-demo blue">⛺</span><span class="pill-demo lemon">🔧</span></div></div>
+        <div class="field"><label>重复周期 🔁</label><div class="sel-row"><span>每 30 天</span><span class="v">改 ▾</span></div></div>
+        <div class="field"><label>提醒阈值</label><div class="sel-row"><span>提前 3 天</span><span class="v">改 ▾</span></div><div class="tip" style="text-align:left;margin-top:-6px">仅应用内提醒，第一阶段不申请系统通知 🔔</div></div>
+        <div class="field"><label>首次发生日期</label><div class="input">2026-11-08　▾</div></div>
+      </div>
+      <div class="save-btn">保存事件 ✨</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab on"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 19. 事件详情 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">19</span><span class="name">事件详情</span><span class="desc">入口：3 事件页点卡片 → 编辑进 20 / 今天完成进 10 庆祝</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>洗车 🚗</h2><div class="act">编辑</div></div>
+      <div class="goal-hero" style="background:var(--grad-cool);box-shadow:var(--shadow-cool);margin-top:14px">
+        <div class="lbl">📅 上次发生</div><div class="pct">23<small>天前</small></div>
+        <div class="foot"><span>11月8日 · 共 12 次</span><span>每 30 天 · 还有 7 天</span></div>
+      </div>
+      <div class="blk"><span>历史记录 📜</span><span>共 12 次</span></div>
+      <div class="timeline" style="margin-top:8px">
+        <div class="tl-item"><div class="dot">✓</div><div class="c"><div class="a">2026.11.08 · 洗车</div><div class="b">距今 23 天 · 常规保养</div></div></div>
+        <div class="tl-item"><div class="dot">✓</div><div class="c"><div class="a">2026.10.06 · 洗车</div><div class="b">距今 56 天</div></div></div>
+        <div class="tl-item"><div class="dot">✓</div><div class="c"><div class="a">2026.09.04 · 洗车</div><div class="b">距今 88 天</div></div></div>
+      </div>
+      <div class="save-btn" style="margin-top:10px">✅ 今天完成</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab on"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 20. 编辑事件定义 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">20</span><span class="name">编辑事件定义</span><span class="desc">入口：19 详情「编辑」/ 3 事件页「管理事件」 → 删除进 21</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sheet-head"><div class="x">✕</div><h1>编辑事件 ⚙️</h1></div>
+      <div class="form">
+        <div class="field"><label>事件名称</label><div class="input">洗车</div></div>
+        <div class="field"><label>重复周期 🔁</label><div class="sel-row"><span>每 30 天</span><span class="v">改 ▾</span></div></div>
+        <div class="field"><label>提醒阈值</label><div class="sel-row"><span>提前 3 天</span><span class="v">改 ▾</span></div></div>
+        <div class="warn-box">⚠️ 修改周期只影响后续提醒计算，已有历史记录保持不变。</div>
+      </div>
+      <div class="save-btn">保存修改 ✨</div>
+      <div class="danger-btn">🗑️ 删除这个事件</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab on"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 21. 删除事件确认弹窗 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">21</span><span class="name">删除事件 · 二次确认</span><span class="desc">入口：20 点「删除事件」 → 取消回 20 / 确认回 3</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="goal-hero" style="margin:14px 22px;opacity:.35"><div class="lbl">编辑事件 ⚙️</div><div class="pct" style="font-size:var(--fs-21)">洗车 · 每 30 天</div></div>
+      <div class="dialog-wrap">
+        <div class="dialog">
+          <div class="dico">⚠️</div>
+          <h3>确定删除「洗车」吗？</h3>
+          <p>将一并删除该事件的 12 次历史记录。<br>删除后 30 天内可在回收站恢复，之后将彻底清除。</p>
+          <div class="btns"><div class="cancel">再想想</div><div class="ok danger">确认删除</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab on"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 4. 年度 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">4</span><span class="name">年度</span><span class="desc">年份切换 + 目标进度 + 统计概览</span></div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="app-header"><h1>2026 <span style="font-size:var(--fs-16);color:var(--ink-2)">年度 ▾</span></h1><div class="h-actions"><div class="icon-btn">📝</div></div></div>
+      <div class="goal-hero" style="background:var(--grad-cool);box-shadow:var(--shadow-cool)">
+        <div class="lbl">🏆 年度整体进度</div>
+        <div class="pct">68<small>%</small></div>
+        <div class="bar"><i style="width:68%"></i></div>
+        <div class="foot"><span>加权平均 · 共 6 个目标</span><span>离目标更近一步 💪</span></div>
+      </div>
+      <div class="sec-h"><span class="title">我的目标 🎯</span><span class="more">＋ 新建</span></div>
+      <div class="goal">
+        <div class="g"><div class="top"><div class="ic" style="background:var(--orange-l)">🎬</div><div class="nm">看 30 部电影</div><div class="val">23 / 30</div></div><div class="bar o"><i style="width:77%"></i></div><div class="meta"><span>🔢 数量型 · 自动</span><span>77%</span></div></div>
+      </div>
+      <div class="goal">
+        <div class="g"><div class="top"><div class="ic" style="background:var(--mint-l)">⏱️</div><div class="nm">专业学习 100 小时</div><div class="val">76 / 100h</div></div><div class="bar"><i style="width:76%"></i></div><div class="meta"><span>⏱️ 时间型 · 自动</span><span>76%</span></div></div>
+      </div>
+      <div class="goal">
+        <div class="g"><div class="top"><div class="ic" style="background:var(--blue-l)">🏁</div><div class="nm">完成机器人课程</div><div class="val">已完成</div></div><div class="bar b"><i style="width:100%"></i></div><div class="meta"><span>🏁 里程碑型 · 手动</span><span>100% 🎉</span></div></div>
+      </div>
+      <div class="goal">
+        <div class="g"><div class="top"><div class="ic" style="background:var(--lemon-l)">🔄</div><div class="nm">每周运动 3 次</div><div class="val">2 / 3</div></div><div class="bar"><i style="width:66%"></i></div><div class="meta"><span>🔄 习惯型 · 本周</span><span>66%</span></div></div>
+      </div>
+      <div class="sec-h"><span class="title">年度统计 📈</span><span class="more">生成报告 ›</span></div>
+      <div class="statgrid">
+        <div class="s"><div class="ic">🎬</div><div class="num">30</div><div class="lb">完成影音</div></div>
+        <div class="s"><div class="ic">✈️</div><div class="num">8</div><div class="lb">旅行次数</div></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div>
+      <div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div>
+      <div class="tab on"><div class="ic">📊</div><div class="lb">年度</div></div>
+      <div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 22. 年份切换 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">22</span><span class="name">年份切换</span><span class="desc">入口：15 年度页点「2026 年度 ▾」 → 选中后回到 15</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>选择年份 📅</h2></div>
+      <div class="year-grid" style="margin-top:16px">
+        <div class="y on">2026 ✅</div><div class="y">2025</div><div class="y">2024</div><div class="y">2023</div>
+      </div>
+      <div class="blk" style="margin-top:24px"><span>各年份记录概览</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--orange-l)">📊</div><div class="t"><div class="a">2025 年</div><div class="b">21 部影音 · 6 座城市 · 5 个目标</div></div><span class="arrow">›</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--mint-l)">📊</div><div class="t"><div class="a">2024 年</div><div class="b">18 部影音 · 4 座城市 · 4 个目标</div></div><span class="arrow">›</span></div>
+      <div class="tip">年度报告与目标进度按所选年份独立统计 📈</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab on"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 23. 新建年度目标 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">23</span><span class="name">新建年度目标</span><span class="desc">入口：15 年度「＋新建」/ 24 详情「编辑」 → 保存回 15</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sheet-head"><div class="x">✕</div><h1>新建目标 🎯</h1><div style="font-size:var(--fs-12);color:var(--ink-2);margin-top:3px">给这一年定个小目标</div></div>
+      <div class="form">
+        <div class="field"><label>目标名称</label><div class="input">看 30 部电影</div></div>
+        <div class="field"><label>目标类型</label><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill-demo">🔢 数量</span><span class="pill-demo blue">⏱️ 时间</span><span class="pill-demo pink">🏁 里程碑</span><span class="pill-demo lemon">🔄 习惯</span></div></div>
+        <div class="field"><label>数据来源</label><div class="sel-row"><span>自动 · 从影音记录统计</span><span class="v">改 ▾</span></div></div>
+        <div class="field"><label>目标值</label><div class="input">30 部</div></div>
+        <div class="field"><label>权重</label><div class="input">1.0 <span style="color:var(--ink-3);font-size:var(--fs-11)">（默认，用于年度加权进度）</span></div></div>
+        <div class="tip" style="text-align:left">自动目标实时计算、不存进度值；手动目标才存储录入值 ✍️</div>
+      </div>
+      <div class="save-btn">保存目标 ✨</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab on"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 24. 目标详情 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">24</span><span class="name">目标详情</span><span class="desc">入口：15 年度页点目标卡 → 编辑进 23 / 达成进 10 庆祝</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>目标详情 🎯</h2><div class="act">编辑</div></div>
+      <div class="goal-hero" style="background:var(--grad-warm);margin-top:14px">
+        <div class="lbl">🎬 看 30 部电影</div><div class="pct">77<small>%</small></div>
+        <div class="bar"><i style="width:77%"></i></div>
+        <div class="foot"><span>23 / 30 部</span><span>还差 7 部 💪</span></div>
+      </div>
+      <div class="blk"><span>进度明细 📋</span><span>自动统计 🤖</span></div>
+      <div class="kv"><span class="k">数据来源</span><span class="v">影音记录 · 状态=已完成</span></div>
+      <div class="kv"><span class="k">统计口径</span><span class="v">作品数去重</span></div>
+      <div class="kv"><span class="k">权重</span><span class="v">1.0</span></div>
+      <div class="kv"><span class="k">自动部分</span><span class="v">23 部</span></div>
+      <div class="kv"><span class="k">手动补充</span><span class="v">0 部</span></div>
+      <div class="warn-box">✍️ 自动与手动数据分开记录、不重复累计；修改历史记录后进度实时重算。</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab on"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 5. 年度报告 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">5</span><span class="name">年度报告 Report</span><span class="desc">统计回顾 + 手动总结 + 导出快照</span></div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="app-header"><h1>年度报告 📝</h1><div class="h-actions"><div class="icon-btn">📅</div></div></div>
+      <div class="report-cover">
+        <div class="deco">📖</div>
+        <div class="yr">2026</div>
+        <div class="tl">我的生活手账 · 一年的闪光时刻 ✨</div>
+      </div>
+      <div class="sec-h" style="margin-top:6px"><span class="title">这一年 📊</span><span class="more">自动统计</span></div>
+      <div class="statgrid">
+        <div class="s"><div class="ic">🎬</div><div class="num">30</div><div class="lb">部影音作品</div></div>
+        <div class="s"><div class="ic">🧠</div><div class="num">124<span style="font-size:var(--fs-13)">h</span></div><div class="lb">累计学习时长</div></div>
+        <div class="s"><div class="ic">✈️</div><div class="num">12</div><div class="lb">座城市足迹</div></div>
+        <div class="s"><div class="ic">⏰</div><div class="num">47</div><div class="lb">关键事件次数</div></div>
+      </div>
+      <div class="sec-h"><span class="title">写给自己 ✍️</span><span class="more">手动总结</span></div>
+      <div style="padding:0 22px">
+        <div class="card" style="margin-bottom:9px"><div style="font-size:var(--fs-12);font-weight:600">🏆 今年最值得骄傲的事</div><div style="font-size:var(--fs-12);color:var(--ink-3);margin-top:6px">写下你的闪光时刻…</div></div>
+        <div class="card" style="margin-bottom:9px"><div style="font-size:var(--fs-12);font-weight:600">🌱 今年最大的收获</div><div style="font-size:var(--fs-12);color:var(--ink-3);margin-top:6px">记录一份成长…</div></div>
+      </div>
+      <div class="save-btn" style="margin-top:14px">✨ 生成年度报告</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div>
+      <div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div>
+      <div class="tab on"><div class="ic">📊</div><div class="lb">年度</div></div>
+      <div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 25. 编辑年度总结 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">25</span><span class="name">编辑年度总结</span><span class="desc">入口：5 报告页点「写给自己」卡片 → 保存回到 5</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sheet-head"><div class="x">✕</div><h1>写给自己 ✍️</h1><div style="font-size:var(--fs-12);color:var(--ink-2);margin-top:3px">2026 年的闪光时刻</div></div>
+      <div class="form">
+        <div class="field"><label>🏆 今年最值得骄傲的事</label><div class="ta">完成了机器人课程，第一次把 IMU 数据跑通！</div></div>
+        <div class="field"><label>🌱 今年最大的收获</label><div class="ta ph">记录一份成长…</div></div>
+        <div class="field"><label>💭 想对明年的自己说</label><div class="ta ph">写一句悄悄话…</div></div>
+        <div class="warn-box">✍️ 第一阶段不接 AI，总结由你亲自书写；统计部分由系统自动生成。</div>
+      </div>
+      <div class="save-btn">保存总结 ✨</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab on"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 26. 报告预览 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">26</span><span class="name">报告预览</span><span class="desc">入口：5 报告「生成年度报告」 → 保存快照进 27 / 导出进 28</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>报告预览 📄</h2><div class="act">导出</div></div>
+      <div class="paper-preview">
+        <div class="yr">2026</div><div class="st">我的生活手账 · 一年的闪光时刻 ✨</div><div class="rule"></div>
+        <p>🎬 这一年，你记录了 <b>30 部影音作品</b>，其中电影 18 部、书籍 9 本。</p>
+        <p>🧠 累计专业学习 <b>124 小时</b>，具身智能是最常出现的领域。</p>
+        <p>✈️ 走过 <b>12 座城市</b>，苏州的平江路让你流连忘返。</p>
+        <p>⏰ 关键事件共发生 <b>47 次</b>，洗车保持了 12 次的节奏。</p>
+        <div class="rule"></div>
+        <p>🏆 <b>最值得骄傲的事</b><br>完成了机器人课程，第一次把 IMU 数据跑通！</p>
+      </div>
+      <div class="save-btn" style="margin-top:8px">💾 保存为快照</div>
+      <div class="tip">快照保存后只读，可复制全文 / 导出 Markdown / 打印 PDF</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab on"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 27. 快照保存成功 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">27</span><span class="name">快照保存成功</span><span class="desc">入口：26 点「保存为快照」 → 报告页可见历史快照列表</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>年度报告 📝</h2><div class="act">历史快照</div></div>
+      <div class="celebrate" style="height:180px;border-radius:var(--r-lg);margin:12px var(--gutter) 0;background:radial-gradient(circle at 50% 40%,var(--mint-l),var(--canvas) 75%)">
+        <div class="trophy" style="font-size:var(--fs-art-lg);margin-bottom:4px">💾</div><h3 style="font-size:var(--fs-18)">快照保存好啦！</h3><p>2026 年度报告已封存，随时可以回顾 ✨</p>
+      </div>
+      <div class="blk" style="margin-top:18px"><span>历史快照 🗄️</span><span>共 2 份</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--mint-l)">📄</div><div class="t"><div class="a">2026 年度报告</div><div class="b">保存于 12月1日 · 只读快照</div></div><span class="arrow">›</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--canvas)">📄</div><div class="t"><div class="a">2025 年度报告</div><div class="b">保存于 2025.12.28 · 只读快照</div></div><span class="arrow">›</span></div>
+      <div class="tip">快照包含统计数值副本 + 总结全文 + 版本号，不可编辑、可删除 🗑️</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab on"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 28. 报告导出/打印 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">28</span><span class="name">报告导出与打印</span><span class="desc">入口：26 预览页点「导出」 → 复制 / MD / 打印 PDF</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>导出报告 📤</h2></div>
+      <div class="blk" style="margin-top:14px"><span>选择导出方式</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--orange-l)">📋</div><div class="t"><div class="a">复制全文</div><div class="b">Markdown 格式，粘贴到任意笔记软件</div></div><span class="arrow">›</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--mint-l)">📄</div><div class="t"><div class="a">导出 Markdown 文件</div><div class="b">2026-年度报告.md</div></div><span class="arrow">›</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--blue-l)">🖨️</div><div class="t"><div class="a">打印 / 存为 PDF</div><div class="b">调用系统打印，选择"存储为 PDF"</div></div><span class="arrow">›</span></div>
+      <div class="warn-box">💡 打印样式已适配 A4 纵向，插画与统计卡片会保留。</div>
+      <div class="toast good">✓ 已复制到剪贴板</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab on"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 6. 我的 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">6</span><span class="name">我的 Profile</span><span class="desc">个人中心 · 数据备份 · 系统配置</span></div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="app-header"><h1>我的 👤</h1><div class="h-actions"><div class="icon-btn">⚙️</div></div></div>
+      <!-- 个人卡 -->
+      <div class="profile-hero">
+        <div class="ava">🧑‍🚀</div>
+        <div><div class="nm">你好，生活记录家 👋</div><div class="sb">本地数据 · 无需登录 · 隐私由你掌控 🔒</div></div>
+      </div>
+      <div class="profile-stats">
+        <div><b>286</b><small>条记录</small></div>
+        <div><b>12</b><small>座城市</small></div>
+        <div><b>428</b><small>天陪伴</small></div>
+      </div>
+      <!-- 数据管理 -->
+      <div class="setgroup" style="margin-top:4px">
+        <div class="gt">数据管理</div>
+        <div class="setitem compact"><div class="ic" style="background:var(--mint-l)">💾</div><div class="tt">数据备份<div class="ex">上次备份：11月28日</div></div><div class="arrow">›</div></div>
+        <div class="setitem compact"><div class="ic" style="background:var(--blue-l)">📥</div><div class="tt">数据恢复<div class="ex">从 ZIP 备份覆盖恢复</div></div><div class="arrow">›</div></div>
+        <div class="setitem compact"><div class="ic" style="background:var(--orange-l)">🗂️</div><div class="tt">导出 JSON<div class="ex">不含图片</div></div><div class="arrow">›</div></div>
+      </div>
+      <!-- 系统配置 -->
+      <div class="setgroup">
+        <div class="gt">系统配置</div>
+        <div class="setitem compact"><div class="ic" style="background:var(--lemon-l)">📦</div><div class="tt">存储空间<div class="ex">42 张图片 · 18.6 MB · 状态良好</div></div><div class="arrow">›</div></div>
+        <div class="setitem compact"><div class="ic" style="background:var(--neutral-l)">🖼️</div><div class="tt">附件管理<div class="ex">3 张孤立图片待清理</div></div><div class="arrow">›</div></div>
+        <div class="setitem compact"><div class="ic" style="background:var(--coral-l)">🏷️</div><div class="tt">领域词表<div class="ex">管理专业知识分类</div></div><div class="arrow">›</div></div>
+        <div class="setitem compact"><div class="ic" style="background:var(--blue-l)">🔔</div><div class="tt">提醒偏好<div class="ex">阈值与展示方式（仅应用内）</div></div><div class="arrow">›</div></div>
+      </div>
+      <!-- 关于 -->
+      <div class="setgroup">
+        <div class="gt">关于</div>
+        <div class="setitem compact"><div class="ic" style="background:var(--coral-l)">💛</div><div class="tt">关于时迹<div class="ex">v1.0.0 · 本地存储，不上传 🔒</div></div><div class="arrow">›</div></div>
+        <div class="setitem compact danger"><div class="ic" style="background:var(--coral-l)">🗑️</div><div class="tt">清空所有数据<div class="ex">危险操作，需二次确认 ⚠️</div></div><div class="arrow">›</div></div>
+      </div>
+      <div style="text-align:center;color:var(--ink-3);font-size:var(--fs-11);margin-top:2px">记录生活的点滴，留下时间的轨迹 🌈</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div>
+      <div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div>
+      <div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div>
+      <div class="tab on"><div class="ic">👤</div><div class="lb">我的</div></div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 29. 数据备份 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">29</span><span class="name">数据备份</span><span class="desc">入口：6 我的「数据备份」→ 立即备份进 30 进行中</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>数据备份 💾</h2></div>
+      <div class="goal-hero" style="background:var(--grad-cool);box-shadow:var(--shadow-cool);margin-top:14px">
+        <div class="lbl">🕐 上次备份</div><div class="pct" style="font-size:var(--fs-24)">11月28日</div>
+        <div class="foot"><span>ZIP 完整备份 · 含图片</span><span>18.6 MB</span></div>
+      </div>
+      <div class="blk" style="margin-top:18px"><span>备份内容</span></div>
+      <div class="kv"><span class="k">业务数据</span><span class="v">286 条记录</span></div>
+      <div class="kv"><span class="k">图片附件</span><span class="v">42 张 · 含在 ZIP 内</span></div>
+      <div class="kv"><span class="k">格式版本</span><span class="v">formatVersion 1</span></div>
+      <div class="save-btn" style="margin-top:18px">💾 立即备份</div>
+      <div class="tip">建议每 30 天备份一次；检测到超过 30 天会在「我的」页提醒 🔔</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab on"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 30. 备份进行中 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">30</span><span class="name">备份进行中 / 完成</span><span class="desc">入口：29 点「立即备份」 → 完成后回到 6 我的并刷新时间</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>正在备份 ⏳</h2></div>
+      <div style="display:flex;flex-direction:column;align-items:center;padding:34px var(--gutter) 10px">
+        <div class="ring"><span>68%</span></div>
+        <div style="font-size:var(--fs-14);font-weight:700;margin-bottom:4px">正在打包你的生活记录 📦</div>
+        <div style="font-size:var(--fs-12);color:var(--ink-2);text-align:center;line-height:1.8">已处理 196 / 286 条记录<br>正在压缩图片附件… 🖼️</div>
+      </div>
+      <div class="blk" style="margin-top:22px"><span>进度明细</span></div>
+      <div class="kv"><span class="k">业务数据</span><span class="v">✅ 已完成</span></div>
+      <div class="kv"><span class="k">图片附件</span><span class="v">⏳ 处理中 28/42</span></div>
+      <div class="kv"><span class="k">写入 ZIP</span><span class="v">等待中</span></div>
+      <div class="toast good" style="bottom:96px">✓ 备份完成！文件已保存</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab on"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 31. 数据恢复 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">31</span><span class="name">数据恢复</span><span class="desc">入口：6 我的「数据恢复」→ 选 ZIP 后进 32 覆盖确认</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>数据恢复 📥</h2></div>
+      <div class="file-card"><div class="f">📦</div><div class="t"><div class="a">时迹备份-20261128.zip</div><div class="b">18.6 MB · formatVersion 1 · ✅ 校验通过</div></div><span class="arrow">✓</span></div>
+      <div class="blk" style="margin-top:16px"><span>备份内容概况</span></div>
+      <div class="kv"><span class="k">业务记录</span><span class="v">286 条</span></div>
+      <div class="kv"><span class="k">图片附件</span><span class="v">42 张</span></div>
+      <div class="kv"><span class="k">备份日期</span><span class="v">2026-11-28</span></div>
+      <div class="warn-box bad">⚠️ 恢复将<b>覆盖当前全部数据</b>，此操作不可撤销。建议先做一次当前数据备份。</div>
+      <div class="save-btn" style="background:var(--grad-cover-warm)">选择此备份并恢复</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab on"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 32. 恢复二次确认 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">32</span><span class="name">恢复 · 覆盖确认</span><span class="desc">入口：31 点「选择此备份并恢复」 → 确认后回到 6 我的</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="file-card" style="opacity:.45"><div class="f">📦</div><div class="t"><div class="a">时迹备份-20261128.zip</div><div class="b">286 条记录 · 42 张图片</div></div></div>
+      <div class="dialog-wrap">
+        <div class="dialog">
+          <div class="dico">⚠️</div>
+          <h3>确认覆盖恢复？</h3>
+          <p>当前设备上的 <b>286 条记录</b> 将被备份中的数据<b>完全覆盖</b>。<br>恢复失败时会保留原数据不改动。</p>
+          <div class="btns"><div class="cancel">取消</div><div class="ok danger">确认恢复</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab on"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 33. 导出 JSON ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">33</span><span class="name">导出 JSON</span><span class="desc">入口：6 我的「导出 JSON」→ 轻量备份，不含图片</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>导出 JSON 🗂️</h2></div>
+      <div class="blk" style="margin-top:14px"><span>导出范围</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--mint-l)">✅</div><div class="t"><div class="a">业务数据</div><div class="b">作品 / 行为 / 知识 / 旅行 / 事件 / 目标 — 全量导出</div></div></div>
+      <div class="lrow"><div class="ic" style="background:var(--canvas)">🚫</div><div class="t"><div class="a">图片附件</div><div class="b">不含图片本体，仅保留附件元数据</div></div></div>
+      <div class="warn-box">💡 想要包含图片的完整备份，请返回使用「数据备份」（ZIP）。</div>
+      <div class="field" style="padding:0 var(--gutter)"><label>文件名</label><div class="input">时迹数据-20261201.json</div></div>
+      <div class="save-btn" style="margin-top:18px">导出 JSON 文件</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab on"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 34. 存储空间 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">34</span><span class="name">存储空间</span><span class="desc">入口：6 我的「存储空间」→ 查看配额与持久化申请结果</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>存储空间 📦</h2></div>
+      <div class="goal-hero" style="background:var(--grad-cool);box-shadow:var(--shadow-cool);margin-top:14px">
+        <div class="lbl">💽 已用空间</div><div class="pct">18.6<small>MB</small></div>
+        <div class="bar"><i style="width:18%"></i></div>
+        <div class="foot"><span>42 张图片 · 已压缩 WebP</span><span>配额充足 ✅</span></div>
+      </div>
+      <div class="blk" style="margin-top:18px"><span>存储明细</span></div>
+      <div class="kv"><span class="k">图片附件</span><span class="v">17.9 MB</span></div>
+      <div class="kv"><span class="k">业务数据</span><span class="v">0.7 MB</span></div>
+      <div class="kv"><span class="k">持久化存储申请</span><span class="v">✅ 已通过</span></div>
+      <div class="warn-box">⚠️ 配额不足时会先保存文字、暂停图片上传，并提示你尽快备份 💾</div>
+      <div class="save-btn">🖼️ 前往附件管理</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab on"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 7. 新增记录 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">7</span><span class="name">新增记录</span><span class="desc">低摩擦录入 + 评分控件 + 折叠非必填</span></div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sheet-head"><div class="x">✕</div><h1>记一笔 ✨</h1><div style="font-size:var(--fs-12);color:var(--ink-2);margin-top:3px">把这一刻好好收藏起来～</div></div>
+      <div class="typetabs">
+        <div class="t on">🎬 影音</div><div class="t">📖 书籍</div><div class="t">🧠 知识</div><div class="t">✈️ 旅行</div>
+      </div>
+      <div class="form">
+        <div class="field"><label>关联作品 🔗</label><div class="input">🔍　搜索或新建作品…</div></div>
+        <div class="field"><label>完成日期 📅</label><div class="input">2026-11-30　今天 ▾</div></div>
+        <div class="field"><label>状态 🔄</label>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            <span class="pill-demo">💭 想看</span><span class="pill-demo blue">⏳ 进行中</span><span class="pill-demo pink">✅ 已完成</span>
+          </div>
+        </div>
+        <div class="field"><label>评分 ⭐</label><div class="star-row">★★★★★<span class="off">★★</span></div></div>
+        <div class="field"><label>一句话点评 💬</label><div class="input ph">看完有什么感想呢？</div></div>
+        <div style="font-size:var(--fs-12);color:var(--orange);margin-bottom:12px">▾ 更多（花费时间、图片、标签）</div>
+      </div>
+      <div class="save-btn">记好啦 ✨</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div>
+      <div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div>
+      <div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div>
+      <div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 35. 附件管理 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">35</span><span class="name">附件管理</span><span class="desc">入口：6 我的「附件管理」/ 34 存储空间 → 清理孤立附件</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>附件管理 🖼️</h2><div class="act">全选</div></div>
+      <div class="warn-box bad">⚠️ 检测到 3 张孤立图片（未被任何记录引用），可安全清理。</div>
+      <div class="blk"><span>孤立附件 · 3 张</span><span>共 1.2 MB</span></div>
+      <div class="photo-grid" style="margin-top:6px">
+        <div class="ph">🖼️</div><div class="ph">🖼️</div><div class="ph">🖼️</div>
+      </div>
+      <div class="blk" style="margin-top:20px"><span>引用中的附件 · 39 张</span></div>
+      <div class="photo-grid"><div class="ph">📷</div><div class="ph">📷</div><div class="ph">📷</div><div class="ph">📷</div><div class="ph">📷</div><div class="ph">📷</div></div>
+      <div class="save-btn" style="margin-top:16px;background:var(--grad-cover-warm)">🧹 清理孤立附件</div>
+      <div class="tip">删除前会全量扫描引用，确认无其他记录使用才真正移除 🔗</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab on"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 36. 领域词表 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">36</span><span class="name">领域词表管理</span><span class="desc">入口：6 我的「领域词表」→ 增删后影响 12 知识列表的分类</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>领域词表 🏷️</h2><div class="act">＋ 新增</div></div>
+      <div class="blk" style="margin-top:12px"><span>默认领域（不可删）</span></div>
+      <div style="padding:0 var(--gutter)"><span class="tag-del">🤖 机器人</span><span class="tag-del">💡 AI</span><span class="tag-del">⚙️ 控制</span></div>
+      <div class="blk" style="margin-top:18px"><span>自定义领域</span></div>
+      <div style="padding:0 var(--gutter)"><span class="tag-del">📐 数学 <span class="x">✕</span></span><span class="tag-del">🔧 机械 <span class="x">✕</span></span><span class="tag-del">📖 人文 <span class="x">✕</span></span></div>
+      <div class="field" style="padding:20px var(--gutter) 0"><label>添加新领域</label><div class="input">输入领域名称…</div></div>
+      <div class="save-btn" style="margin-top:14px">＋ 添加领域</div>
+      <div class="tip">年度「领域分布」直接按此字段分组，避免同义词分裂 📊</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab on"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 37. 提醒偏好 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">37</span><span class="name">提醒偏好</span><span class="desc">入口：6 我的「提醒偏好」→ 阈值与展示方式（仅应用内）</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>提醒偏好 🔔</h2></div>
+      <div class="blk" style="margin-top:14px"><span>应用内提醒</span></div>
+      <div class="lrow"><div class="t"><div class="a">显示到期提醒</div><div class="b">在总览页卡片上标记「即将到期」</div></div><div class="switch on"></div></div>
+      <div class="lrow"><div class="t"><div class="a">显示逾期提醒</div><div class="b">在事件页显示「已逾期 N 天」</div></div><div class="switch on"></div></div>
+      <div class="blk" style="margin-top:18px"><span>默认阈值</span></div>
+      <div class="sel-row"><span>关键事件提前提醒</span><span class="v">3 天 ▾</span></div>
+      <div class="sel-row"><span>备份提醒间隔</span><span class="v">30 天 ▾</span></div>
+      <div class="warn-box">🔒 第一阶段仅应用内提醒，不申请系统通知权限。</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab on"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 38. 关于时迹 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">38</span><span class="name">关于时迹</span><span class="desc">入口：6 我的「关于时迹」→ 隐私声明与吉祥物插画</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>关于时迹 💛</h2></div>
+      <div style="display:flex;flex-direction:column;align-items:center;padding:26px var(--gutter) 8px">
+        <div style="font-size:var(--fs-art-lg)">🐣</div>
+        <div style="font-size:var(--fs-21);font-weight:800;margin-top:8px">时迹 LifeTrace</div>
+        <div style="font-size:var(--fs-12);color:var(--ink-2);margin-top:4px">v1.0.0 · 本地优先的生活档案</div>
+      </div>
+      <div class="paper-preview" style="min-height:140px;margin-top:12px">
+        <p>🌈 <b>记录生活的点滴，留下时间的轨迹。</b></p>
+        <p>🔒 所有数据保存在你的设备本地，不上传云端、无需账号登录。</p>
+        <p>💾 请定期通过「数据备份」导出 ZIP，避免清除浏览器数据造成丢失。</p>
+        <p>🎨 视觉与文案遵循 DESIGN.md 与 PRD V3.0 规范。</p>
+      </div>
+      <div class="tip">单用户 · 本地存储 · 零外部服务费用 ✨</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab on"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 39. 清空数据确认 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">39</span><span class="name">清空数据 · 二次确认</span><span class="desc">入口：6 我的「清空所有数据」→ 确认后回到 1 总览空态</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="setgroup" style="opacity:.4"><div class="setitem danger"><div class="ic" style="background:var(--coral-l)">🗑️</div><div class="tt">清空所有数据<div class="ex">危险操作，需二次确认 ⚠️</div></div></div></div>
+      <div class="dialog-wrap">
+        <div class="dialog">
+          <div class="dico">🗑️</div>
+          <h3>真的要清空所有数据吗？</h3>
+          <p>286 条记录、42 张图片将被<b>永久删除</b>，无法撤销。<br>强烈建议先返回做一次完整备份 💾</p>
+          <div class="btns"><div class="cancel">我再想想</div><div class="ok danger">确认清空</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab on"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 40. HEIC 失败提示 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">40</span><span class="name">HEIC 转换失败提示</span><span class="desc">入口：任一表单选 iPhone HEIC 图片且浏览器不支持解码</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sheet-head"><div class="x">✕</div><h1>记一笔 ✨</h1></div>
+      <div class="form" style="opacity:.45">
+        <div class="field"><label>关联作品 🔗</label><div class="input">星际穿越</div></div>
+        <div class="field"><label>图片附件 🖼️</label><div class="photo-grid"><div class="ph">📷</div><div class="ph add">＋</div></div></div>
+      </div>
+      <div class="dialog-wrap">
+        <div class="dialog">
+          <div class="dico">📱</div>
+          <h3>这张照片暂时读不了</h3>
+          <p>当前浏览器无法解码 <b>HEIC</b> 格式。<br>请在 iPhone 设置中改为「兼容性最佳」重拍，或先转换为 JPEG 再选择。</p>
+          <div class="btns"><div class="cancel">放弃这张</div><div class="ok">重新选择</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 41. 存储配额不足 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">41</span><span class="name">存储配额不足降级</span><span class="desc">入口：任一表单保存时浏览器配额不足 → 文字已存、图片暂停</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sheet-head"><div class="x">✕</div><h1>记一笔 ✨</h1></div>
+      <div class="form" style="opacity:.45">
+        <div class="field"><label>关联作品 🔗</label><div class="input">星际穿越</div></div>
+        <div class="field"><label>一句话点评 💬</label><div class="ta">文字已成功保存 ✅</div></div>
+      </div>
+      <div class="dialog-wrap">
+        <div class="dialog">
+          <div class="dico">⚠️</div>
+          <h3>图片暂时存不下了</h3>
+          <p>文字记录<b>已经保存成功</b> ✅<br>但设备存储空间不足，图片上传已暂停。<br>建议清理空间或先做一次备份。</p>
+          <div class="btns"><div class="cancel">稍后再传</div><div class="ok">去备份 💾</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 8. 作品详情 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">8</span><span class="name">作品详情</span><span class="desc">作品档案 + 历史行为时间轴</span></div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="detail-cover">
+        <div class="bk">‹</div>
+        <div class="big-emoji">🎬</div>
+      </div>
+      <div class="detail-body">
+        <h2>星际穿越</h2>
+        <div class="sub">电影 · 克里斯托弗·诺兰 · 2014</div>
+        <div class="badges"><span class="badge" style="background:var(--mint-l);color:var(--mint-ink)">✅ 已完成</span><span class="badge" style="background:var(--lemon-l);color:var(--lemon-ink)">⭐ 5.0</span><span class="badge" style="background:var(--orange-l);color:var(--orange-ink)">🏷️ 科幻</span></div>
+      </div>
+      <div class="sec-h" style="margin-top:0"><span class="title">观看记录 📜</span><span class="more">＋ 记一次</span></div>
+      <div class="timeline">
+        <div class="tl-item"><div class="dot">✓</div><div class="c"><div class="a">2026.11.30 · 已完成 ⭐⭐⭐⭐⭐</div><div class="b">"再刷还是会被五维空间震撼到。"</div></div></div>
+        <div class="tl-item"><div class="dot">✓</div><div class="c"><div class="a">2026.05.12 · 已完成 ⭐⭐⭐⭐</div><div class="b">第一次看，诺兰的时间观太绝了。</div></div></div>
+      </div>
+      <div style="margin:6px 22px;background:var(--surface);border-radius:var(--r-md);padding:13px;box-shadow:var(--shadow-s);font-size:var(--fs-12);color:var(--ink-2)">
+        作品数 1 · 观看 2 次 · 同一作品多次观看不重复建档 🔗
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div>
+      <div class="tab on"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div>
+      <div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div>
+      <div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 42. 新增记录 · 书籍 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">42</span><span class="name">新增记录 · 书籍</span><span class="desc">入口：7 新增记录切换「📖 书籍」→ 保存进 47</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sheet-head"><div class="x">✕</div><h1>记一笔 ✨</h1><div style="font-size:var(--fs-12);color:var(--ink-2);margin-top:3px">把这一刻好好收藏起来～</div></div>
+      <div class="typetabs"><div class="t">🎬 影音</div><div class="t on">📖 书籍</div><div class="t">🧠 知识</div><div class="t">✈️ 旅行</div></div>
+      <div class="form">
+        <div class="field"><label>关联作品 🔗</label><div class="input">🔍　搜索或新建作品…</div></div>
+        <div class="field"><label>阅读进度 📖</label><div class="sel-row"><span>第 8 章 / 共 12 章</span><span class="v">改 ▾</span></div></div>
+        <div class="field"><label>完成日期 📅</label><div class="input">2026-11-20　▾</div></div>
+        <div class="field"><label>评分 ⭐</label><div class="star-row">★★★★<span class="off">★★★</span></div></div>
+        <div class="field"><label>一句话点评 💬</label><div class="input ph">读完有什么感想呢？</div></div>
+        <div style="font-size:var(--fs-12);color:var(--orange);margin-bottom:10px">▾ 更多（阅读时长、图片、标签）</div>
+      </div>
+      <div class="save-btn">记好啦 ✨</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 43. 新增记录 · 知识 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">43</span><span class="name">新增记录 · 知识</span><span class="desc">入口：7 切换「🧠 知识」/ 9 空状态引导 → 学习时长是时间型目标的数据源</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sheet-head"><div class="x">✕</div><h1>记一笔 ✨</h1></div>
+      <div class="typetabs"><div class="t">🎬 影音</div><div class="t">📖 书籍</div><div class="t on">🧠 知识</div><div class="t">✈️ 旅行</div></div>
+      <div class="form">
+        <div class="field"><label>知识点标题</label><div class="input">具身智能：模仿学习</div></div>
+        <div class="field"><label>领域 🏷️</label><div class="sel-row"><span>🤖 机器人</span><span class="v">改 ▾</span></div></div>
+        <div class="field"><label>学习时长 ⏱️</label><div class="input">210 分钟 <span style="color:var(--ink-3);font-size:var(--fs-11)">（3.5h）</span></div></div>
+        <div class="field"><label>日期 📅</label><div class="input">2026-11-28　▾</div></div>
+        <div class="field"><label>笔记 📝</label><div class="ta ph">记下你的理解…</div></div>
+      </div>
+      <div class="save-btn">记好啦 ✨</div>
+      <div class="tip">⏱️ 学习时长自动汇入「专业学习 100 小时」年度目标</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 44. 新增记录 · 旅行 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">44</span><span class="name">新增记录 · 旅行</span><span class="desc">入口：7 切换「✈️ 旅行」→ 城市与景点分离，跨年按开始日期归属</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sheet-head"><div class="x">✕</div><h1>记一笔 ✨</h1></div>
+      <div class="typetabs"><div class="t">🎬 影音</div><div class="t">📖 书籍</div><div class="t">🧠 知识</div><div class="t on">✈️ 旅行</div></div>
+      <div class="form">
+        <div class="field"><label>到访类型 🗺️</label><div style="display:flex;gap:8px"><span class="pill-demo">🏙️ 城市</span><span class="pill-demo blue">📍 景点</span></div></div>
+        <div class="field"><label>城市 / 地点</label><div class="input">🔍　苏州</div></div>
+        <div class="field"><label>到访日期 📅</label><div class="input">2026-09-15　▾</div></div>
+        <div class="field"><label>同行人 👥</label><div style="display:flex;gap:8px"><span class="tag-del">家人 <span class="x">✕</span></span><span class="tag-del">朋友 <span class="x">✕</span></span><span class="tag-del">＋ 添加</span></div></div>
+        <div class="field"><label>照片 🖼️</label><div class="photo-grid" style="grid-template-columns:repeat(4,1fr)"><div class="ph">📷</div><div class="ph">📷</div><div class="ph add">＋</div></div></div>
+      </div>
+      <div class="save-btn">记好啦 ✨</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 45. 关联作品选择 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">45</span><span class="name">关联作品选择 / 新建</span><span class="desc">入口：7 / 42–44 点「关联作品」→ 选已有或新建，回到表单</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>关联作品 🔗</h2><div class="act">＋ 新建</div></div>
+      <div style="padding:12px var(--gutter)"><div style="background:var(--surface);border-radius:var(--r-sm);padding:12px 14px;box-shadow:var(--shadow-s);font-size:var(--fs-13)">🔍　搜索作品名…</div></div>
+      <div class="blk"><span>已有作品 · 匹配「星际」</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--grad-cover-dark);color:var(--on-primary)">🎬</div><div class="t"><div class="a">星际穿越</div><div class="b">电影 · 诺兰 · 已记录 2 次观看</div></div><span class="arrow">✓</span></div>
+      <div class="lrow"><div class="ic" style="background:var(--orange-l)">📖</div><div class="t"><div class="a">星际旅行指南</div><div class="b">书籍 · 尚无记录</div></div><span class="arrow">›</span></div>
+      <div class="warn-box">💡 作品与行为分离：选择已有作品只是关联，不会重复建档；同一作品可多次观看。</div>
+      <div class="save-btn">＋ 新建同名作品</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 46. 记录一次观看 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">46</span><span class="name">记录一次观看</span><span class="desc">入口：40 作品详情页「＋ 记一次」→ 保存后回到 40 时间轴新增一条</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sheet-head"><div class="x">✕</div><h1>记一次观看 🎬</h1><div style="font-size:var(--fs-12);color:var(--ink-2);margin-top:3px">星际穿越 · 第 3 次</div></div>
+      <div class="form">
+        <div class="field"><label>观看日期 📅</label><div class="input">2026-12-01　今天 ▾</div></div>
+        <div class="field"><label>状态 🔄</label><div style="display:flex;gap:7px;flex-wrap:wrap"><span class="pill-demo">💭 想看</span><span class="pill-demo blue">⏳ 进行中</span><span class="pill-demo pink">✅ 已完成</span></div></div>
+        <div class="field"><label>本次评分 ⭐</label><div class="star-row">★★★★★<span class="off">★★</span></div></div>
+        <div class="field"><label>一句话点评 💬</label><div class="ta">"三刷依然震撼，五维空间那段太妙了。"</div></div>
+      </div>
+      <div class="save-btn">记好啦 ✨</div>
+      <div class="tip">同一作品多次观看不重复建档，作品数去重、行为数按记录计 🔗</div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab on"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 47. 保存成功反馈 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">47</span><span class="name">保存成功反馈</span><span class="desc">入口：7 / 42–44 / 46 点「记好啦」→ 轻提示后返回来源页</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sheet-head"><div class="x">✕</div><h1>记一笔 ✨</h1></div>
+      <div class="form" style="opacity:.4">
+        <div class="field"><label>关联作品 🔗</label><div class="input">星际穿越</div></div>
+        <div class="field"><label>完成日期 📅</label><div class="input">2026-11-30</div></div>
+        <div class="field"><label>评分 ⭐</label><div class="star-row">★★★★★</div></div>
+      </div>
+      <div class="toast good" style="bottom:150px;font-size:var(--fs-14);padding:14px 24px">✓ 记好啦！这一刻已收藏 ✨</div>
+      <div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--canvas));display:flex;align-items:flex-end;justify-content:center;padding-bottom:24px">
+        <span style="font-size:var(--fs-12);color:var(--ink-2)">即将返回列表…</span>
+      </div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 48. 搜索无结果 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">48</span><span class="name">搜索 · 无结果态</span><span class="desc">入口：15 结果页关键词无匹配 → 引导换词或检查领域词表</span></div>
+  <div class="phone">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="sub-header"><div class="bk">‹</div><h2>搜索结果</h2><div class="act">筛选 ▾</div></div>
+      <div style="padding:12px var(--gutter)"><div style="background:var(--surface);border-radius:var(--r-sm);padding:12px 14px;box-shadow:var(--shadow-s);font-size:var(--fs-13)">🔍　量子纠缠　<span style="color:var(--ink-3)">✕</span></div></div>
+      <div class="empty" style="height:calc(100% - 130px)">
+        <div style="font-size:var(--fs-art-lg);margin-bottom:14px">🔍🐣</div>
+        <h3>没有找到相关记录 🐣</h3>
+        <p>换个关键词试试看吧～<br>也可以在「我的 → 领域词表」检查分类名称是否一致 🌱</p>
+        <div class="cta">🔎 换个关键词</div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div><div class="tab on"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div><div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div><div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div><div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 9. 空状态 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">9</span><span class="name">空状态</span><span class="desc">可爱插画 + 温暖引导文案</span></div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="app-header"><h1>专业知识 🧠</h1><div class="h-actions"><div class="icon-btn">＋</div></div></div>
+      <div class="empty">
+        <svg class="art" viewBox="0 0 200 170" xmlns="http://www.w3.org/2000/svg">
+          <!-- 手账本 -->
+          <rect x="42" y="78" width="116" height="76" rx="12" fill="var(--orange)"/>
+          <rect x="52" y="86" width="96" height="60" rx="8" fill="var(--lemon-l)"/>
+          <path d="M100 86 V146" style="stroke:var(--art-page-line)" stroke-width="3"/>
+          <line x1="64" y1="104" x2="90" y2="104" style="stroke:var(--art-page-rule)" stroke-width="4" stroke-linecap="round"/>
+          <line x1="64" y1="118" x2="86" y2="118" style="stroke:var(--art-page-rule)" stroke-width="4" stroke-linecap="round"/>
+          <line x1="110" y1="104" x2="136" y2="104" style="stroke:var(--art-page-rule)" stroke-width="4" stroke-linecap="round"/>
+          <!-- 小鸡 -->
+          <ellipse cx="100" cy="60" rx="34" ry="30" fill="var(--lemon)"/>
+          <circle cx="100" cy="44" r="3" style="fill:var(--art-eye)"/>
+          <circle cx="86" cy="46" r="3" style="fill:var(--art-eye)"/>
+          <path d="M92 56 Q100 63 108 56" style="stroke:var(--art-mouth)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M70 40 L62 30 L76 34" fill="var(--orange)"/>
+          <ellipse cx="100" cy="66" rx="7" ry="5" style="fill:var(--art-cheek)"/>
+          <!-- 装饰 -->
+          <text x="24" y="40" font-size="20">✨</text>
+          <text x="160" y="70" font-size="18">💭</text>
+          <text x="150" y="24" font-size="16">🌱</text>
+        </svg>
+        <h3>这里还空空的 🐣</h3>
+        <p>点下面的按钮，写下第一条专业知识记录吧！<br>每一个小小的知识点，都值得被认真收藏 🌱</p>
+        <div class="cta">＋ 记第一条</div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div>
+      <div class="tab on"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div>
+      <div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div>
+      <div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 10. 庆祝动效 ===== -->
+<div class="unit">
+  <div class="caption"><span class="no">10</span><span class="name">庆祝反馈</span><span class="desc">目标达成 / 事件完成的即时愉悦反馈</span></div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span class="icons">📶 🔋</span></div>
+    <div class="screen">
+      <div class="celebrate">
+        <span class="confetti" style="top:14%;left:16%">🎊</span>
+        <span class="confetti" style="top:22%;right:18%">⭐</span>
+        <span class="confetti" style="top:40%;left:10%">✨</span>
+        <span class="confetti" style="top:48%;right:12%">🎈</span>
+        <span class="confetti" style="top:66%;left:20%">🌟</span>
+        <span class="confetti" style="top:72%;right:22%">🎊</span>
+        <div class="trophy">🏆</div>
+        <h3>完成啦！🎉</h3>
+        <p>「看 30 部电影」目标达成<br>这一年的坚持，值得一个大大的赞！</p>
+        <div class="stats">
+          <div><b>30</b>部作品</div>
+          <div><b>100%</b>完成度</div>
+          <div><b>+1</b>成就 🏅</div>
+        </div>
+        <div class="cta" style="margin-top:34px;background:var(--orange);color:var(--ink-deep);padding:12px 30px;border-radius:var(--r-pill);font-size:var(--fs-13);font-weight:700">太棒啦 ✨</div>
+      </div>
+    </div>
+    <div class="tabbar" style="opacity:.35">
+      <div class="tab"><div class="ic">🏠</div><div class="lb">总览</div></div>
+      <div class="tab"><div class="ic">🗂️</div><div class="lb">档案</div></div>
+      <div class="tab"><div class="ic">⏰</div><div class="lb">事件</div></div>
+      <div class="tab"><div class="ic">📊</div><div class="lb">年度</div></div>
+      <div class="tab"><div class="ic">👤</div><div class="lb">我的</div></div>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /gallery -->
+
+<div class="doc-foot">
+  <p>🎨 本设计稿依据 <b>时迹-LifeTrace-PRD-V3.0.md</b> §9.1 视觉方向 与 §17 情感化设计规范产出，视觉令牌以 <b>DESIGN.md V3.0</b> 为唯一事实来源。</p>
+  <p>设计为自包含 HTML，可直接预览；每一屏为一个 <b>393×852pt</b>（CSS px / @3x 1179×2556px，iPhone 16）Frame，可作为导入 Figma 的视觉参考。· 时迹 LifeTrace © 2026</p>
+  <p>📱 <b>V3.0 基准</b>：<b>48 屏完整交互流程版</b>——分类列表（影音/知识/旅行）、搜索输入/结果/无结果、知识与城市详情、四类录入表单、关联作品选择、保存反馈、HEIC/配额异常、事件新建/详情/编辑/删除确认、年份切换、目标新建/详情、报告编辑/预览/快照/导出、数据备份/恢复/覆盖确认/JSON 导出、存储/附件/领域词表/提醒偏好/关于/清空确认等界面；顶部提供<b>交互跳转地图</b>标注每个按钮去向。左右统一 `--gutter:22px`，无顶死。</p>
+  <p>📌 本稿色值、字号、圆角、阴影均引用 <b>DESIGN.md V3.0 §A 令牌</b>（`:root` 与其逐字同构），组件形态对照 §7 的 60 项规格；名词术语以 <b>DESIGN.md V3.0 §16 术语统一表</b>为准。未引入外部依赖。</p>
+</div>
+
+</body>
+</html>

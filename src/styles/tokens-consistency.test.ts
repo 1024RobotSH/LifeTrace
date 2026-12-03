@@ -33,7 +33,12 @@ function stripComments(text: string): string {
 
 describe("TC-56: 视觉令牌与 UI 设计稿一致性（禁止硬编码色值）", () => {
   const tokensCss = readFile("src/styles/tokens.css");
-  const designHtml = readFile("docs/UI/时迹-LifeTrace-UI设计稿-v1.0.html");
+  // 2026-12-03：V3.0 文档同步后，旧 v1.0 设计稿已隔离到 docs/legacy/。
+  // 此处仅为维持 I-00 之前的历史令牌校验；I-00（GAP-01 令牌迁移）将整体改为
+  // 比对 docs/spec/DESIGN.md §A，届时此例外失效。
+  const designHtml = readFile(
+    "docs/legacy/UI/时迹-LifeTrace-UI设计稿-v1.0.html",
+  );
 
   const tokens: Record<string, string> = {};
   const rootMatch = tokensCss.match(/:root\s*\{([\s\S]*?)\}/);
