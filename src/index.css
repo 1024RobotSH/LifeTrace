@@ -133,7 +133,8 @@ a {
 
 .tab-bar {
   position: absolute;
-  z-index: 20;
+  /* §7.2 #43：Tab Bar z-index:5，位于弹层之下 */
+  z-index: 5;
   right: 0;
   bottom: 0;
   left: 0;
@@ -141,7 +142,7 @@ a {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: start;
-  padding: 9px var(--sp-sm) env(safe-area-inset-bottom);
+  padding: 8px var(--sp-sm) env(safe-area-inset-bottom);
   background: var(--scrim);
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--line);
@@ -169,16 +170,17 @@ a {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  color: var(--ink-2);
+  /* §7.1 Tab Bar：非激活文字 --ink-3 */
+  color: var(--ink-3);
   text-decoration: none;
   font-size: var(--fs-11);
-  font-weight: 600;
+  font-weight: var(--fw-semi);
   border-radius: var(--r-md);
 }
 
 .tab-item.active {
   color: var(--orange);
-  font-weight: 700;
+  font-weight: var(--fw-semi);
 }
 
 .tab-item.active .tab-emoji {
