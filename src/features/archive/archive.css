@@ -297,7 +297,8 @@
 
 .archive-type-chips button.active {
   background: var(--orange);
-  color: var(--on-primary);
+  /* §7.1 筛选 chip：选中态文字 --ink-deep */
+  color: var(--ink-deep);
   font-weight: 600;
   margin-top: var(--sp-md);
 }

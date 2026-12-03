@@ -70,7 +70,8 @@
   padding: var(--sp-xl);
   background: var(--grad-cool);
   box-shadow: var(--shadow-cool);
-  color: var(--on-primary);
+  /* §2.4 --grad-cool 行：文字色 --ink-deep */
+  color: var(--ink-deep);
   text-align: center;
   position: relative;
   overflow: hidden;

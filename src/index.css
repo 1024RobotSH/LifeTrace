@@ -207,7 +207,8 @@ a {
   border-radius: var(--r-pill);
   padding: 12px 24px;
   background: var(--orange);
-  color: var(--on-primary);
+  /* §2.1 铁律 1：明快底上文字只能用 --ink-deep */
+  color: var(--ink-deep);
   box-shadow: var(--shadow-brand);
   font-size: var(--fs-14);
   font-weight: 700;
@@ -261,7 +262,8 @@ a {
   overflow: hidden;
   border-radius: var(--r-lg);
   padding: 16px;
-  color: var(--on-primary);
+  /* §2.4 --grad-warm 行：文字色 --ink-deep */
+  color: var(--ink-deep);
   background: var(--grad-warm);
   box-shadow: var(--shadow-brand);
 }
