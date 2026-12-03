@@ -5,7 +5,7 @@ export type ArchiveView =
   | { kind: "media"; type?: MediaType }
   | { kind: "knowledge"; domain?: string }
   | { kind: "travel" }
-  | { kind: "search" }
+  | { kind: "search"; q?: string }
   | { kind: "work"; id: string }
   | { kind: "knowledgeDetail"; id: string }
   | { kind: "city"; id: string };
@@ -27,6 +27,13 @@ export function useArchiveStack() {
     depth.current -= 1;
     setStack((current) => current.slice(0, -1));
     window.history.back();
+  }, []);
+
+  /** 替换栈顶（不产生新的 history 记录）：搜索关键词随输入实时写入栈，返回时还原。 */
+  const replace = useCallback((view: ArchiveView) => {
+    setStack((current) =>
+      current.length ? [...current.slice(0, -1), view] : current,
+    );
   }, []);
 
   useEffect(() => {
@@ -65,6 +72,7 @@ export function useArchiveStack() {
     top: stack[stack.length - 1],
     push,
     pop,
+    replace,
     reset,
   };
 }

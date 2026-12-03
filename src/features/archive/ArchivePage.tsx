@@ -3,6 +3,7 @@ import { DelightToast } from "../../components/delight/DelightToast";
 import type { MediaType } from "../../db/models";
 import { ArchiveList } from "./ArchiveList";
 import { ArchiveCityDetail } from "./ArchiveCityDetail";
+import { ArchiveSearch } from "./ArchiveSearch";
 import {
   domainVisual,
   mediaTypeIcons,
@@ -60,9 +61,37 @@ export default function ArchivePage() {
   }, [archive.works, archive.activities, archive.knowledge]);
 
   function openMedia(type?: MediaType) {
+    archive.setQuery("");
     archive.setMediaTypeFilter(type ?? "");
     archive.setForm("");
     nav.push({ kind: "media", type });
+  }
+
+  function openKnowledge() {
+    archive.setQuery("");
+    archive.setKnowledgeDomainFilter("");
+    archive.setForm("");
+    nav.push({ kind: "knowledge" });
+  }
+
+  function openTravel() {
+    archive.setQuery("");
+    archive.setForm("");
+    nav.push({ kind: "travel" });
+  }
+
+  function openSearch() {
+    archive.setForm("");
+    nav.push({ kind: "search", q: "" });
+  }
+
+  function openRecordFromSearch(
+    kind: "media" | "knowledge",
+    keyword: string,
+  ) {
+    archive.setQuery(keyword);
+    archive.setForm("");
+    nav.push(kind === "media" ? { kind: "media" } : { kind: "knowledge" });
   }
 
   return (
@@ -83,6 +112,15 @@ export default function ArchivePage() {
             {archive.error}
           </p>
         )}
+
+        <button
+          type="button"
+          className="search search-entry"
+          onClick={openSearch}
+        >
+          <span aria-hidden="true">🔍</span>
+          <span className="search-placeholder">搜索作品、城市、知识点…</span>
+        </button>
 
         {archive.loading ? (
           <p className="archive-loading" role="status">
@@ -114,11 +152,7 @@ export default function ArchivePage() {
               <button
                 type="button"
                 className="cat-card half" aria-label="专业知识"
-                onClick={() => {
-                  archive.setKnowledgeDomainFilter("");
-                  archive.setForm("");
-                  nav.push({ kind: "knowledge" });
-                }}
+                onClick={openKnowledge}
               >
                 <span className="cat-icon" aria-hidden="true">
                   🧠
@@ -132,10 +166,7 @@ export default function ArchivePage() {
               <button
                 type="button"
                 className="cat-card half" aria-label="旅行足迹"
-                onClick={() => {
-                  archive.setForm("");
-                  nav.push({ kind: "travel" });
-                }}
+                onClick={openTravel}
               >
                 <span className="cat-icon" aria-hidden="true">
                   ✈️
@@ -219,6 +250,15 @@ export default function ArchivePage() {
               archive={archive}
               cityId={nav.top.id}
               onClose={nav.pop}
+            />
+          ) : nav.top.kind === "search" ? (
+            <ArchiveSearch
+              archive={archive}
+              initialQuery={nav.top.q ?? ""}
+              onQueryChange={(q) => nav.replace({ kind: "search", q })}
+              onClose={nav.pop}
+              onOpenCity={(cityId) => nav.push({ kind: "city", id: cityId })}
+              onOpenRecord={openRecordFromSearch}
             />
           ) : nav.top.kind === "media" ||
             nav.top.kind === "knowledge" ||

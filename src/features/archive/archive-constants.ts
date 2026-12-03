@@ -8,10 +8,14 @@ import { emotionalCopy } from "../../emotion";
 import { createMediaService } from "./media-service";
 import { createKnowledgeService } from "./knowledge-service";
 import { createTravelService } from "./travel-service";
+import { createSearchHistory } from "./search-history";
+import { createSearchService } from "./search-service";
 
 export const mediaService = createMediaService(db);
 export const knowledgeService = createKnowledgeService(db);
 export const travelService = createTravelService(db);
+export const searchService = createSearchService(db);
+export const searchHistory = createSearchHistory(db);
 
 export const mediaTypeLabels: Record<MediaType, string> = {
   movie: "电影",

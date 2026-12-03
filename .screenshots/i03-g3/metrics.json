@@ -1,0 +1,322 @@
+{
+  "desktop": {
+    "name": "desktop",
+    "seeded": "seeded",
+    "states": {
+      "input": {
+        "viewport": {
+          "width": 1280,
+          "height": 1000
+        },
+        "horizontalOverflow": false,
+        "hits": 0,
+        "headerTitle": "搜索 🔍",
+        "overlay": {
+          "top": 74,
+          "bottom": 782,
+          "height": 708
+        },
+        "tabbar": {
+          "top": 782,
+          "height": 90
+        },
+        "search": {
+          "padding": "11px 14px",
+          "borderRadius": "11px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(120, 90, 60, 0.07) 0px 3px 10px 0px",
+          "fontSize": "13px",
+          "color": "rgb(175, 175, 188)"
+        },
+        "input": {
+          "fontSize": "13px",
+          "color": "rgb(58, 58, 68)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "blk": {
+          "margin": "16px 22px 8px",
+          "fontSize": "12px",
+          "fontWeight": "700",
+          "color": "rgb(107, 107, 120)"
+        },
+        "hit": null,
+        "hitTitle": null,
+        "chip": null,
+        "warn": null,
+        "recentRow": {
+          "padding": "13px 14px",
+          "borderRadius": "14px"
+        },
+        "emptyTitle": null
+      },
+      "results": {
+        "viewport": {
+          "width": 1280,
+          "height": 1000
+        },
+        "horizontalOverflow": false,
+        "hits": 3,
+        "headerTitle": "搜索结果",
+        "overlay": {
+          "top": 74,
+          "bottom": 782,
+          "height": 708
+        },
+        "tabbar": {
+          "top": 782,
+          "height": 90
+        },
+        "search": {
+          "padding": "11px 14px",
+          "borderRadius": "11px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(120, 90, 60, 0.07) 0px 3px 10px 0px",
+          "fontSize": "13px",
+          "color": "rgb(175, 175, 188)"
+        },
+        "input": {
+          "fontSize": "13px",
+          "color": "rgb(58, 58, 68)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "blk": {
+          "margin": "16px 22px 8px",
+          "fontSize": "12px",
+          "fontWeight": "700",
+          "color": "rgb(107, 107, 120)"
+        },
+        "hit": {
+          "margin": "0px 22px 9px",
+          "padding": "13px 14px",
+          "borderRadius": "14px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "width": "349px",
+          "height": "66px"
+        },
+        "hitTitle": {
+          "fontSize": "13px",
+          "fontWeight": "700",
+          "color": "rgb(58, 58, 68)"
+        },
+        "chip": {
+          "padding": "2px 7px",
+          "borderRadius": "6px",
+          "fontSize": "10px",
+          "fontWeight": "600",
+          "backgroundColor": "rgb(255, 240, 229)",
+          "color": "rgb(168, 72, 14)"
+        },
+        "warn": {
+          "margin": "0px 22px 12px",
+          "padding": "12px 14px",
+          "borderRadius": "11px",
+          "backgroundColor": "rgb(255, 246, 220)",
+          "color": "rgb(122, 90, 0)",
+          "fontSize": "12px",
+          "lineHeight": "19.2px"
+        },
+        "recentRow": null,
+        "emptyTitle": null
+      },
+      "empty": {
+        "viewport": {
+          "width": 1280,
+          "height": 1000
+        },
+        "horizontalOverflow": false,
+        "hits": 0,
+        "headerTitle": "搜索结果",
+        "overlay": {
+          "top": 74,
+          "bottom": 782,
+          "height": 708
+        },
+        "tabbar": {
+          "top": 782,
+          "height": 90
+        },
+        "search": {
+          "padding": "11px 14px",
+          "borderRadius": "11px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(120, 90, 60, 0.07) 0px 3px 10px 0px",
+          "fontSize": "13px",
+          "color": "rgb(175, 175, 188)"
+        },
+        "input": {
+          "fontSize": "13px",
+          "color": "rgb(58, 58, 68)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "blk": null,
+        "hit": null,
+        "hitTitle": null,
+        "chip": null,
+        "warn": null,
+        "recentRow": null,
+        "emptyTitle": "没有找到相关记录 🐣"
+      }
+    },
+    "typed": "星际"
+  },
+  "mobile": {
+    "name": "mobile",
+    "seeded": "seeded",
+    "states": {
+      "input": {
+        "viewport": {
+          "width": 393,
+          "height": 852
+        },
+        "horizontalOverflow": false,
+        "hits": 0,
+        "headerTitle": "搜索 🔍",
+        "overlay": {
+          "top": 0,
+          "bottom": 762,
+          "height": 762
+        },
+        "tabbar": {
+          "top": 762,
+          "height": 90
+        },
+        "search": {
+          "padding": "11px 14px",
+          "borderRadius": "11px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(120, 90, 60, 0.07) 0px 3px 10px 0px",
+          "fontSize": "13px",
+          "color": "rgb(175, 175, 188)"
+        },
+        "input": {
+          "fontSize": "13px",
+          "color": "rgb(58, 58, 68)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "blk": {
+          "margin": "16px 22px 8px",
+          "fontSize": "12px",
+          "fontWeight": "700",
+          "color": "rgb(107, 107, 120)"
+        },
+        "hit": null,
+        "hitTitle": null,
+        "chip": null,
+        "warn": null,
+        "recentRow": {
+          "padding": "13px 14px",
+          "borderRadius": "14px"
+        },
+        "emptyTitle": null
+      },
+      "results": {
+        "viewport": {
+          "width": 393,
+          "height": 852
+        },
+        "horizontalOverflow": false,
+        "hits": 3,
+        "headerTitle": "搜索结果",
+        "overlay": {
+          "top": 0,
+          "bottom": 762,
+          "height": 762
+        },
+        "tabbar": {
+          "top": 762,
+          "height": 90
+        },
+        "search": {
+          "padding": "11px 14px",
+          "borderRadius": "11px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(120, 90, 60, 0.07) 0px 3px 10px 0px",
+          "fontSize": "13px",
+          "color": "rgb(175, 175, 188)"
+        },
+        "input": {
+          "fontSize": "13px",
+          "color": "rgb(58, 58, 68)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "blk": {
+          "margin": "16px 22px 8px",
+          "fontSize": "12px",
+          "fontWeight": "700",
+          "color": "rgb(107, 107, 120)"
+        },
+        "hit": {
+          "margin": "0px 22px 9px",
+          "padding": "13px 14px",
+          "borderRadius": "14px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "width": "349px",
+          "height": "66px"
+        },
+        "hitTitle": {
+          "fontSize": "13px",
+          "fontWeight": "700",
+          "color": "rgb(58, 58, 68)"
+        },
+        "chip": {
+          "padding": "2px 7px",
+          "borderRadius": "6px",
+          "fontSize": "10px",
+          "fontWeight": "600",
+          "backgroundColor": "rgb(255, 240, 229)",
+          "color": "rgb(168, 72, 14)"
+        },
+        "warn": {
+          "margin": "0px 22px 12px",
+          "padding": "12px 14px",
+          "borderRadius": "11px",
+          "backgroundColor": "rgb(255, 246, 220)",
+          "color": "rgb(122, 90, 0)",
+          "fontSize": "12px",
+          "lineHeight": "19.2px"
+        },
+        "recentRow": null,
+        "emptyTitle": null
+      },
+      "empty": {
+        "viewport": {
+          "width": 393,
+          "height": 852
+        },
+        "horizontalOverflow": false,
+        "hits": 0,
+        "headerTitle": "搜索结果",
+        "overlay": {
+          "top": 0,
+          "bottom": 762,
+          "height": 762
+        },
+        "tabbar": {
+          "top": 762,
+          "height": 90
+        },
+        "search": {
+          "padding": "11px 14px",
+          "borderRadius": "11px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "boxShadow": "rgba(120, 90, 60, 0.07) 0px 3px 10px 0px",
+          "fontSize": "13px",
+          "color": "rgb(175, 175, 188)"
+        },
+        "input": {
+          "fontSize": "13px",
+          "color": "rgb(58, 58, 68)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "blk": null,
+        "hit": null,
+        "hitTitle": null,
+        "chip": null,
+        "warn": null,
+        "recentRow": null,
+        "emptyTitle": "没有找到相关记录 🐣"
+      }
+    },
+    "typed": "星际"
+  }
+}
