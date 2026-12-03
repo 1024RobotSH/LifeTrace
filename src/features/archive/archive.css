@@ -439,7 +439,8 @@ button.archive-card-main {
   border-radius: var(--r-xs);
   padding: 3px 8px;
   background: var(--blue-l);
-  color: var(--orange-ink);
+  /* §2.2 旅行标签行：蓝底必须配 --blue-ink，禁止交叉 */
+  color: var(--blue-ink);
   font-size: var(--fs-11);
   font-weight: 700;
 }
@@ -458,7 +459,8 @@ button.archive-card-main {
 
 .status-abandoned {
   background: var(--coral-l);
-  color: var(--orange-ink);
+  /* §2.2 逾期 chip 行：珊瑚底配 --coral-ink */
+  color: var(--coral-ink);
 }
 
 .archive-empty {

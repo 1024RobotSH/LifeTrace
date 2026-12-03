@@ -615,6 +615,8 @@
   border-radius: var(--r-xs);
   padding: 4px 8px;
   background: var(--blue-l);
+  /* §2.2 旅行标签行：蓝底配 --blue-ink */
+  color: var(--blue-ink);
 }
 
 .goal-description,
