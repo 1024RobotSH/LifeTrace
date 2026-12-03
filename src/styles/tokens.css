@@ -1,107 +1,113 @@
+/* =============================================================
+   时迹 LifeTrace · Design Tokens V3.0（术语统一 · 五份基准文档）
+   来源：DESIGN.md V3.0（唯一事实来源）· 禁止修改任何取值
+   ============================================================= */
 :root {
-  --color-primary: #ff9a5b;
-  --color-primary-focus: #a8592b;
-  --color-primary-soft: #fff0e5;
-  --color-orange-dark: #f07f3e;
-  --color-orange-gradient: #ffa66d;
-  --color-mint: #3fc9a8;
-  --color-mint-focus: #28b18f;
-  --color-mint-soft: #e4f8f1;
-  --color-mint-light: #7fd8c4;
-  --color-blue: #5aa9f0;
-  --color-blue-soft: #e7f2fe;
-  --color-coral: #ff7a95;
-  --color-coral-soft: #ffe9ee;
-  --color-lemon: #ffc93c;
-  --color-lemon-focus: #b8860b;
-  --color-lemon-soft: #fff6dc;
-  --color-neutral-soft: #efeaF6;
-  --color-ink: #3a3a44;
-  --color-ink-2: #7c7c8a;
-  --color-ink-3: #afafbc;
-  --color-canvas: #fff9f3;
-  --color-surface: #ffffff;
-  --color-line: #f0ece6;
-  --color-rule: #dcd5cb;
-  --color-on-primary: #ffffff;
-  --color-on-primary-12: rgba(255, 255, 255, 0.12);
-  --color-on-primary-22: rgba(255, 255, 255, 0.22);
-  --color-on-primary-28: rgba(255, 255, 255, 0.28);
-  --color-doc-backdrop: #efeae3;
-  --color-device-frame: #2b2b31;
-  --color-device-frame-edge: #45454d;
-  --color-scrim: rgba(255, 255, 255, 0.96);
+  /* ---------- 1. 字体族（唯一） ---------- */
+  --font-family: "PingFang SC", sans-serif;
 
-  --shadow-warm: 0 8px 24px rgba(120, 90, 60, 0.08);
-  --shadow-warm-sm: 0 3px 10px rgba(120, 90, 60, 0.07);
-  --shadow-brand: 0 10px 24px rgba(255, 138, 110, 0.3);
-  --shadow-cool: 0 10px 24px rgba(90, 140, 190, 0.28);
-  --shadow-emoji: 0 3px 6px rgba(120, 90, 60, 0.18);
-  --shadow-trophy: 0 6px 14px rgba(200, 138, 30, 0.35);
-  --shadow-device: 0 20px 50px rgba(90, 70, 50, 0.18);
-  --gradient-warm: linear-gradient(
-    135deg,
-    var(--color-orange-gradient),
-    var(--color-coral)
-  );
-  --gradient-warm-solid: linear-gradient(
-    135deg,
-    var(--color-primary),
-    var(--color-coral)
-  );
-  --gradient-cool: linear-gradient(
-    135deg,
-    var(--color-mint-light),
-    var(--color-blue)
-  );
-  --gradient-cover-dark: linear-gradient(
-    135deg,
-    var(--color-ink-2),
-    var(--color-ink)
-  );
-  --gradient-cover-warm: var(--gradient-warm-solid);
-  --gradient-cover-mint: linear-gradient(
-    135deg,
-    var(--color-mint),
-    var(--color-blue)
-  );
+  /* ---------- 2. 字重（唯一 5 档） ---------- */
+  --fw-regular: 400;    /* 正文、说明、次要文字 */
+  --fw-medium: 500;     /* 输入值、列表副文案 */
+  --fw-semi: 600;       /* 按钮、chip、Tab 激活、列表主文案 */
+  --fw-bold: 700;       /* 区块标题、卡片标题、普通数字 */
+  --fw-extra: 800;      /* 页面主标题、Hero 大数字、报告年份、庆祝数字 */
 
-  --font-family:
-    -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
-    sans-serif;
-  --fs-38: 38px;
-  --fs-32: 32px;
-  --fs-28: 28px;
-  --fs-26: 26px;
-  --fs-24: 24px;
-  --fs-21: 21px;
-  --fs-18: 18px;
-  --fs-16: 16px;
-  --fs-14: 14px;
-  --fs-13: 13px;
-  --fs-12: 12px;
-  --fs-11: 11px;
+  /* ---------- 3. 字号（正文 13 级） ---------- */
+  --fs-38: 38px;  --fs-32: 32px;  --fs-28: 28px;  --fs-26: 26px;
+  --fs-24: 24px;  --fs-21: 21px;  --fs-18: 18px;  --fs-16: 16px;
+  --fs-14: 14px;  --fs-13: 13px;  --fs-12: 12px;  --fs-11: 11px;
   --fs-10: 10px;
-  --fs-art-md: 25px;
-  --fs-art-lg: 60px;
-  --fs-art-xl: 76px;
-  --fs-art-2xl: 82px;
 
-  --radius-none: 0px;
-  --radius-xs: 6px;
-  --radius-sm: 11px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 26px;
-  --radius-device: 44px;
-  --radius-pill: 9999px;
-  --radius-circle: 50%;
+  /* ---------- 4. 展示字号（仅 emoji / 插画装饰，禁用于文字） ---------- */
+  --fs-art-md: 25px;   --fs-art-lg: 60px;
+  --fs-art-xl: 76px;   --fs-art-2xl: 82px;
 
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 12px;
-  --space-lg: 16px;
-  --space-xl: 22px;
-  --space-section: 34px;
-  --space-doc: 44px;
+  /* ---------- 5. 明快主色（填充色；其上文字必须用 --ink-deep） ---------- */
+  --orange: #FF9A5B;   /* 暖橙 🧡 主色 */
+  --mint:   #3FC9A8;   /* 薄荷绿 💚 */
+  --blue:   #5AA9F0;   /* 天蓝 💙 */
+  --coral:  #FF7A95;   /* 珊瑚粉 🌸 */
+  --lemon:  #FFC93C;   /* 柠檬黄 💛 */
+
+  /* ---------- 6. 深色变体（按下态 / 深墨字之外的强调） ---------- */
+  --orange-d: #F07F3E;
+  --mint-d:   #28B18F;
+  --lemon-d:  #B8860B;
+
+  /* ---------- 7. 浅色底（标签 / 图标容器背景） ---------- */
+  --orange-l: #FFF0E5;
+  --mint-l:   #E4F8F1;
+  --blue-l:   #E7F2FE;
+  --coral-l:  #FFE9EE;
+  --lemon-l:  #FFF6DC;
+
+  /* ---------- 8. 浅底专用深字（对比度 ≥5.2:1，唯一配对） ---------- */
+  --orange-ink: #A8480E;  /* 配 --orange-l */
+  --mint-ink:   #126B57;  /* 配 --mint-l */
+  --blue-ink:   #1B5FA8;  /* 配 --blue-l */
+  --coral-ink:  #B22545;  /* 配 --coral-l */
+  --lemon-ink:  #7A5A00;  /* 配 --lemon-l */
+
+  /* ---------- 9. 中性色 ---------- */
+  --canvas:   #FFF9F3;  /* 米白画布 🧈 */
+  --surface:  #FFFFFF;  /* 纯白卡片 */
+  --ink:      #3A3A44;  /* 正文墨色（10.75:1） */
+  --ink-2:    #6B6B78;  /* 次要文字（5.02:1，已修正） */
+  --ink-3:    #AFAFBC;  /* 占位 / 非激活（仅装饰性文字） */
+  --ink-deep: #1F1F27;  /* 明快彩色底上的唯一文字色（6.5–10.6:1） */
+  --line:     #F0ECE6;  /* 分隔线 */
+
+  /* ---------- 10. 圆角（唯一 9 档） ---------- */
+  --r-none: 0px;   --r-xs: 6px;   --r-sm: 11px;  --r-md: 14px;
+  --r-lg: 20px;    --r-xl: 26px;  --r-device: 44px;
+  --r-pill: 9999px; --r-circle: 50%;
+
+  /* ---------- 11. 间距（唯一 7 档） ---------- */
+  --sp-xs: 4px;  --sp-sm: 8px;  --sp-md: 12px; --sp-lg: 16px;
+  --sp-xl: 22px; --sp-section: 34px; --sp-doc: 44px;
+
+  /* ---------- 11b. 屏幕安全边距（V3.0 强制 · 禁止顶死） ---------- */
+  --gutter: 22px;        /* 屏幕内容左右统一边距：所有横向内容两侧必须留 22px，不得贴边/顶死 */
+  --status-h: 54px;      /* iPhone 16 状态栏/灵动岛高度 */
+  --safe-bottom: 34px;   /* iPhone 16 底部 Home Indicator 安全区 */
+
+  /* ---------- 12. 阴影（唯一 7 档，全部暖色/品牌色，无灰黑） ---------- */
+  --shadow-flat:   none;
+  --shadow-s:      0 3px 10px rgba(120,90,60,0.07);
+  --shadow:        0 8px 24px rgba(120,90,60,0.08);
+  --shadow-brand:  0 10px 24px rgba(255,138,110,0.30);
+  --shadow-device: 0 20px 50px rgba(90,70,50,0.18);
+  --shadow-cool:   0 10px 24px rgba(90,140,190,0.28);
+  --shadow-trophy: 0 6px 14px rgba(200,138,30,0.35);
+
+  /* ---------- 13. 渐变（唯一 6 组，禁止另写 linear-gradient） ---------- */
+  --grad-warm:       linear-gradient(135deg, #FFA66D, #FF7A95);
+  --grad-cool:       linear-gradient(135deg, #7FD8C4, #5AA9F0);
+  --grad-warm-solid: linear-gradient(135deg, #FF9A5B, #FF7A95);
+  --grad-cover-dark: linear-gradient(135deg, #5F5F6B, #3A3A44);
+  --grad-cover-warm: linear-gradient(135deg, #FF9A5B, #FF7A95);
+  --grad-cover-mint: linear-gradient(135deg, #3FC9A8, #5AA9F0);
+
+  /* ---------- 14. 叠层 / 插图专用（非业务色） ---------- */
+  --scrim: rgba(255,255,255,0.96);
+  --on-primary: #FFFFFF;       /* 仅用于 --grad-cover-dark 深色封面之上的文字 */
+  --on-primary-12: rgba(255,255,255,0.12);
+  --on-primary-22: rgba(255,255,255,0.22);
+  --on-primary-28: rgba(255,255,255,0.28);
+  --stars-off: #E4E0D8;
+  --doc-bg: #EFEAE3;           /* 仅设计稿展示背景，不进产品 UI */
+  --frame: #2B2B31;            /* 仅设计稿手机外框 */
+  --frame-edge: #45454D;       /* 仅设计稿手机外框 */
+  --rule: #DCD5CB;             /* 仅设计稿标尺 */
+  --neutral-l: #EFEAF6;
+  --art-eye: #5A4A2A; --art-mouth: #5A4A2A; --art-cheek: #FFC9C9;
+  --art-page-line: #C98A1E; --art-page-rule: #D8CFC0;
+  --shadow-emoji: 0 3px 6px rgba(120,90,60,0.18); /* 仅供 filter:drop-shadow 的 emoji 装饰阴影，不计入 §12 业务阴影 7 档 */
+
+  /* ---------- 15. 动效时长（唯一 4 档） ---------- */
+  --dur-fast: 160ms;   /* Tab 切换、chip 选中 */
+  --dur-base: 240ms;   /* 按钮、卡片、输入框 */
+  --dur-celebrate: 420ms; /* 庆祝、目标达成 */
+  --dur-slow: 600ms;   /* 进度环填充 */
 }

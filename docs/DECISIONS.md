@@ -53,3 +53,16 @@
 - **决策**：确认。交接前的全部未提交变更（README、tokens-consistency.test.ts、7 个旧路径删除、`docs/spec/`、`docs/legacy/`、盘点报告、本决策记录、交接上下文）合并为**一次基线提交**；提交后工作区应干净。
 - **理由**：I-00 的令牌迁移存在 T1/T2/T3 回滚需求，必须让回滚边界不包含上一轮的文档同步改动；此后所有 I-00 改动以该 commit 为起点。
 - **后果**：首轮冻结（R-INC-03 的「首轮只输出差异报告」）**已解除**；新窗口从 I-00 起按「先出计划 → 确认 → 执行」推进，不再重跑盘点。
+
+### ADR-I00-05 `.about-card` 手写渐变按 §2.4 整改（T3 阻塞项裁决，2026-12-03）
+
+- **背景**：T2 的 R-INC-08 上报项 2 —— `src/index.css:231` `.about-card` 手写 `linear-gradient(135deg, var(--coral-l), var(--orange-l))`（浅粉→浅橙），违反 `DESIGN.md` §2.4「禁止在组件里手写 `linear-gradient(...)` 字面量」；§A 的 6 组 `--grad-*` 全为饱和色，无一对应现有浅色渐变，替换需连带改卡片文字色，属 UI 形态整改。该项是 T3 唯一阻塞项（未清零前不能补「零 `linear-gradient`」断言）。
+- **用户裁决**：「按 §2.4 改 `--grad-warm` 和 `--ink-deep`，T3 开始」。
+- **决策**：`.about-card` 背景改为 `var(--grad-warm)`（`linear-gradient(135deg, #FFA66D, #FF7A95)`）；卡片内 `.about-card-title` / `.about-card-text` / `.about-card-version` 三处文字色由 `--ink` / `--ink-2` / `--ink-3` 统一收敛为 `--ink-deep`（`#1F1F27`）。依据 §2.4 表格（`--grad-warm` 唯一文字色 `--ink-deep`）与 §2.1 铁律 1（明快彩色底上文字只能用 `--ink-deep`，禁止白字）。
+- **理由**：整改后饱和底配深字，三行文字对比度由不足（尤其 `--ink-3` 浅灰）提升到 6.5–10.6:1；文字层次改由既有字号 `--fs-18` / `--fs-13` / `--fs-11` 区分，不引入任何额外色值。
+- **后果**：「我的」页「关于时迹」卡片由浅粉橙变为饱和橙粉渐变，属**用户已批准的预期视觉变化**；T3 零回归对比中 6 路由 795 元素仅此 4 处差异（1 处 `backgroundImage` + 3 处 `color`），其余 18 项属性差异全为 0。
+- **同轮处置的另两项 T2 上报（不阻塞 T3，按 T2 结论留待 I-01+，不再询问）**：
+  1. `storage-backup.css:243` `.danger-button`（`--orange-ink` 作 background + 白字 `--on-primary`，违反 §2.1 铁律 2）—— T3 不自行折中，待 I-01+ 按 §2.1 决定 `--coral` + `--ink-deep` 或新增「深色危险按钮底」令牌。
+  2. `src/index.css` 引用「仅设计稿展示用」的 `--doc-bg` / `--frame` / `--frame-edge`（§5.1 要求上报）—— 现状为桌面预览手机外框装饰、视觉零变化，待 I-01+ 决定保留（记 ADR）或移除。
+- **测试固化**：`tokens-consistency.test.ts` 新增断言锁定 `.about-card` 背景为 `var(--grad-warm)` 且三处文字色为 `var(--ink-deep)`，防止后续回退；同轮新增「零手写 `linear-gradient`」「零额外 `font-family`」「全仓零旧前缀 `var()`」「所有 `var()` 指向 §A」四条断言。
+

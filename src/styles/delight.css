@@ -28,12 +28,12 @@
 .empty-state .empty-illustration {
   width: 120px;
   height: 120px;
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--sp-sm);
   animation: lifetrace-float 3s ease-in-out infinite;
 }
 
 .empty-state h2 {
-  margin: 0 0 var(--space-xs);
+  margin: 0 0 var(--sp-xs);
   font-size: var(--fs-16);
 }
 
@@ -45,13 +45,13 @@
   z-index: 60;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--sp-sm);
   max-width: calc(100% - 32px);
   padding: 10px 18px;
-  border-radius: var(--radius-pill);
-  background: var(--color-mint-soft);
-  color: var(--color-mint-focus);
-  box-shadow: var(--shadow-warm);
+  border-radius: var(--r-pill);
+  background: var(--mint-l);
+  color: var(--mint-ink);
+  box-shadow: var(--shadow);
   font-size: var(--fs-13);
   font-weight: 600;
   animation: lifetrace-toast-in 320ms ease-out;
@@ -66,12 +66,12 @@
 .star-rating .star {
   font-size: var(--fs-18);
   line-height: 1;
-  color: var(--color-line);
+  color: var(--line);
   transition: transform 150ms ease, color 150ms ease;
 }
 
 .star-rating .star.is-active {
-  color: var(--color-lemon-focus);
+  color: var(--lemon-d);
   animation: lifetrace-sparkle 500ms ease-out both;
 }
 

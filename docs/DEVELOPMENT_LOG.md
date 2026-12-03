@@ -84,3 +84,57 @@
   - 年度考核页「年度报告」：`.report-entry` 加 `flex-shrink:0; white-space:nowrap`（`src/features/report/report.css`）。
   - 两处均为 flex 容器中按钮被相邻长文案挤压所致，修复纯 CSS、走令牌、无硬编码，通过 TC-56 一致性测试。
 - 已通过：ESLint、9 个测试文件共 44 项测试。
+
+## 增量轮次 I-00 · Stage T1（GAP-01 令牌并存 / GAP-02 画布 / GAP-03 术语 / Q1 配置层）
+
+- **执行入口**：《时迹-LifeTrace-增量开发Prompt-V3.0.md》§1 R-INC-01~08、§5 Stage T1、§6.3/§6.4；四项裁决 Q1~Q4 依 `docs/DECISIONS.md` ADR-I00-01~04 与交接上下文 §3 直接执行。基线 commit `c3eb289`（工作区干净）。计划见 `docs/增量轮次-I00-StageT1-计划.md`（R-INC-03：先出计划 → 用户确认 → 执行）。
+- **GAP-01 令牌并存**：
+  - `src/styles/tokens.css` 覆盖为 `DESIGN.md §A` 101 个令牌，逐字复制（注释 / 顺序 / 空行 / 大小写一字不改），由脚本从 §A 代码块直接提取以保证同构。
+  - 新建 `src/styles/tokens.legacy.css`：旧 79 个令牌删除 23 个同名后保留 56 个，原值一律不变，文件头标注 `DEPRECATED · 仅存量引用兼容 · 禁止新增引用 · Stage T3 删除`；legacy 内 §A 变量名命中数为 0。
+  - `src/index.css` 固定 import 顺序 `tokens.css → tokens.legacy.css → animations.css → delight.css → 各 feature CSS → @tailwind`；不改 `:root` 字体 / 颜色 / 背景定义，不改任何旧 `var()` 引用（保证零视觉回归）。
+  - 集合复核：§A 101 / 旧 79 / 同名 23 / 仅旧 56 / 仅 §A 78，与 F-04 一致。
+- **F-06 同轮重写 `src/styles/tokens-consistency.test.ts`**（否则覆盖 tokens.css 后 `npm test` 必挂）：改为读取 `docs/spec/DESIGN.md §A` 校验逐字同构（101 个令牌）、校验 legacy 56 个且与 §A 零交集、按 Q1 校验配置层字面量「值 == §A」及来源标注存在性、保留「源码 css/tsx 零硬编码 hex/rgb」扫描。**T1 阶段刻意不加入**「零 `linear-gradient`」「零旧前缀引用」断言（`src/index.css` 仍有 1 处硬编码渐变、源码仍有 630 处旧 `var()`，加入必挂），两项留到 T3。
+- **Q1 配置层字面量来源标注与值一致性**：`tailwind.config.js` 19 个色值逐值标注 §A 来源、`fontFamily` 收敛为唯一值 `"PingFang SC", sans-serif`、修 `ink-2` 漂移 `#7C7C8A` → `#6B6B78`（§A `--ink-2`）；`vite.config.ts` 的 `theme_color` / `background_color` 与 `index.html` 的 meta `theme-color` 补来源注释，值全部不动。判定留痕：配置层 `primary-focus: #F07F3E` 精确等于 §A `--orange-d`，**T1 仅标注来源、值不变**；CSS 变量 `--color-primary-focus` 的重选属 Q2 / T2，两层不混淆。
+- **GAP-02 画布**：`src/index.css` 第 53–54 行 `min(390px,100%)` / `min(844px,...)` → `min(393px,100%)` / `min(852px,...)`；`--gutter` / `--status-h` / `--safe-bottom` 由新 `tokens.css` 提供，不在本文件重复定义。393×852 视口实测：画布 `393px×852px`，三令牌分别 `22px` / `54px` / `34px`。
+- **GAP-03 术语清零（Q3 提前）**：`index.html:12` 与 `public/404.html:6` 产品名「时迹 · LifeTrace」→「时迹 LifeTrace」；`src/App.tsx` 两处 Tab `aria-label`「关键事件 / 年度考核」→「事件 / 年度」；`src/emotion/emoji-map.ts` 两项 `label` 同步；`docs/USER_GUIDE.md:15` Tab 说明改为短名。业务概念语境（「关键事件」提醒、「年度考核」章节标题等）按 §16.4 保留。
+  - **计划外必要连带修改（已如实留痕）**：`src/App.test.tsx` 3 处断言（34 / 37 / 177 行）以旧术语作导航链接无障碍名，改 `aria-label` 后会挂，同轮同步为「事件」/「年度」。属 F-06 同类的测试依赖同步，按已确认 Q3 裁决执行、未重新询问。
+  - Q3 命中由交接清单的 4 处扩展为 7 处（新增 `index.html` / `public/404.html` 两处产品名旧写法、`docs/USER_GUIDE.md` 一处 Tab 标签旧名），依据 §16.1 / §16.6 硬指标执行。
+- **零回归验证**（报告见 `.screenshots/I00-StageT1-零回归报告.md`，截图 18 张归档于 `.screenshots/i00-before/`、`i00-after-t1/`、`i00-baseline-393x852/`）：
+  - 静态令牌解析：旧 79 个变量在 T1 后**缺失 0**，可解析 157 个（101 + 56）；同名 23 个中仅 `--font-family` 为真实值变化（§1.1 强制收敛，计划已标注为预期变化），`--shadow-brand` 仅格式差异渲染值相同。
+  - Edge headless + CDP 抓取 6 路由 computed style 逐属性对比（795 个元素）：颜色 / 背景 / 渐变 / 圆角 / 阴影 / 字号 / 字重 / 边框 / 行高等**视觉外观属性差异 0，零视觉回归 ✅**。字体族收敛连带引起 `width`/`height` 几何值差异，属预期变化。
+  - 截图方式说明：首轮 `--virtual-time-budget` 得到空白页（`main.tsx` 的 `await initializeDatabase()` 是真实 IndexedDB 异步，虚拟时间不等它完成），已改为 CDP 轮询 `.app-shell` / `.tab-bar` 挂载后再截图，18 张均 `mounted=true`。
+- **全套检查**：`npm run typecheck` ✅ / `npm run lint` ✅ / `npm test` ✅（9 文件 44 项，含重写后的 TC-56 4 项）/ `npm run build` ✅（PWA precache 37 项）。非阻塞提示沿用 T1 前状态：`App.test.tsx` 的 React `act(...)` 警告、主 bundle 609.29 kB 超 Vite 500 kB 阈值。
+- **T3 归零对照基线**：旧前缀 `var(--color-|radius-|space-|gradient-|shadow-warm)` 引用 630 处 / 9 文件；`src/index.css:231` 硬编码 `linear-gradient` 1 处；`--color-primary-focus` 21 处（19 `color:` + 1 `background:` + 1 `stroke`）。
+- **遗留归属**：T2 逐文件迁移 F-05 的 9 个文件（禁止全局 sed）、`--color-primary-focus` 按 Q2 重选、`storage-backup.css:243`（`background:`）与 `Illustration.tsx:324`（`stroke`）逐处判定；T3 引用归零后删除 `tokens.legacy.css` 及 import 并补齐两条断言。页面内其余「年度考核」页面名、`.kv`/`.tip`/`.sel-row` 边距、45 项结构组件规格属 I-01 之后轮次。
+- **明确未动**：`docs/spec/` 7 份规格（R-INC-06）、`docs/legacy/`（保留审计）、`src/db/` 与全部 `*-service.ts`（R-INC-05 业务冻结）、路由 path / `vite base` / manifest / `formatVersion`、11 处 `window.confirm`、9 个 feature CSS 的旧令牌引用。
+
+## 增量轮次 I-00 · Stage T2（GAP-01 引用迁移 / GAP-02 安全区落地 / Q2 重选）
+
+- **逐文件迁移 F-05 的 8 个产品文件**（禁止全局 sed）：`phase3.css`(172+11)、`index.css`(59+2)、`archive.css`(121+11)、`report.css`(86+2)、`storage-backup.css`(69+2)、`Illustration.tsx`(52+10)、`attachments.css`(12+1)、`delight.css`(7+2)。**合计 619 处** = 578 处按 §5.1 映射表机械改名 + 41 处语义判定；与 T1 记录的 630 处旧前缀引用核对（630 − 11 处 legacy 自引用 = 619）完全吻合，未映射变量 0。`tokens.legacy.css` 保持原样，其 11 处自引用留待 T3 删除时归零。
+- **映射与取值影响**：`--color-*`→§A 色名、`--radius-*`→`--r-*`、`--space-*`→`--sp-*`、`--shadow-warm*`→`--shadow(-s)`、`--gradient-*`→`--grad-*` 均为同值或解析值相同（computed style `backgroundImage` 差异 0 实证）；**唯一规格强制取值变化**是 `--color-ink-2` `#7C7C8A`→`--ink-2` `#6B6B78`（§2.3 v2.0 修正）。
+- **Q2 · `--color-primary-focus` 21 处重选**（ADR-I00-02）：19 处 `color:` → `--orange-ink`（逐处复核背景均为 `*-soft` 浅底 / `--surface` / transparent，无「明快填充色底」，故 ADR 第 2 条 `--ink-deep` 不适用）；`Illustration.tsx:324` 的 `stroke` → `--orange-ink`（第 1 条明确含「描边」）；`storage-backup.css:243` 唯一 `background:` → `--orange-ink` 过渡态并上报（见下）。禁止沿用 `#A8592B`、禁止 `--orange-d`，两条禁令均遵守。
+- **`--color-mint-focus` / `--color-lemon-focus` 20 处按 §2.2 逐处裁决**：同一规则块内 `background` 为对应 `*-soft` 浅底的 8 处 → `--mint-ink` / `--lemon-ink`（唯一配对，不得交叉混用）；其余 12 处（普通强调文字 / SVG 描边）按 §5.1 同值纯改名 → `--mint-d` / `--lemon-d`。
+- **GAP-02 落地**：`src/index.css` 的 `.page-shell` 左右 padding `22px` → `var(--gutter)`（零视觉变化）；`.tab-bar` 高度 `calc(78px + env(...))` → `calc(56px + var(--safe-bottom))`（§8.0「56px + 安全区 34px」）。393×852 视口实测：画布 `393px×852px`、`--gutter 22px` / `--status-h 54px` / `--safe-bottom 34px`、Tab Bar `90px`、页面左右 padding `22px/22px`。
+- **全套检查**：`npm run typecheck` ✅ / `npm run lint` ✅ / `npm test` ✅（9 文件 44 项）/ `npm run build` ✅（PWA precache 37 项，主 bundle 608.86 kB）。非阻塞提示沿用 T1：`App.test.tsx` 的 React `act(...)` 警告、bundle 超 Vite 500 kB 阈值。
+- **T2 前后零回归验证**（报告见 `.screenshots/I00-StageT2-零回归报告.md`，新增截图 12 张归档于 `.screenshots/i00-after-t2/`、`i00-baseline-393x852-t2/`，累计 30 张）：Edge headless + CDP 抓取 6 路由共 795 个元素 computed style 逐属性对比 —— `color` 差异 183 处（170 处 `--ink-2` 修正、13 处 Q2 重选，均为规格强制预期变化）、`height` 差异 6 处（`.tab-bar` 78→90px，GAP-02 预期变化），**其余 14 项属性差异全部为 0**，零视觉回归 ✅。12 张截图全部 `mounted=true`。
+- **引用归零统计**：产品源码旧前缀 `var()` 引用 **630 → 0** ✅；硬编码 hex / rgb 0 ✅；手写 `linear-gradient` 仍 1 处（`index.css:231`，见上报项 2）；§A 标准名引用 160 → 781。
+- **R-INC-08 上报 3 项（均未在 T2 自行折中，待用户裁决）**：
+  1. `storage-backup.css:243` `.danger-button`：`--orange-ink` 作 background 属 §A 定义外 misuse，白字 `--on-primary` 违反 §2.1 铁律 2；§A 无「深色危险按钮底」令牌。建议按 §2.1 改 `--coral` + `--ink-deep`（属 UI 形态整改，超出 T2 范畴），T2 仅做令牌改名、视觉近乎不变。不阻塞 T3。
+  2. `src/index.css:231` `.about-card` 手写 `linear-gradient`：§2.4 禁止另写，但 §A 6 组 `--grad-*` 全为饱和色、无一对应现有「浅粉→浅橙」，强行替换需连带改卡片内文字色、属 UI 重建。**这是 T3 的唯一阻塞项** —— 未清零前 T3 不能补「零 `linear-gradient`」断言。
+  3. `src/index.css:32/63/64` 产品代码引用「仅设计稿展示用」的 `--doc-bg` / `--frame` / `--frame-edge`（§5.1 明确要求上报）；现状为桌面预览手机外框装饰，T2 按同值纯改名、视觉零变化，建议 I-01+ 决定保留（记 ADR）或移除。
+- **回滚方式**：T2 前 8 个源文件与 `dist/` 构建产物快照存于 `.tmp-i00-t2-before/`；因 T1 改动尚未提交，**禁止用 `git checkout -- <file>` 回滚 T2**（会连 T1 一起回退到 `c3eb289`），须用快照逐文件 `cp` 恢复。禁止 `git reset --hard` / `git clean -fd`。
+- **停止点**：按「一轮一 GAP」停在 T2 验收点，**未进入 T3**。T3 前置：产品源码引用归零已达成；上报项 2 需用户裁决后才能补齐测试断言并删除 `tokens.legacy.css`。
+
+## 增量轮次 I-00 · Stage T3（GAP-01 清理 / 单源收口 / ADR-I00-05）
+
+- **用户裁决执行（ADR-I00-05）**：按「按 §2.4 改 `--grad-warm` 和 `--ink-deep`」处理 T2 唯一阻塞项 —— `src/index.css` `.about-card` 手写 `linear-gradient(135deg, var(--coral-l), var(--orange-l))` → `var(--grad-warm)`；卡片内 `.about-card-title` / `.about-card-text` / `.about-card-version` 三处文字色 `--ink` / `--ink-2` / `--ink-3` → 统一 `var(--ink-deep)`。依据 §2.4 表格（`--grad-warm` 唯一文字色 `--ink-deep`）与 §2.1 铁律 1；文字层次由 `--fs-18/13/11` 保持，不引入额外色值。特写对比见 `.screenshots/i00-aboutcard-t3-before.png` / `i00-aboutcard-t3-after.png`。
+- **单源清理**：删除 `src/index.css` 的 `@import "./styles/tokens.legacy.css"` 与 `src/styles/tokens.legacy.css` 文件本身（56 个旧令牌、11 处自引用随之归零）。删除后复核：§A 101 个令牌、旧前缀 `var()` 0、未定义变量 0、手写 `linear-gradient` 0、硬编码 hex/rgb 0、额外 `font-family` 值 0（3 处均为合规 `var(--font-family)` 引用）。
+- **F-06 同轮重写 `tokens-consistency.test.ts`**：T1 的「legacy 56 个零交集」断言因文件删除必挂，改为 10 项 —— ① §A 逐字同构 101 ② legacy 已删除且无 import ③ 全仓零旧前缀 `var()` ④ 所有 `var()` 指向 §A（单源闭环）⑤ 零手写 `linear-gradient` ⑥ 零额外 `font-family` ⑦ 配置层值 == §A（Q1，保留）⑧ 零硬编码 hex/rgb（保留）⑨ `.about-card` §2.4 裁决固化 ⑩ TC-57 画布 393×852 与安全区三令牌静态校验。未新增 TC 编号（§16.6 / Prompt §9）。
+  - 排障留痕：首轮全套检查因 `.tmp-i00-t3-before/` 快照内旧测试文件被 Vitest 收集而报 3 项失败（其 `ROOT` 指向快照目录、找不到 `docs/spec/DESIGN.md`）；已重命名为 `.test.ts.bak` 并复核所有 `.tmp-i00-*` 下无被收集测试文件，重跑全绿。
+- **全套检查**：`npm run typecheck` ✅ / `npm run lint` ✅ / `npm test` ✅（9 文件 **50 项**，T2 为 44 项，+6 来自本测试文件 4 → 10 项）/ `npm run build` ✅（PWA precache 37 项，主 bundle 608.86 kB）。非阻塞提示沿用 T1：`App.test.tsx` 的 React `act(...)` 警告、bundle 超 Vite 500 kB 阈值。
+- **T3 前后零回归验证**（报告见 `.screenshots/I00-StageT3-零回归报告.md`，新增截图 14 张归档于 `.screenshots/i00-after-t3/`、`i00-baseline-393x852-t3/` 及两张 `.about-card` 特写，累计 42 + 2 张）：Edge headless + CDP 抓取 6 路由共 795 元素、18 项 computed style 属性对比 —— 前 5 路由差异 **0**；`/profile` 仅 4 处差异（`backgroundImage` 1 处 + `color` 3 处），全部为用户裁决批准的 `.about-card` 预期变化，其余属性差异全为 0，**零视觉回归 ✅**。393×852 视口实测：画布 `393×852`、Tab Bar `90px`、页面左右 padding `22px/22px`、`--gutter 22px` / `--status-h 54px` / `--safe-bottom 34px` 全部生效。
+- **§7 完成定义第 1 条达成**：`tokens.css` 与 §A 逐字同构、`tokens.legacy.css` 已删除、全仓旧前缀引用 0、源码零硬编码 hex/rgb / 额外 `font-family` / 额外 `linear-gradient`。第 2、3 条（画布、术语）由 T1/T2 达成并在本轮复验。
+- **按 §6.4 补更新 `docs/TEST_PLAN.md`**（T1/T2 遗漏，本轮收口补齐）：Phase 0 的 TC-56 项数 5 → 10；追加「增量轮次 I-00 验收状态」小节记录 T1/T2/T3 测试项数（44/44/50）、TC-57 的 CDP 实测 + 静态断言、TC-58-1 覆盖，并明确标注 TC-57/58 完整覆盖矩阵与 §7.1/7.2 组件规格核对属 GAP-05/06 与 I-01+，不冒充完成。**追加 `docs/DECISIONS.md` 的 `ADR-I00-05`**。
+- **R-INC-08 遗留项（不阻塞 T3，按 T2 结论留待 I-01+，未重新询问）**：① `storage-backup.css:243` `.danger-button`（`--orange-ink` 作 background + 白字 `--on-primary`，违反 §2.1 铁律 2）；② `src/index.css` 引用「仅设计稿展示用」`--doc-bg` / `--frame` / `--frame-edge`（§5.1）；③ 本轮新记录的既有白字实例 `.profile-hero`（`--grad-warm` + `--on-primary`）、`.primary-button`（`--orange` + `--on-primary`）等违反 §11「明快彩色底上文字全部 `--ink-deep`」，按「一轮一 GAP、不跨轮批量修改」未擅自整改，归入 GAP-06 / I-01+。④ §7 完成定义第 4/5/7 条（组件规格核对、TC-57/58 完整覆盖矩阵、《V3.0 增量收敛报告》）属 I-01 之后轮次，本轮如实标注未闭环。
+- **回滚方式**：T3 前 `src/index.css` / `tokens-consistency.test.ts` / `tokens.legacy.css` / 三份文档与 `dist/` 快照存于 `.tmp-i00-t3-before/`（快照内测试文件已重命名为 `.bak`）；因 T1/T2/T3 均未提交，**禁止 `git checkout -- <file>` / `git reset --hard` / `git clean -fd`**，须用快照逐文件 `cp` 恢复。T2 快照 `.tmp-i00-t2-before/` 仍保留。
+- **停止点**：按「一轮一 GAP」停在 **I-00 / T3 验收点**，**未进入 I-01**。I-00（GAP-01 令牌迁移）T1 → T2 → T3 三阶段全部闭环；下一轮须用户确认后启动。

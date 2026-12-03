@@ -18,8 +18,8 @@ export default defineConfig({
         short_name: '时迹',
         description: '记录生活的点滴，留下时间的轨迹。',
         lang: 'zh-CN',
-        theme_color: '#FF9A5B',
-        background_color: '#FFF9F3',
+        theme_color: '#FF9A5B', // 来源：DESIGN.md §A --orange
+        background_color: '#FFF9F3', // 来源：DESIGN.md §A --canvas
         display: 'standalone',
         start_url: '/LifeTrace/',
         scope: '/LifeTrace/',

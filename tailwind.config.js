@@ -1,32 +1,37 @@
 /** @type {import('tailwindcss').Config} */
+// Q1 / ADR-I00-01：以下字面量全部来源：DESIGN.md §A（唯一事实来源）。
+// 值必须 == §A 对应令牌，由 src/styles/tokens-consistency.test.ts 自动校验。
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      // 来源：DESIGN.md §A §5–§9（19 项逐值标注）
       colors: {
-        primary: '#FF9A5B',
-        'primary-focus': '#F07F3E',
-        'primary-soft': '#FFF0E5',
-        mint: '#3FC9A8',
-        'mint-focus': '#28B18F',
-        'mint-soft': '#E4F8F1',
-        blue: '#5AA9F0',
-        'blue-soft': '#E7F2FE',
-        coral: '#FF7A95',
-        'coral-soft': '#FFE9EE',
-        lemon: '#FFC93C',
-        'lemon-focus': '#B8860B',
-        'lemon-soft': '#FFF6DC',
-        ink: '#3A3A44',
-        'ink-2': '#7C7C8A',
-        'ink-3': '#AFAFBC',
-        canvas: '#FFF9F3',
-        surface: '#FFFFFF',
-        line: '#F0ECE6',
+        primary: '#FF9A5B',        // 来源：DESIGN.md §A --orange
+        'primary-focus': '#F07F3E', // 来源：DESIGN.md §A --orange-d（值不变，配置层色名）
+        'primary-soft': '#FFF0E5',  // 来源：DESIGN.md §A --orange-l
+        mint: '#3FC9A8',            // 来源：DESIGN.md §A --mint
+        'mint-focus': '#28B18F',    // 来源：DESIGN.md §A --mint-d
+        'mint-soft': '#E4F8F1',     // 来源：DESIGN.md §A --mint-l
+        blue: '#5AA9F0',            // 来源：DESIGN.md §A --blue
+        'blue-soft': '#E7F2FE',     // 来源：DESIGN.md §A --blue-l
+        coral: '#FF7A95',           // 来源：DESIGN.md §A --coral
+        'coral-soft': '#FFE9EE',    // 来源：DESIGN.md §A --coral-l
+        lemon: '#FFC93C',           // 来源：DESIGN.md §A --lemon
+        'lemon-focus': '#B8860B',   // 来源：DESIGN.md §A --lemon-d
+        'lemon-soft': '#FFF6DC',    // 来源：DESIGN.md §A --lemon-l
+        ink: '#3A3A44',             // 来源：DESIGN.md §A --ink
+        'ink-2': '#6B6B78',         // 来源：DESIGN.md §A --ink-2（V3.0 已修正，原 #7C7C8A 漂移）
+        'ink-3': '#AFAFBC',         // 来源：DESIGN.md §A --ink-3
+        canvas: '#FFF9F3',          // 来源：DESIGN.md §A --canvas
+        surface: '#FFFFFF',         // 来源：DESIGN.md §A --surface
+        line: '#F0ECE6',            // 来源：DESIGN.md §A --line
       },
+      // 来源：DESIGN.md §A §1.1（唯一字体族，收敛掉旧版多候选栈）
       fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+        sans: ['"PingFang SC"', 'sans-serif'],
       },
+      // 来源：DESIGN.md §A §3（正文 13 级，值与 §A 一致）
       fontSize: {
         10: '10px',
         11: '11px',
@@ -42,6 +47,7 @@ export default {
         32: '32px',
         38: '38px',
       },
+      // 来源：DESIGN.md §A §10（唯一 9 档，值与 §A 一致）
       borderRadius: {
         none: '0px',
         xs: '6px',
@@ -53,6 +59,7 @@ export default {
         pill: '9999px',
         circle: '50%',
       },
+      // 来源：DESIGN.md §A §12（暖色阴影，值与 §A 一致）
       boxShadow: {
         flat: 'none',
         soft: '0 3px 10px rgba(120,90,60,.07)',

@@ -31,10 +31,10 @@ describe("Phase 0 application shell", () => {
       within(navigation).getByRole("link", { name: "档案" }),
     ).toBeInTheDocument();
     expect(
-      within(navigation).getByRole("link", { name: "关键事件" }),
+      within(navigation).getByRole("link", { name: "事件" }),
     ).toBeInTheDocument();
     expect(
-      within(navigation).getByRole("link", { name: "年度考核" }),
+      within(navigation).getByRole("link", { name: "年度" }),
     ).toBeInTheDocument();
     expect(
       within(navigation).getByRole("link", { name: "我的" }),
@@ -174,7 +174,7 @@ describe("Phase 0 application shell", () => {
     await user.click(screen.getByRole("button", { name: "保存" }));
     expect(await screen.findByText("发生记录已记下。")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("link", { name: "年度考核" }));
+    await user.click(screen.getByRole("link", { name: "年度" }));
     await user.click(await screen.findByRole("button", { name: "新增目标" }));
     await user.type(
       screen.getByRole("textbox", { name: "目标名称" }),

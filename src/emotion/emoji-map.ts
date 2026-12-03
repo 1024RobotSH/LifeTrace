@@ -1,8 +1,8 @@
 export const emojiMap = {
   home: { emoji: "🏠", label: "总览" },
   archive: { emoji: "🗂️", label: "档案" },
-  cadence: { emoji: "⏰", label: "关键事件" },
-  report: { emoji: "📊", label: "年度考核" },
+  cadence: { emoji: "⏰", label: "事件" },
+  report: { emoji: "📊", label: "年度" },
   profile: { emoji: "👤", label: "我的" },
   settings: { emoji: "⚙️", label: "设置" },
   movie: { emoji: "🎬", label: "电影" },

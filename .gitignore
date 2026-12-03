@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Agent workspace
+.workbuddy/
+
+# 迁移临时快照
+.tmp-i00-*/

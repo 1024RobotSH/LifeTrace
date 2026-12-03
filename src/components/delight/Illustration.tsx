@@ -25,8 +25,8 @@ function EmptyIllustration(): ReactNode {
         width="60"
         height="34"
         rx="6"
-        fill="var(--color-surface)"
-        stroke="var(--color-blue)"
+        fill="var(--surface)"
+        stroke="var(--blue)"
         strokeWidth="3"
       />
       <line
@@ -34,7 +34,7 @@ function EmptyIllustration(): ReactNode {
         y1="64"
         x2="60"
         y2="98"
-        stroke="var(--color-blue)"
+        stroke="var(--blue)"
         strokeWidth="2"
       />
       <ellipse
@@ -42,29 +42,29 @@ function EmptyIllustration(): ReactNode {
         cy="46"
         rx="26"
         ry="24"
-        fill="var(--color-lemon-soft)"
-        stroke="var(--color-lemon)"
+        fill="var(--lemon-l)"
+        stroke="var(--lemon)"
         strokeWidth="3"
       />
       <path
         d="M40 50 q-8 6 -2 14"
-        stroke="var(--color-lemon)"
+        stroke="var(--lemon)"
         strokeWidth="3"
         fill="none"
         strokeLinecap="round"
       />
       <path
         d="M80 50 q8 6 2 14"
-        stroke="var(--color-lemon)"
+        stroke="var(--lemon)"
         strokeWidth="3"
         fill="none"
         strokeLinecap="round"
       />
-      <circle cx="51" cy="42" r="2.5" fill="var(--color-ink)" />
-      <circle cx="69" cy="42" r="2.5" fill="var(--color-ink)" />
-      <path d="M57 48 l3 4 3 -4 z" fill="var(--color-primary)" />
-      <circle cx="45" cy="50" r="3" fill="var(--color-coral)" opacity="0.5" />
-      <circle cx="75" cy="50" r="3" fill="var(--color-coral)" opacity="0.5" />
+      <circle cx="51" cy="42" r="2.5" fill="var(--ink)" />
+      <circle cx="69" cy="42" r="2.5" fill="var(--ink)" />
+      <path d="M57 48 l3 4 3 -4 z" fill="var(--orange)" />
+      <circle cx="45" cy="50" r="3" fill="var(--coral)" opacity="0.5" />
+      <circle cx="75" cy="50" r="3" fill="var(--coral)" opacity="0.5" />
     </svg>
   );
 }
@@ -76,8 +76,8 @@ function NoResultIllustration(): ReactNode {
         cx="52"
         cy="52"
         r="22"
-        fill="var(--color-blue-soft)"
-        stroke="var(--color-blue)"
+        fill="var(--blue-l)"
+        stroke="var(--blue)"
         strokeWidth="5"
       />
       <line
@@ -85,12 +85,12 @@ function NoResultIllustration(): ReactNode {
         y1="68"
         x2="88"
         y2="88"
-        stroke="var(--color-blue)"
+        stroke="var(--blue)"
         strokeWidth="7"
         strokeLinecap="round"
       />
-      <circle cx="44" cy="46" r="2" fill="var(--color-blue)" />
-      <circle cx="58" cy="50" r="1.5" fill="var(--color-blue)" />
+      <circle cx="44" cy="46" r="2" fill="var(--blue)" />
+      <circle cx="58" cy="50" r="1.5" fill="var(--blue)" />
     </svg>
   );
 }
@@ -100,28 +100,28 @@ function GoalCelebrationIllustration(): ReactNode {
     <svg viewBox="0 0 120 120" role="presentation">
       <path
         d="M30 24 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 z"
-        fill="var(--color-lemon)"
+        fill="var(--lemon)"
       />
       <path
         d="M92 20 l2.5 5.5 5.5 0.8 -4 3.8 1 5.4 -5 -2.6 -5 2.6 1 -5.4 -4 -3.8 5.5 -0.8 z"
-        fill="var(--color-coral)"
+        fill="var(--coral)"
       />
       <path
         d="M42 40 h36 v10 a18 18 0 0 1 -36 0 z"
-        fill="var(--color-lemon)"
-        stroke="var(--color-lemon-focus)"
+        fill="var(--lemon)"
+        stroke="var(--lemon-d)"
         strokeWidth="2.5"
       />
       <path
         d="M42 42 q-10 0 -10 8 q0 8 10 8"
         fill="none"
-        stroke="var(--color-lemon-focus)"
+        stroke="var(--lemon-d)"
         strokeWidth="3"
       />
       <path
         d="M78 42 q10 0 10 8 q0 8 -10 8"
         fill="none"
-        stroke="var(--color-lemon-focus)"
+        stroke="var(--lemon-d)"
         strokeWidth="3"
       />
       <rect
@@ -129,8 +129,8 @@ function GoalCelebrationIllustration(): ReactNode {
         y="68"
         width="12"
         height="10"
-        fill="var(--color-lemon)"
-        stroke="var(--color-lemon-focus)"
+        fill="var(--lemon)"
+        stroke="var(--lemon-d)"
         strokeWidth="2.5"
       />
       <rect
@@ -139,8 +139,8 @@ function GoalCelebrationIllustration(): ReactNode {
         width="28"
         height="8"
         rx="3"
-        fill="var(--color-lemon)"
-        stroke="var(--color-lemon-focus)"
+        fill="var(--lemon)"
+        stroke="var(--lemon-d)"
         strokeWidth="2.5"
       />
     </svg>
@@ -156,16 +156,16 @@ function BackupSuccessIllustration(): ReactNode {
         width="60"
         height="44"
         rx="6"
-        fill="var(--color-mint-soft)"
-        stroke="var(--color-mint)"
+        fill="var(--mint-l)"
+        stroke="var(--mint)"
         strokeWidth="3"
       />
-      <path d="M30 56 h60" stroke="var(--color-mint)" strokeWidth="3" />
-      <path d="M56 44 v12 M64 44 v12" stroke="var(--color-mint)" strokeWidth="3" />
+      <path d="M30 56 h60" stroke="var(--mint)" strokeWidth="3" />
+      <path d="M56 44 v12 M64 44 v12" stroke="var(--mint)" strokeWidth="3" />
       <path
         d="M48 66 l8 8 16 -16"
         fill="none"
-        stroke="var(--color-mint-focus)"
+        stroke="var(--mint-d)"
         strokeWidth="4"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -181,32 +181,32 @@ function StorageLowIllustration(): ReactNode {
         cx="60"
         cy="60"
         r="34"
-        fill="var(--color-coral-soft)"
-        stroke="var(--color-coral)"
+        fill="var(--coral-l)"
+        stroke="var(--coral)"
         strokeWidth="3"
       />
       <path
         d="M44 50 l8 3"
-        stroke="var(--color-ink)"
+        stroke="var(--ink)"
         strokeWidth="3"
         strokeLinecap="round"
       />
       <path
         d="M76 50 l-8 3"
-        stroke="var(--color-ink)"
+        stroke="var(--ink)"
         strokeWidth="3"
         strokeLinecap="round"
       />
-      <circle cx="48" cy="60" r="3" fill="var(--color-ink)" />
-      <circle cx="72" cy="60" r="3" fill="var(--color-ink)" />
+      <circle cx="48" cy="60" r="3" fill="var(--ink)" />
+      <circle cx="72" cy="60" r="3" fill="var(--ink)" />
       <path
         d="M52 74 q8 -6 16 0"
         fill="none"
-        stroke="var(--color-ink)"
+        stroke="var(--ink)"
         strokeWidth="3"
         strokeLinecap="round"
       />
-      <path d="M86 44 q4 8 0 12 q-4 -4 0 -12 z" fill="var(--color-blue)" />
+      <path d="M86 44 q4 8 0 12 q-4 -4 0 -12 z" fill="var(--blue)" />
     </svg>
   );
 }
@@ -220,17 +220,17 @@ function ReportCoverIllustration(): ReactNode {
         width="64"
         height="60"
         rx="8"
-        fill="var(--color-mint-soft)"
-        stroke="var(--color-mint)"
+        fill="var(--mint-l)"
+        stroke="var(--mint)"
         strokeWidth="3"
       />
-      <rect x="28" y="30" width="64" height="16" rx="8" fill="var(--color-mint)" />
+      <rect x="28" y="30" width="64" height="16" rx="8" fill="var(--mint)" />
       <line
         x1="40"
         y1="22"
         x2="40"
         y2="34"
-        stroke="var(--color-mint)"
+        stroke="var(--mint)"
         strokeWidth="4"
         strokeLinecap="round"
       />
@@ -239,7 +239,7 @@ function ReportCoverIllustration(): ReactNode {
         y1="22"
         x2="80"
         y2="34"
-        stroke="var(--color-mint)"
+        stroke="var(--mint)"
         strokeWidth="4"
         strokeLinecap="round"
       />
@@ -248,7 +248,7 @@ function ReportCoverIllustration(): ReactNode {
         y1="58"
         x2="80"
         y2="58"
-        stroke="var(--color-mint)"
+        stroke="var(--mint)"
         strokeWidth="2"
         strokeLinecap="round"
         opacity="0.6"
@@ -258,7 +258,7 @@ function ReportCoverIllustration(): ReactNode {
         y1="68"
         x2="70"
         y2="68"
-        stroke="var(--color-mint)"
+        stroke="var(--mint)"
         strokeWidth="2"
         strokeLinecap="round"
         opacity="0.6"
@@ -268,14 +268,14 @@ function ReportCoverIllustration(): ReactNode {
         y1="78"
         x2="76"
         y2="78"
-        stroke="var(--color-mint)"
+        stroke="var(--mint)"
         strokeWidth="2"
         strokeLinecap="round"
         opacity="0.6"
       />
       <path
         d="M90 28 l2 4.5 4.5 0.7 -3.2 3.1 0.8 4.5 -4.1 -2.2 -4.1 2.2 0.8 -4.5 -3.2 -3.1 4.5 -0.7 z"
-        fill="var(--color-lemon)"
+        fill="var(--lemon)"
       />
     </svg>
   );
@@ -289,39 +289,39 @@ function MascotIllustration(): ReactNode {
         cy="70"
         rx="30"
         ry="32"
-        fill="var(--color-lemon)"
-        stroke="var(--color-lemon-focus)"
+        fill="var(--lemon)"
+        stroke="var(--lemon-d)"
         strokeWidth="3"
       />
       <path
         d="M40 44 l-5 -16 l11 7 z"
-        fill="var(--color-lemon)"
-        stroke="var(--color-lemon-focus)"
+        fill="var(--lemon)"
+        stroke="var(--lemon-d)"
         strokeWidth="3"
         strokeLinejoin="round"
       />
       <path
         d="M80 44 l5 -16 l-11 7 z"
-        fill="var(--color-lemon)"
-        stroke="var(--color-lemon-focus)"
+        fill="var(--lemon)"
+        stroke="var(--lemon-d)"
         strokeWidth="3"
         strokeLinejoin="round"
       />
-      <circle cx="50" cy="64" r="3" fill="var(--color-ink)" />
-      <circle cx="70" cy="64" r="3" fill="var(--color-ink)" />
-      <circle cx="42" cy="74" r="3.5" fill="var(--color-coral)" opacity="0.55" />
-      <circle cx="78" cy="74" r="3.5" fill="var(--color-coral)" opacity="0.55" />
+      <circle cx="50" cy="64" r="3" fill="var(--ink)" />
+      <circle cx="70" cy="64" r="3" fill="var(--ink)" />
+      <circle cx="42" cy="74" r="3.5" fill="var(--coral)" opacity="0.55" />
+      <circle cx="78" cy="74" r="3.5" fill="var(--coral)" opacity="0.55" />
       <path
         d="M54 74 q6 6 12 0"
         fill="none"
-        stroke="var(--color-ink)"
+        stroke="var(--ink)"
         strokeWidth="2.5"
         strokeLinecap="round"
       />
       <path
         d="M60 90 C 48 78, 38 84, 38 94 C 38 104, 60 112, 60 112 C 60 112, 82 104, 82 94 C 82 84, 72 78, 60 90 Z"
-        fill="var(--color-primary)"
-        stroke="var(--color-primary-focus)"
+        fill="var(--orange)"
+        stroke="var(--orange-ink)"
         strokeWidth="2.5"
         strokeLinejoin="round"
       />

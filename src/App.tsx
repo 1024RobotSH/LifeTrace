@@ -247,9 +247,9 @@ export default function App() {
             end={tab.path === "/"}
             aria-label={
               tab.path === "/cadence"
-                ? "关键事件"
+                ? "事件"
                 : tab.path === "/report"
-                  ? "年度考核"
+                  ? "年度"
                   : undefined
             }
             className={({ isActive }) => `tab-item${isActive ? " active" : ""}`}

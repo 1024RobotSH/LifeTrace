@@ -9,7 +9,7 @@
 
 - [x] TC-45：五个导航 Tab 均存在（已覆盖基础导航测试）
 - [x] TC-51：个人中心可直达（已覆盖底部导航直达测试）
-- [x] TC-56：视觉令牌与 DESIGN.md 对齐（已实现 `tokens-consistency.test.ts` 全量自动一致性测试，5 项通过）
+- [x] TC-56：视觉令牌与 DESIGN.md 对齐（已实现 `tokens-consistency.test.ts` 全量自动一致性测试，I-00 Stage T3 收口后 **10 项通过**）
 
 完整 TC-01～TC-44、TC-45～TC-50、TC-51～TC-55 和 TC-56 将随后续 Phase 补充执行记录。
 
@@ -149,3 +149,18 @@ Phase 5（5.1–5.5）验证结果：8 个测试文件、39 项测试通过；�
 **汇总**：56 条全部通过（🤖 自动化 38 条 + 👁️ 人工/浏览器走查 14 条 + 📱 iPhone 实机 4 条），实机结果详见 `docs/IPHONE_TEST_CHECKLIST.md`。
 
 Phase 6 验证结果：9 个测试文件、44 项测试通过（新增 TC-56 令牌一致性测试 5 项）；类型检查、ESLint、生产构建通过；修复 report.css 打印样式 5 处硬编码色值为令牌引用；SPA 刷新 404 已修复（`public/404.html` + `index.html` 恢复脚本 + `public/.nojekyll`）。
+
+## 增量轮次 I-00 验收状态（2026-12-03）
+
+> 按《增量开发 Prompt V3.0》§6.4 补更新（T1 / T2 遗漏，本轮收口补齐）；详细工程记录见 `docs/DEVELOPMENT_LOG.md`，零回归证据见 `.screenshots/I00-StageT3-零回归报告.md`。
+
+| Stage | 测试文件 | 测试项 | `tokens-consistency.test.ts` | 结果 |
+| --- | --- | --- | --- | --- |
+| T1 并存 | 9 | 44 | 4 项 | ✅ |
+| T2 引用迁移 | 9 | 44 | 4 项 | ✅ |
+| T3 清理（单源） | 9 | 50 | **10 项** | ✅ |
+
+- **TC-56**：T3 后 `tokens-consistency.test.ts` 扩展为 10 项 —— §A 逐字同构（101）、`tokens.legacy.css` 已删除且无 import、全仓零旧前缀 `var()`、所有 `var()` 指向 §A（单源闭环）、源码零手写 `linear-gradient`、零额外 `font-family`、配置层值 == §A（Q1 / ADR-I00-01）、零硬编码 hex/rgb、`.about-card` §2.4 裁决固化（ADR-I00-05）、TC-57 画布静态校验。
+- **TC-57**：393×852 视口 CDP 实测（画布 393×852、`--gutter 22px` / `--status-h 54px` / `--safe-bottom 34px`、Tab Bar 90px、页面左右 padding 22px）+ 上述静态断言；6 路由截图归档于 `.screenshots/i00-baseline-393x852-t3/`。
+- **TC-58-1**：`tokens.css` 与 §A 逐字同构、源码零硬编码色值，由 TC-56 自动化覆盖。
+- **本轮未闭环（如实标注，不冒充完成）**：TC-57 / TC-58 及其子项的完整覆盖矩阵、§7.1 15 项 + §7.2 45 项组件规格逐项核对（GAP-05 / GAP-06），以及《V3.0 增量收敛报告》，均属 I-01 之后轮次。I-00 的 GAP-01（令牌迁移 T1→T2→T3）已全部闭环。

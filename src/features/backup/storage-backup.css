@@ -1,17 +1,17 @@
 .storage-backup-panel {
   display: grid;
-  gap: var(--space-md);
-  margin-bottom: var(--space-section);
+  gap: var(--sp-md);
+  margin-bottom: var(--sp-section);
 }
 
 .profile-settings-group {
   display: grid;
-  gap: var(--space-sm);
+  gap: var(--sp-sm);
 }
 
 .profile-settings-group > h2 {
   margin: 0 0 2px;
-  color: var(--color-ink-2);
+  color: var(--ink-2);
   font-size: var(--fs-13);
   font-weight: 500;
 }
@@ -22,9 +22,9 @@
   overflow: hidden;
   border: 0;
   border-radius: 15px;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-warm-sm);
-  color: var(--color-ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--ink);
 }
 
 .profile-setting-summary {
@@ -44,7 +44,7 @@
 }
 
 .profile-setting-card[open] > .profile-setting-summary {
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--line);
 }
 
 .profile-setting-icon {
@@ -58,28 +58,28 @@
 }
 
 .profile-setting-icon.save {
-  background: var(--color-mint-soft);
+  background: var(--mint-l);
 }
 
 .profile-setting-icon.restore,
 .profile-setting-icon.reminder {
-  background: var(--color-blue-soft);
+  background: var(--blue-l);
 }
 
 .profile-setting-icon.export {
-  background: var(--color-primary-soft);
+  background: var(--orange-l);
 }
 
 .profile-setting-icon.storage {
-  background: var(--color-lemon-soft);
+  background: var(--lemon-l);
 }
 
 .profile-setting-icon.attachments {
-  background: var(--color-neutral-soft);
+  background: var(--neutral-l);
 }
 
 .profile-setting-icon.domains {
-  background: var(--color-coral-soft);
+  background: var(--coral-l);
 }
 
 .profile-setting-copy {
@@ -96,7 +96,7 @@
 
 .profile-setting-copy small {
   overflow: hidden;
-  color: var(--color-ink-2);
+  color: var(--ink-2);
   font-size: var(--fs-11);
   line-height: 1.4;
   text-overflow: ellipsis;
@@ -105,7 +105,7 @@
 
 .profile-setting-chevron {
   flex: 0 0 auto;
-  color: var(--color-ink-3);
+  color: var(--ink-3);
   font-size: var(--fs-18);
   line-height: 1;
 }
@@ -128,13 +128,13 @@
 
 .profile-setting-content {
   display: grid;
-  gap: var(--space-md);
-  padding: var(--space-md);
+  gap: var(--sp-md);
+  padding: var(--sp-md);
 }
 
 .profile-setting-content > p {
   margin: 0;
-  color: var(--color-ink-2);
+  color: var(--ink-2);
   font-size: var(--fs-12);
   line-height: 1.55;
 }
@@ -146,11 +146,11 @@
 }
 
 .profile-setting-content .storage-hint {
-  color: var(--color-ink-2);
+  color: var(--ink-2);
 }
 
 .knowledge-domain-settings .profile-setting-content > p {
-  color: var(--color-ink-2);
+  color: var(--ink-2);
   font-size: var(--fs-13);
   line-height: 1.5;
 }
@@ -162,7 +162,7 @@
 
 .restore-preview p {
   margin: 0;
-  color: var(--color-ink-2);
+  color: var(--ink-2);
   font-size: var(--fs-12);
   line-height: 1.55;
 }
@@ -172,36 +172,36 @@
 }
 
 .storage-hint {
-  color: var(--color-ink-2);
+  color: var(--ink-2);
 }
 
 .storage-warning {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-sm);
-  border-radius: var(--radius-sm);
-  background: var(--color-lemon-soft);
-  color: var(--color-ink);
+  gap: var(--sp-sm);
+  padding: var(--sp-sm);
+  border-radius: var(--r-sm);
+  background: var(--lemon-l);
+  color: var(--ink);
 }
 
 .storage-stat-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-sm);
+  gap: var(--sp-sm);
   margin: 0;
 }
 
 .storage-stat-list > div {
   display: grid;
   gap: 2px;
-  padding: var(--space-sm);
-  border-radius: var(--radius-md);
-  background: var(--color-canvas);
+  padding: var(--sp-sm);
+  border-radius: var(--r-md);
+  background: var(--canvas);
 }
 
 .storage-stat-list dt {
-  color: var(--color-ink-2);
+  color: var(--ink-2);
   font-size: var(--fs-11);
 }
 
@@ -217,20 +217,20 @@
 
 .restore-preview {
   display: grid;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-  background: var(--color-canvas);
+  gap: var(--sp-sm);
+  padding: var(--sp-md);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--canvas);
 }
 
 .restore-preview ul {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-xs) var(--space-md);
+  gap: var(--sp-xs) var(--sp-md);
   margin: 0;
   padding-left: 18px;
-  color: var(--color-ink-2);
+  color: var(--ink-2);
   font-size: var(--fs-12);
 }
 
@@ -238,10 +238,10 @@
   min-height: 44px;
   width: fit-content;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--r-pill);
   padding: 10px 18px;
-  background: var(--color-primary-focus);
-  color: var(--color-on-primary);
+  background: var(--orange-ink);
+  color: var(--on-primary);
   font-size: var(--fs-13);
   font-weight: 700;
   cursor: pointer;
@@ -254,35 +254,35 @@
 
 .storage-message {
   margin: 0;
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-sm);
+  padding: var(--sp-sm) var(--sp-md);
+  border-radius: var(--r-sm);
   font-size: var(--fs-13);
 }
 
 .storage-message.error,
 .storage-startup-error {
-  background: var(--color-coral-soft);
-  color: var(--color-ink);
+  background: var(--coral-l);
+  color: var(--ink);
 }
 
 .storage-message.success {
-  background: var(--color-mint-soft);
-  color: var(--color-ink);
+  background: var(--mint-l);
+  color: var(--ink);
 }
 
 .attachment-manager-list {
   display: grid;
-  gap: var(--space-sm);
+  gap: var(--sp-sm);
 }
 
 .attachment-manager-item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--space-sm);
+  gap: var(--sp-sm);
   align-items: center;
-  padding: var(--space-sm);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
+  padding: var(--sp-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
 }
 
 .attachment-manager-item .attachment-gallery {
@@ -308,18 +308,18 @@
   min-width: 0;
   gap: 2px;
   overflow-wrap: anywhere;
-  color: var(--color-ink-2);
+  color: var(--ink-2);
   font-size: var(--fs-11);
 }
 
 .attachment-manager-item strong {
-  color: var(--color-ink);
+  color: var(--ink);
   font-size: var(--fs-12);
 }
 
 .archive-visit-attachments {
-  margin-top: var(--space-sm);
-  color: var(--color-ink-2);
+  margin-top: var(--sp-sm);
+  color: var(--ink-2);
   font-size: var(--fs-12);
 }
 
@@ -334,12 +334,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space-sm);
-  margin-top: var(--space-md);
-  padding: var(--space-md);
-  border-radius: var(--radius-md);
-  background: var(--color-lemon-soft);
-  color: var(--color-ink);
+  gap: var(--sp-sm);
+  margin-top: var(--sp-md);
+  padding: var(--sp-md);
+  border-radius: var(--r-md);
+  background: var(--lemon-l);
+  color: var(--ink);
 }
 
 .home-backup-reminder p {
@@ -356,9 +356,9 @@
   display: inline-flex;
   align-items: center;
   padding: 8px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-primary-focus);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--orange-ink);
   font-size: var(--fs-12);
   font-weight: 700;
   text-decoration: none;
@@ -367,7 +367,7 @@
 .storage-startup-error {
   max-width: 760px;
   margin: 0 auto;
-  padding: var(--space-sm) var(--space-xl);
+  padding: var(--sp-sm) var(--sp-xl);
   font-size: var(--fs-12);
 }
 
