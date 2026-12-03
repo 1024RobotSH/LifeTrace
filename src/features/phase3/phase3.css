@@ -953,7 +953,8 @@
   align-content: center;
   justify-items: center;
   gap: 7px;
-  border-radius: var(--r-sm);
+  /* §7.2 #9 快捷入口单项：--r-md */
+  border-radius: var(--r-md);
   background: var(--surface);
   color: var(--ink-2);
   font-size: var(--fs-12);

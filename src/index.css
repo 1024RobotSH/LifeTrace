@@ -350,7 +350,8 @@ a {
 .profile-stats {
   display: flex;
   margin: 0 0 16px;
-  border-radius: var(--r-sm);
+  /* §7.2 #33 我的统计条：--r-md */
+  border-radius: var(--r-md);
   padding: 12px 0;
   background: var(--surface);
   box-shadow: var(--shadow-s);
