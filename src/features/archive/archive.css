@@ -300,8 +300,7 @@
   background: var(--orange);
   /* §7.1 筛选 chip：选中态文字 --ink-deep */
   color: var(--ink-deep);
-  font-weight: 600;
-  margin-top: var(--sp-md);
+  font-weight: var(--fw-semi);
 }
 
 .archive-actions.compact {
