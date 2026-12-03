@@ -57,6 +57,8 @@ a {
 
 .app-shell {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: min(393px, 100%);
   height: min(852px, calc(100svh - 40px));
   min-height: 560px;
@@ -68,6 +70,49 @@ a {
     var(--shadow-device),
     0 0 0 9px var(--frame),
     0 0 0 11px var(--frame-edge);
+}
+
+/* §7.2 #1 状态栏：54px、padding 0 28px、fs-14、fw-semi、ink */
+.statusbar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  height: var(--status-h);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  color: var(--ink);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+}
+
+.statusbar-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-12);
+}
+
+/* §7.2 #2 灵动岛：126×37、top 11px 居中、--frame、禁止刘海造型 */
+.notch {
+  position: absolute;
+  z-index: 6;
+  top: 11px;
+  left: 50%;
+  width: 126px;
+  height: 37px;
+  border-radius: var(--r-pill);
+  background: var(--frame);
+  transform: translateX(-50%);
+}
+
+/* §7.2 #3 屏幕内容区：flex:1、overflow:hidden、position:relative */
+.screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .page-shell {
@@ -355,5 +400,11 @@ a {
     margin: 0;
     border-radius: 0;
     box-shadow: none;
+  }
+
+  /* 全屏模式下由系统绘制状态栏（standalone 会自行预留安全区），不重复渲染外框 chrome */
+  .statusbar,
+  .notch {
+    display: none;
   }
 }

@@ -230,15 +230,24 @@ const tabs: Array<{ path: string; label: string; emoji: EmojiKey }> = [
 export default function App() {
   return (
     <div className="app-shell">
+      {/* §7.2 #1/#2 设备外框 chrome：≤430px 全屏模式由系统状态栏接管，CSS 中隐藏 */}
+      <div className="notch" aria-hidden="true" />
+      <div className="statusbar" aria-hidden="true">
+        <span>9:41</span>
+        <span className="statusbar-icons">📶 🔋</span>
+      </div>
       <StorageBootstrapNotice />
-      <Routes>
-        <Route path="/" element={<HomeDashboard />} />
-        <Route path="/archive" element={<ArchivePage />} />
-        <Route path="/cadence" element={<CadenceWorkspace />} />
-        <Route path="/report" element={<AnnualGoalsPage />} />
-        <Route path="/annual-report" element={<ReportPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-      </Routes>
+      {/* §7.2 #3 屏幕内容区 */}
+      <div className="screen">
+        <Routes>
+          <Route path="/" element={<HomeDashboard />} />
+          <Route path="/archive" element={<ArchivePage />} />
+          <Route path="/cadence" element={<CadenceWorkspace />} />
+          <Route path="/report" element={<AnnualGoalsPage />} />
+          <Route path="/annual-report" element={<ReportPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Routes>
+      </div>
       <nav className="tab-bar" aria-label="主导航">
         {tabs.map((tab) => (
           <NavLink
