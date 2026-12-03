@@ -241,6 +241,43 @@ describe("TC-56 / TC-57 / TC-58-1：令牌单源与 §A 一致性（I-00 Stage T
     }
   });
 
+  it("§2.1 铁律 1：明快底规则块内禁止白字（I-01 G1）", () => {
+    const BRIGHT =
+      /background\s*:[^;]*var\(--(?:orange|mint|blue|coral|lemon)\)|background\s*:[^;]*var\(--grad-(?:warm|warm-solid|cool|cover-warm|cover-mint)\)/;
+    const offenders: string[] = [];
+    for (const file of sourceFiles().filter((f) => f.endsWith(".css"))) {
+      const css = stripComments(readFileSync(file, "utf-8"));
+      for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const body = m[2];
+        if (!BRIGHT.test(body)) continue;
+        if (/color\s*:\s*var\(--on-primary\)/.test(body)) {
+          const selector = m[1].trim().split("\n").pop()!.trim();
+          offenders.push(`${path.relative(ROOT, file)} → ${selector}`);
+        }
+      }
+    }
+    expect(offenders, `明快底上出现白字:\n${offenders.join("\n")}`).toEqual([]);
+  });
+
+  it("§2.1 铁律 2：白字仅允许配深底（--grad-cover-dark / --orange-ink）", () => {
+    const offenders: string[] = [];
+    for (const file of sourceFiles().filter((f) => f.endsWith(".css"))) {
+      const css = stripComments(readFileSync(file, "utf-8"));
+      for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const body = m[2];
+        if (!/color\s*:\s*var\(--on-primary\)/.test(body)) continue;
+        const deep =
+          body.includes("var(--grad-cover-dark)") ||
+          body.includes("var(--orange-ink)");
+        if (!deep) {
+          const selector = m[1].trim().split("\n").pop()!.trim();
+          offenders.push(`${path.relative(ROOT, file)} → ${selector}`);
+        }
+      }
+    }
+    expect(offenders, `白字缺少深底依据:\n${offenders.join("\n")}`).toEqual([]);
+  });
+
   it("TC-57：基准画布 393×852 与安全区令牌已落地（§8 / GAP-02）", () => {
     const css = readFile("src/index.css");
     const tokens = parseTokens(readFile("src/styles/tokens.css"));

@@ -138,3 +138,20 @@
 - **R-INC-08 遗留项（不阻塞 T3，按 T2 结论留待 I-01+，未重新询问）**：① `storage-backup.css:243` `.danger-button`（`--orange-ink` 作 background + 白字 `--on-primary`，违反 §2.1 铁律 2）；② `src/index.css` 引用「仅设计稿展示用」`--doc-bg` / `--frame` / `--frame-edge`（§5.1）；③ 本轮新记录的既有白字实例 `.profile-hero`（`--grad-warm` + `--on-primary`）、`.primary-button`（`--orange` + `--on-primary`）等违反 §11「明快彩色底上文字全部 `--ink-deep`」，按「一轮一 GAP、不跨轮批量修改」未擅自整改，归入 GAP-06 / I-01+。④ §7 完成定义第 4/5/7 条（组件规格核对、TC-57/58 完整覆盖矩阵、《V3.0 增量收敛报告》）属 I-01 之后轮次，本轮如实标注未闭环。
 - **回滚方式**：T3 前 `src/index.css` / `tokens-consistency.test.ts` / `tokens.legacy.css` / 三份文档与 `dist/` 快照存于 `.tmp-i00-t3-before/`（快照内测试文件已重命名为 `.bak`）；因 T1/T2/T3 均未提交，**禁止 `git checkout -- <file>` / `git reset --hard` / `git clean -fd`**，须用快照逐文件 `cp` 恢复。T2 快照 `.tmp-i00-t2-before/` 仍保留。
 - **停止点**：按「一轮一 GAP」停在 **I-00 / T3 验收点**，**未进入 I-01**。I-00（GAP-01 令牌迁移）T1 → T2 → T3 三阶段全部闭环；下一轮须用户确认后启动。
+
+## 增量轮次 I-01（设计系统落地：§7.1 十五项组件 / §2.2 配对 / TabBar）
+
+- **前置**：I-00 基线提交 `d76d15d`（71 文件 +1776/−804）；`.tmp-i00-t2-before/`（46 文件）、`.tmp-i00-t3-before/`（44 文件）已按要求清理，回滚方式改为 `git revert`。
+- **用户裁定 2 项**：① `.home-goal-card` 次要按钮用半透明白底 + `--ink-deep` 字；② `.danger-button` 深橙底白字保留现状，核对表标注「深底白字例外」。
+- **令牌冲突上报**：裁定要求的 `--on-primary-40` 在 §A 中不存在（仅有 12/22/28 三档）。未自造令牌（会破坏 §A 同构与单源校验），取最近档 `--on-primary-28` 实现，深字对比度实测达标；如需 40 档须同步修改 `DESIGN.md §A` + `tokens.css`，属规格变更，待单独授权。
+- **G1 明快底白字清零**（`4d332fd`）：16 处 `color: var(--on-primary)` → `var(--ink-deep)`。覆盖 `.primary-button`、`.profile-hero`、`.home-goal-card` 及其 6 个子规则、`.goal-overview` 4 处、`.goal-celebration`、`.report-cover`、`.home-quick-button`、筛选 chip 激活态。盘点时原报 15 处，执行中补出 `.goal-celebration` 一处（`--grad-cool` 上白字），实际 16 处。`.danger-button` 经裁定保留。
+- **G2 §2.2 配对修正**（`5488a59`）：`.status-chip` 蓝底橙字 → `--blue-ink`；`.status-abandoned` 珊瑚底橙字 → `--coral-ink`；`.goal-status` 补 `--blue-ink` 不再继承 `--ink-2`。mint/lemon 两组原本正确，未动。
+- **G3 尺寸回归**（`cbc350f`）：状态 chip `padding 3/8 → 2/7`、`fs-11 → fs-10`、`700 → --fw-semi`，同规则套用到 `.goal-status` / `.phase-label`；主按钮 `700 → --fw-semi`；archive/phase3 两域输入框 `padding 10/12 → 12/14`；新增 `::placeholder { color: --ink-3 }`（此前依赖浏览器默认灰）。
+- **G4 TabBar**（`f49c7f2`）：非激活 `--ink-2 → --ink-3`、激活与普通态字重统一 `--fw-semi`、`padding-top 9 → 8px`、`z-index 20 → 5`（仍低于 delight 层 60）。短名已在 I-00 收口，本轮只核对。
+- **守卫固化**：`tokens-consistency.test.ts` 由 10 项增至 **12 项**，新增「明快底规则块内禁止白字」「白字仅允许配 `--grad-cover-dark` / `--orange-ink` 深底」。测试总数 50 → **52 项**。
+- **全套检查**：typecheck ✅ / lint ✅ / **9 文件 52 项测试** ✅ / build ✅（PWA precache 37 项）。非阻塞提示沿用：`App.test.tsx` 的 React `act(...)` 警告、主 bundle 超 500 kB。
+- **受控变化验收**：Edge headless + CDP 抓 6 路由 61 个元素，关键断言全部命中 —— TabBar `z-index 5` / `padding-top 8px` / `height 90px` / 非激活 `rgb(175,175,188)` / 激活 `rgb(255,154,91)` / 字重 600；五处明快底文字均为 `rgb(31,31,39)`；状态 chip 探针实测 `blue-l+blue-ink`、10px、600、2/7。**条款外差异 0 处**。报告 `.screenshots/I01-受控变化报告.md`，截图 `.screenshots/i01-after/` 6 张。
+- **核对表交付**：`docs/增量轮次-I01-组件核对表.md` —— 15 行逐项记录。结果：合规或已校正 8 项，差异记录 3 项（主卡片阴影档位、tip 字号色、空态插画档位，均属结构语义差异，标注落地轮次），无实体登记 4 项（成功按钮、图标按钮、kv、弹窗 → I-02/I-03/I-04/I-07）。**未把无实体项标成通过。**
+- **遗留（不阻塞本轮）**：`.danger-button` 白字例外；`--doc-bg` / `--frame` / `--frame-edge` 设计稿专用令牌；`.home-quick-button` 的 `fs-11` / `fw700` 属 §7.2 #9 范畴，留 I-02；4 项无实体组件随对应域轮次落地。
+- **回滚**：四组各自独立提交（`4d332fd` / `5488a59` / `cbc350f` / `f49c7f2`），可按组 `git revert`；禁止 `git checkout --` / `git reset --hard` / `git clean -fd`。
+- **停止点**：停在 **I-01 验收点**，未进入 I-02（五 Tab 主屏）。
