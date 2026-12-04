@@ -383,3 +383,15 @@
 - **文档**：`.screenshots/I08-受控变化报告.md`、`docs/增量轮次-I08-全局状态核对表.md`、`TEST_PLAN.md` I-08 覆盖说明。
 - **偏差**：D-47 复核闭环（录入 `EntrySaved` 与业务 toast 不同路径）；D-48 屏 41 未照稿写「文字已经保存成功 ✅」（提交时落库，避免虚假承诺）；D-45 / D-46 顺延 I-09。
 - **停止点**：**I-08 验收点**，未进入 I-09（48 屏全量验收）。
+
+## I-09 全量验收（最终轮 · 2026-12-04）
+
+- **计划**：`docs/增量轮次-I09-计划.md`，48 屏逐屏走查 + §7.2 45 项核对 + TC-57/TC-58 补齐，不改业务规则。
+- **验收发现 F-01**：档案域仍有 4 处活跃 `window.confirm`（删除作品 / 删除旅程 / 同名覆盖 / 进度 100%），I-07/I-08 已清理 profile/feedback，档案域属遗漏。
+- **收口**：新增 `confirm-gate.ts` 可注入确认网关（默认回退 window.confirm 保持单测隔离）；`ArchivePage` 挂载时注入基于 `.dialog-wrap`/`.dialog` 的 `EntryConfirmDialog`，卸载恢复；`useArchiveData` / `ArchiveList` 4 处统一走 `askConfirm()`。产品运行态零原生 confirm。
+- **测试守卫**：新增 `structure-45.test.ts` 11 项，38 项直接 class + 7 项别名等价落点（home-ind→tab-bar::after、quick→home-shortcuts、setitem→按钮 class、toast→delight-toast、ring→goal-hero .bar、file-card→报告导出行、tabbar→tab-bar），合计 45 项。
+- **视觉验收**：`.screenshots/i09-final/` **96 张**（48 屏 × 双模式），`.tmp-i06/cdp-i09.mjs` 全量脚本；横向溢出 0、覆盖层 gap 0px、弹窗正常。踩坑：初始 seed 事件/目标字段非法致 `/cadence` 白屏，改合法字段；39-clear 清库致后续详情屏无数据，移到采集末尾并每模式重 seed。
+- **四件套**：全绿，全仓 **36 文件 277 项**（I-08 为 35/266）。
+- **文档**：`.screenshots/I09-全量验收报告.md`、`docs/增量轮次-I09-全量验收核对表.md`，更新 TEST_PLAN TC-57/TC-58 矩阵。
+- **最终裁决**：D-45 / D-46 由遗留转为有意设计裁决，不再顺延；D-49 屏 32 恢复覆盖确认由 I-07 证据覆盖；D-50 `.ring` 条形进度登记为别名。
+- **停止点**：**V3.0 全量轮次闭环（I-00 ~ I-09 全部完成）**。

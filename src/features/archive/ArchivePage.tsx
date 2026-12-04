@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { DelightToast } from "../../components/delight/DelightToast";
 import type { MediaType, MediaWork } from "../../db/models";
 import { ArchiveList } from "./ArchiveList";
@@ -22,6 +22,10 @@ import { WorkPicker } from "./WorkPicker";
 import type { EntryKind } from "./entry-view";
 import { useArchiveData } from "./useArchiveData";
 import { useArchiveStack } from "./useArchiveStack";
+import {
+  setConfirmHandler,
+  type ConfirmRequest,
+} from "./confirm-gate";
 
 type RecentItem = {
   key: string;
@@ -48,6 +52,31 @@ export default function ArchivePage() {
   const [entryWorkId, setEntryWorkId] = useState("");
   const [entryWorkName, setEntryWorkName] = useState("");
   const [confirm, setConfirm] = useState<ConfirmState>(null);
+  /** I-09：通用确认请求（删除作品 / 删除旅程 / 同名覆盖 / 进度完成）。 */
+  const [gateRequest, setGateRequest] = useState<
+    (ConfirmRequest & { resolve: (ok: boolean) => void }) | null
+  >(null);
+
+  // 挂载时把确认网关接到 dialog 结构件，卸载时恢复原生回退（保持单测隔离）。
+  useEffect(() => {
+    setConfirmHandler(
+      (request) =>
+        new Promise<boolean>((resolve) => {
+          setGateRequest({ ...request, resolve });
+        }),
+    );
+    return () => setConfirmHandler(null);
+  }, []);
+
+  const closeGate = useCallback(
+    (ok: boolean) => {
+      setGateRequest((current) => {
+        current?.resolve(ok);
+        return null;
+      });
+    },
+    [],
+  );
 
   const recent = useMemo<RecentItem[]>(() => {
     const workItems: RecentItem[] = archive.works.map((work) => {
@@ -581,6 +610,18 @@ export default function ArchivePage() {
           }}
         >
           <p>要将这条记录的状态标记为已完成吗？</p>
+        </EntryConfirmDialog>
+      )}
+      {gateRequest && (
+        <EntryConfirmDialog
+          icon={gateRequest.icon ?? "⚠️"}
+          title={gateRequest.title}
+          okLabel={gateRequest.okLabel}
+          danger={gateRequest.danger}
+          onCancel={() => closeGate(false)}
+          onConfirm={() => closeGate(true)}
+        >
+          <p>{gateRequest.message}</p>
         </EntryConfirmDialog>
       )}
     </>

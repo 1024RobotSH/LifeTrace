@@ -31,6 +31,7 @@ import type { CityFootprintSort } from "./travel-service";
 import type { ArchiveData } from "./useArchiveData";
 import type { ArchiveView } from "./useArchiveStack";
 import { canTransitionMediaStatus } from "./media-service";
+import { askConfirm } from "./confirm-gate";
 
 type ListView = Extract<ArchiveView, { kind: "media" | "knowledge" | "travel" }>;
 
@@ -283,12 +284,19 @@ function MediaList({
                 <button
                   className="text-button danger"
                   onClick={() => {
-                    if (window.confirm(`删除「${work.name}」及其行为记录？`)) {
-                      void archive.perform(
-                        () => mediaService.deleteWork(work.id),
-                        "作品及关联行为已移入回收站。",
-                      );
-                    }
+                    void askConfirm({
+                      title: `删除「${work.name}」？`,
+                      message: "作品及其行为记录会移入回收站，30 天内可找回。",
+                      okLabel: "确认删除",
+                      danger: true,
+                    }).then((ok) => {
+                      if (ok) {
+                        void archive.perform(
+                          () => mediaService.deleteWork(work.id),
+                          "作品及关联行为已移入回收站。",
+                        );
+                      }
+                    });
                   }}
                 >
                   删除
@@ -1021,12 +1029,19 @@ function TravelList({
                   <button
                     className="text-button danger"
                     onClick={() => {
-                      if (window.confirm("删除这段旅程及其到访记录？")) {
-                        void archive.perform(
-                          () => travelService.deleteTravel(trip.id),
-                          "旅程已移入回收站。",
-                        );
-                      }
+                      void askConfirm({
+                        title: "删除这段旅程？",
+                        message: "旅程及其到访记录会移入回收站，30 天内可找回。",
+                        okLabel: "确认删除",
+                        danger: true,
+                      }).then((ok) => {
+                        if (ok) {
+                          void archive.perform(
+                            () => travelService.deleteTravel(trip.id),
+                            "旅程已移入回收站。",
+                          );
+                        }
+                      });
                     }}
                   >
                     删除

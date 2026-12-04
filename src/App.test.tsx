@@ -94,7 +94,6 @@ describe("Phase 0 application shell", () => {
     expect(
       await screen.findByRole("button", { name: "新增作品" }),
     ).toBeInTheDocument();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     await user.click(screen.getByRole("button", { name: "新增作品" }));
     await user.type(
       screen.getByRole("textbox", { name: "作品名称" }),
@@ -108,13 +107,16 @@ describe("Phase 0 application shell", () => {
     await user.click(await screen.findByRole("button", { name: "＋ 记一次" }));
     await user.type(screen.getByRole("textbox", { name: "进度" }), "100%");
     await user.click(screen.getByRole("button", { name: "保存" }));
-    expect(confirm).toHaveBeenCalledWith(
-      "进度已达 100%，要将状态标记为已完成吗？",
+    // I-09：进度确认改走 §7.2 dialog，点「标为已完成」而非原生 confirm。
+    expect(
+      await screen.findByRole("alertdialog", { name: "进度已达 100%" }),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "标为已完成" }),
     );
     expect(
       await screen.findByText("已完成", { selector: ".status-chip" }),
     ).toBeInTheDocument();
-    confirm.mockRestore();
 
     await user.click(screen.getByRole("button", { name: "返回档案" }));
     await user.click(screen.getByRole("button", { name: "专业知识" }));

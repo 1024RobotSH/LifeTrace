@@ -29,6 +29,7 @@ import type {
   CityFootprint,
   CityFootprintSort,
 } from "./travel-service";
+import { askConfirm } from "./confirm-gate";
 
 export function useArchiveData() {
   const [works, setWorks] = useState<MediaWork[]>([]);
@@ -225,11 +226,12 @@ export function useArchiveData() {
         }
         const result = await mediaService.createWork(draft);
         if (result.kind === "duplicate") {
-          if (
-            !window.confirm(
-              `已存在同名${mediaTypeLabels[draft.type]}「${result.existing.name}」。仍要新增吗？`,
-            )
-          ) {
+          const ok = await askConfirm({
+            title: `已存在同名${mediaTypeLabels[draft.type]}「${result.existing.name}」`,
+            message: "确定要新建同名作品吗？选择已有作品只会关联，不会重复建档。",
+            okLabel: "仍要新增",
+          });
+          if (!ok) {
             throw new Error("已取消新增重复作品。");
           }
           await mediaService.createWork(draft, true);
@@ -253,14 +255,19 @@ export function useArchiveData() {
     const completionDate =
       String(data.get("completionDate") ?? "") || undefined;
     const work = works.find((item) => item.id === workId);
-    if (
+    const shouldConfirmDone =
       progress &&
       work &&
       status !== "completed" &&
-      mediaService.isProgressComplete(progress, work.type) &&
-      window.confirm("进度已达 100%，要将状态标记为已完成吗？")
-    ) {
-      status = "completed";
+      mediaService.isProgressComplete(progress, work.type);
+    if (shouldConfirmDone) {
+      const ok = await askConfirm({
+        icon: "✅",
+        title: "进度已达 100%",
+        message: "要将这条记录的状态标记为已完成吗？",
+        okLabel: "标为已完成",
+      });
+      if (ok) status = "completed";
     }
     return perform(async () => {
       await mediaService.createActivity({
