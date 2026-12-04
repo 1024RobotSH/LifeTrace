@@ -146,7 +146,7 @@ describe("I-09 TC-57 / TC-58 覆盖矩阵", () => {
 
   it("TC-57-5 48 屏双模式验收脚本与报告已归档", () => {
     const report = readFileSync(
-      path.join(ROOT, ".screenshots/I09-全量验收报告.md"),
+      path.join(ROOT, "docs/验收汇总报告.md"),
       "utf-8",
     );
     expect(report).toContain("1280×1000");

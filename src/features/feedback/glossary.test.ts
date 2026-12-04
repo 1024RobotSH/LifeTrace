@@ -37,7 +37,7 @@ describe("I-08 GAP-03 术语清零（TC-58-6）", () => {
     resolve(root, "docs/TEST_PLAN.md"),
     resolve(root, "docs/USER_GUIDE.md"),
     resolve(root, "docs/DEVELOPMENT_LOG.md"),
-    resolve(root, "docs/增量轮次-I08-计划.md"),
+    resolve(root, "docs/验收汇总报告.md"),
   ];
 
   it("现行源码与活跃文档零禁止写法命中", () => {
