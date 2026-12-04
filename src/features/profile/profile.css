@@ -1,7 +1,7 @@
 /* I-07 我的与系统域：二级覆盖层与设置项。令牌单源，零硬编码色值。 */
 
+/* .page-shell 已提供 var(--gutter)，这里不得二次缩进 */
 .setgroup {
-  padding: 0 var(--gutter);
   margin-bottom: var(--sp-section, 18px);
   display: grid;
   gap: var(--sp-sm, 9px);

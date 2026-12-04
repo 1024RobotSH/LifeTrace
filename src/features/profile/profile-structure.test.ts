@@ -30,6 +30,11 @@ describe("I-07 我的与系统域结构守卫", () => {
     expect(css).toContain("var(--gutter)");
   });
 
+  it("设置分组不得在 .page-shell 的 gutter 上二次缩进", () => {
+    const group = css.match(/\.setgroup\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(group).not.toContain("padding");
+  });
+
   it("二级页复用 §7.2 #5 .sub-header 与 #41 .kv", () => {
     expect(sheet).toContain('className="sub-header"');
     expect(sheet).toContain('className="bk"');
