@@ -223,4 +223,129 @@ describe("Phase 0 application shell", () => {
     // 补记 1 次 + 详情「今天完成」1 次 + 总览「今天完成」1 次 = 3
     expect(await db.eventOccurrences.count()).toBe(3);
   });
+
+  it("deletes an event through the G4 confirmation dialog with soft-deleted records", async () => {
+    await db.open();
+    const repos = createRepositories(db);
+    const definition = await repos.eventDefinitions.create({
+      name: "洗车",
+      iconKey: "carWash",
+      showOnHome: true,
+      enabled: true,
+    });
+    await repos.eventOccurrences.create({
+      eventDefinitionId: definition.id,
+      occurrenceDate: formatLocalDate(),
+      attachmentIds: [],
+      companionIds: [],
+    });
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/cadence"]}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    // 列表 → 详情 → 编辑 → 删除入口 → 屏 21 弹窗
+    await user.click(await screen.findByRole("button", { name: "洗车" }));
+    // 等待详情装载出 sub-header 编辑键（异步 getEventDetail）
+    const editButton = await waitFor(() => {
+      const button = document.querySelector<HTMLButtonElement>(".sub-header-act");
+      if (!button) throw new Error("detail not loaded");
+      return button;
+    });
+    await user.click(editButton);
+    await user.click(
+      await screen.findByRole("button", { name: /删除这个事件/ }),
+    );
+
+    expect(
+      await screen.findByRole("alertdialog", {
+        name: "确定删除「洗车」吗？",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/将一并删除该事件的 1 次历史记录/),
+    ).toBeInTheDocument();
+
+    // 取消：不产生副作用，弹窗关闭、定义与记录仍在
+    await user.click(screen.getByRole("button", { name: "再想想" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(await repos.eventDefinitions.getById(definition.id)).toBeTruthy();
+
+    // 再次进入确认，点确认删除 → 定义与记录软删除、关栈回列表
+    await user.click(screen.getByRole("button", { name: /删除这个事件/ }));
+    await user.click(await screen.findByRole("button", { name: "确认删除" }));
+
+    expect(
+      await screen.findByText("事件及历史记录已移入回收站。"),
+    ).toBeInTheDocument();
+    // 软删除后 getById 过滤掉，须查原始表确认 deletedAt 落值
+    expect(await repos.eventDefinitions.getById(definition.id)).toBeUndefined();
+    const softDeleted = await db.eventDefinitions.get(definition.id);
+    expect(softDeleted?.deletedAt).toEqual(expect.any(Number));
+    expect(
+      await repos.eventOccurrences.findBy("eventDefinitionId", definition.id),
+    ).toHaveLength(0);
+    const rawRecords = await db.eventOccurrences
+      .where("eventDefinitionId")
+      .equals(definition.id)
+      .toArray();
+    expect(rawRecords).toHaveLength(1);
+    expect(rawRecords[0].deletedAt).toEqual(expect.any(Number));
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "洗车" })).not.toBeInTheDocument(),
+    );
+  });
+
+  it("deletes a single occurrence through the same G4 dialog", async () => {
+    await db.open();
+    const repos = createRepositories(db);
+    const definition = await repos.eventDefinitions.create({
+      name: "倒垃圾",
+      iconKey: "camping",
+      showOnHome: true,
+      enabled: true,
+    });
+    const occurrence = await repos.eventOccurrences.create({
+      eventDefinitionId: definition.id,
+      occurrenceDate: formatLocalDate(),
+      notes: "周三",
+      attachmentIds: [],
+      companionIds: [],
+    });
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/cadence"]}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "倒垃圾" }));
+    await user.click(await screen.findByRole("button", { name: "删除" }));
+
+    expect(
+      await screen.findByRole("alertdialog", { name: "删除这条发生记录？" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "再想想" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(await repos.eventOccurrences.getById(occurrence.id)).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "删除" }));
+    await user.click(await screen.findByRole("button", { name: "确认删除" }));
+
+    expect(
+      await screen.findByText("发生记录已移入回收站。"),
+    ).toBeInTheDocument();
+    expect(await repos.eventOccurrences.getById(occurrence.id)).toBeUndefined();
+    const softDeleted = await db.eventOccurrences.get(occurrence.id);
+    expect(softDeleted?.deletedAt).toEqual(expect.any(Number));
+    // 等详情 load() 完成再收尾，避免 afterEach 关闭 DB 后仍有异步读取
+    await waitFor(() =>
+      expect(screen.queryByText("周三")).not.toBeInTheDocument(),
+    );
+  });
 });

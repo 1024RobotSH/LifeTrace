@@ -2,17 +2,14 @@ import { useState } from "react";
 import { EmojiBadge } from "../../components/delight/EmojiBadge";
 import { DelightToast } from "../../components/delight/DelightToast";
 import { formatLocalDate } from "../../utils/date";
+import { CadenceDeleteDialog } from "./CadenceDeleteDialog";
 import { CadenceEventDetail } from "./CadenceEventDetail";
 import { CadenceEventForm } from "./CadenceEventForm";
 import {
   CelebrationOverlay,
   type CelebrationPayload,
 } from "./CelebrationOverlay";
-import {
-  buildEventChips,
-  buildEventMeta,
-  iconTone,
-} from "./cadence-view";
+import { buildEventChips, buildEventMeta, iconTone } from "./cadence-view";
 import { useCadenceData } from "./useCadenceData";
 import { useCadenceStack } from "./useCadenceStack";
 import type { CadenceEvent } from "./cadence-service";
@@ -58,7 +55,9 @@ export default function CadencePage() {
   ];
 
   // 屏 21 叠在 20 之上时，20 仍需留在栈底保持可见（G4 的 dialog 盖在其上）
-  const editView = [...nav.stack].reverse().find((view) => view.kind === "edit");
+  const editView = [...nav.stack]
+    .reverse()
+    .find((view) => view.kind === "edit");
   const editing =
     editView?.kind === "edit"
       ? cadence.events.find((event) => event.definition.id === editView.id)
@@ -67,6 +66,11 @@ export default function CadencePage() {
     nav.top?.kind === "create" ||
     nav.top?.kind === "edit" ||
     (nav.top?.kind === "delete" && Boolean(editing));
+
+  const deleteTarget = nav.top?.kind === "delete" ? nav.top : undefined;
+  const deleting = deleteTarget
+    ? cadence.events.find((event) => event.definition.id === deleteTarget.id)
+    : undefined;
 
   return (
     <>
@@ -92,10 +96,7 @@ export default function CadencePage() {
             {cadence.error}
           </p>
         )}
-        <DelightToast
-          message={cadence.notice}
-          onDone={cadence.clearNotice}
-        />
+        <DelightToast message={cadence.notice} onDone={cadence.clearNotice} />
 
         {cadence.loading ? (
           <p className="tip" role="status">
@@ -110,7 +111,9 @@ export default function CadencePage() {
                     <span aria-hidden="true">{group.icon}</span>
                     {group.title}
                   </span>
-                  <span className="evt-head-more">{group.events.length} 个</span>
+                  <span className="evt-head-more">
+                    {group.events.length} 个
+                  </span>
                 </div>
                 {group.events.length ? (
                   group.events.map((event) => (
@@ -164,6 +167,22 @@ export default function CadencePage() {
               : undefined
           }
         />
+      )}
+      {deleting && (
+        <CadenceDeleteDialog
+          title={`确定删除「${deleting.definition.name}」吗？`}
+          busy={cadence.busy}
+          onCancel={nav.pop}
+          onConfirm={() => {
+            void cadence.deleteEvent(deleting.definition.id).then((ok) => {
+              if (ok) nav.reset();
+            });
+          }}
+        >
+          将一并删除该事件的 {deleting.occurrenceCount} 次历史记录。
+          <br />
+          删除后 30 天内仍保留在本地，之后将彻底清除。
+        </CadenceDeleteDialog>
       )}
       {celebration && (
         <CelebrationOverlay
