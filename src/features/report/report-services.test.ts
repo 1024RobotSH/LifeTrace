@@ -1,4 +1,3 @@
-import { afterEach, describe, expect, it } from "vitest";
 import { LifeTraceDatabase } from "../../db/database";
 import { createKnowledgeService } from "../archive/knowledge-service";
 import { createMediaService } from "../archive/media-service";

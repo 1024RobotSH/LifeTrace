@@ -240,3 +240,22 @@ Phase 6 验证结果：9 个测试文件、44 项测试通过（新增 TC-56 令
 - **TC-56**：`tokens-consistency.test.ts` 12 项不变，本轮新增样式未引入硬编码色值或白字明快底。
 - **TC-57-2 / TC-57-5**：十屏逐元素扫描，违规 0；静态守卫覆盖十屏承载类。
 - **未闭环项**：屏 17 删除城市、屏 16 添加附件位（I-06）；`.delight-toast` 定位（I-08）；浅色封面下返回键对比度（待 §A 增补 scrim）；48 屏全量顶死走查（I-09）。
+
+## 增量轮次 I-06 验收状态（2026-12-04）
+
+> 依据：UI 完整实现专项 §4 的 I-06 行（录入域九屏 + 两遗留）。证据：`docs/增量轮次-I06-录入域核对表.md`、`.screenshots/I06-受控变化报告.md`、`.screenshots/i06-after/`、`.tmp-i06/i06-accept.json`。
+
+| 项 | 要求 | 实测 | 结果 |
+| --- | --- | --- | --- |
+| 九屏 + 两遗留 | 屏 7 / 42 / 43 / 44 / 45 / 46 / 47 / 8 / 16 / 17 与 §7.2 对齐 | 9 屏 × 双模式 18 张截图；§7.2 涉及 12 条逐条记录（全合规） | ✅ |
+| 覆盖层不遮挡 TabBar | 覆盖层底边 == TabBar 顶边 | 桌面 782 / 移动 762，差值 0px（7 个录入覆盖层） | ✅ |
+| 横向留白 | 各屏左右 ≥22px（移动全屏模式 0）、零横向溢出 | 逐屏几何采集，overflow 0；桌面 -15 为滚动条占位 | ✅ |
+| 四类录入 | 页签切换 / 知识汇入年度目标 / 旅行城市景点分离 / 书籍进度位 | `entry-page.test.tsx` 4 项 + 截图 | ✅ |
+| 关联与反馈 | 作品回填 / 同名确认建档 / 保存反馈 1.8s 回来源 | `entry-page.test.tsx` 2 项 + CDP 实测 | ✅ |
+| 静态结构守卫 | 七屏必需类 + 通用件只复用不重定义 + 零硬编码 | `entry-structure.test.ts` **10 项** | ✅ |
+| 纯函数守卫 | 页签 / 标题 / 评分 / 作品元信息 / 保存文案 | `entry-view.test.ts` **10 项** | ✅ |
+
+- **测试总数**：189 → **216 项**（28 文件），新增 `entry-view.test.ts` 10 + `entry-structure.test.ts` 10 + `entry-page.test.tsx` 7，并修复一处城市详情异步渲染偶发失败。
+- **测试环境修复**：本机 Vite 8 + Vitest 5 下 `vitest` 模块实例分裂，全仓用例改用 Vitest 全局 API；`setup.ts` 用 `expect.extend(matchers)` 注册 jest-dom，`tsconfig.app.json` 补 `vitest/globals` 与 `@testing-library/jest-dom/vitest` 类型。业务代码零改动。
+- **TC-56**：`tokens-consistency.test.ts` 12 项不变；`entry.css` 零 `#hex` / `rgba()` / `linear-gradient()`，渐变走 `--grad-*`。
+- **未闭环项**：列表 SubHeader 旧内联新增表单（D-45，I-07 收口）、新建作品作者/年份/封面（D-46）、双 toast 并存（D-47）；`.delight-toast` 定位（I-08）；48 屏全量走查（I-09）。

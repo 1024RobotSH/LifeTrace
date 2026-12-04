@@ -12,10 +12,13 @@ export function ArchiveCityDetail({
   archive,
   cityId,
   onClose,
+  onDelete,
 }: {
   archive: ArchiveData;
   cityId: string;
   onClose: () => void;
+  /** I-06 屏 17：删除城市二次确认入口。 */
+  onDelete?: (cityId: string, name: string, visits: number) => void;
 }) {
   const [editing, setEditing] = useState(false);
 
@@ -92,15 +95,26 @@ export function ArchiveCityDetail({
                 placeholder="国家（可选）"
                 defaultValue={detail.city.country}
               />
-              <button
-                className="secondary-button"
-                type="submit"
-                disabled={archive.busy}
-              >
-                保存城市
-              </button>
-            </form>
+          <button
+            className="secondary-button"
+            type="submit"
+            disabled={archive.busy}
+          >
+            保存城市
+          </button>
+          {onDelete && (
+            <button
+              className="danger-btn"
+              type="button"
+              onClick={() =>
+                onDelete(detail.city.id, detail.city.name, detail.visitCount)
+              }
+            >
+              🗑 删除这座城市
+            </button>
           )}
+        </form>
+      )}
 
           <div className="blk">
             <span>到访 {detail.visitCount} 次</span>

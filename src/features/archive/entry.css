@@ -1,0 +1,228 @@
+/* I-06 录入域：屏 7 / 42–47 覆盖层与录入专属结构件。
+   令牌单源 §A：零 #hex / rgba() / linear-gradient() 字面量。 */
+
+/* §7.2 #21 类型页签 */
+.typetabs {
+  display: flex;
+  gap: 8px;
+  padding: 0 var(--gutter);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.typetabs .t {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  font-size: var(--fs-12);
+  font-family: var(--font-family);
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.typetabs .t.on {
+  background: var(--orange);
+  color: var(--ink-deep);
+  font-weight: var(--fw-semi);
+}
+
+/* 录入覆盖层：满铺 screen、让位 TabBar，与 archive-overlay 同构 */
+.entry-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  overflow-y: auto;
+  background: var(--canvas);
+  padding-bottom: var(--safe-bottom);
+}
+
+/* 状态 / 到访类型胶囊（复用 .pill-demo 视觉，补选中态与按钮语义） */
+.pill-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.pill-demo {
+  font-size: var(--fs-12);
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  background: var(--mint-l);
+  color: var(--mint-ink);
+  font-weight: var(--fw-semi);
+  border: 0;
+  font-family: var(--font-family);
+  cursor: pointer;
+}
+.pill-demo.on {
+  background: var(--orange);
+  color: var(--ink-deep);
+}
+.pill-demo.blue {
+  background: var(--blue-l);
+  color: var(--blue-ink);
+}
+.pill-demo.pink {
+  background: var(--coral-l);
+  color: var(--coral-ink);
+}
+
+/* §7.2 #18 表单补充：输入框按钮态 / textarea / select */
+.form .input-button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  font-family: var(--font-family);
+  cursor: pointer;
+}
+.form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  font-size: var(--fs-13);
+  font-family: var(--font-family);
+  box-shadow: var(--shadow-s);
+  color: var(--ink);
+  border: 0;
+  resize: vertical;
+}
+.form textarea::placeholder {
+  color: var(--ink-3);
+}
+.form select {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  font-size: var(--fs-13);
+  font-family: var(--font-family);
+  box-shadow: var(--shadow-s);
+  color: var(--ink);
+  border: 0;
+}
+
+/* 评分控件 */
+.star-row {
+  display: flex;
+  gap: 2px;
+  letter-spacing: 2px;
+  font-size: var(--fs-26);
+}
+.star-row .star {
+  border: 0;
+  background: none;
+  color: var(--lemon);
+  font-size: var(--fs-26);
+  font-family: var(--font-family);
+  padding: 0 2px;
+  cursor: pointer;
+}
+.star-row .star.off {
+  color: var(--stars-off);
+}
+
+/* 更多折叠 */
+.more-toggle {
+  border: 0;
+  background: none;
+  color: var(--orange);
+  font-size: var(--fs-12);
+  font-family: var(--font-family);
+  margin-bottom: 12px;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* 同行人标签行 */
+.tag-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tag-del {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  background: var(--neutral-l);
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+  cursor: pointer;
+}
+.tag-del input {
+  accent-color: var(--orange);
+}
+
+/* 屏 45 关联作品搜索与列表 */
+.picker-search {
+  padding: 12px var(--gutter);
+}
+.picker-search .input {
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-s);
+  font-size: var(--fs-13);
+}
+.picker-search .input input {
+  border: 0;
+  outline: none;
+  background: none;
+  font-size: var(--fs-13);
+  font-family: var(--font-family);
+  color: var(--ink);
+  width: calc(100% - 24px);
+}
+.picker-rows {
+  padding: 0 var(--gutter);
+}
+.picker-row {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  border: 0;
+  font-family: var(--font-family);
+}
+.entry-overlay > .warn-box,
+.entry-overlay > .tip {
+  margin-left: var(--gutter);
+  margin-right: var(--gutter);
+}
+
+/* 屏 47 保存反馈 */
+.entry-saved {
+  z-index: 16;
+}
+.saved-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 150px;
+  transform: translateX(-50%);
+  background: var(--grad-cover-dark);
+  color: var(--on-primary);
+  border-radius: var(--r-pill);
+  padding: 14px 24px;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  white-space: nowrap;
+  box-shadow: var(--shadow-brand);
+}
+.saved-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  background: var(--grad-cover-warm);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 24px;
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}

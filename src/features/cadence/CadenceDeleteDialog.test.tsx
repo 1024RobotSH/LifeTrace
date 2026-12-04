@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
 import { CadenceDeleteDialog } from "./CadenceDeleteDialog";
 
 describe("CadenceDeleteDialog：屏 21 删除确认（I-04 G4）", () => {

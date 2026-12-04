@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MediaType } from "../../db/models";
+import type { EntryKind } from "./entry-view";
 
 export type ArchiveView =
   | { kind: "media"; type?: MediaType }
@@ -8,7 +9,12 @@ export type ArchiveView =
   | { kind: "search"; q?: string }
   | { kind: "work"; id: string }
   | { kind: "knowledgeDetail"; id: string }
-  | { kind: "city"; id: string };
+  | { kind: "city"; id: string }
+  /** I-06 录入域：四类录入覆盖层、关联作品选择、记一次观看、保存反馈。 */
+  | { kind: "entry"; entryKind?: EntryKind; workId?: string; mode?: "create" | "edit" }
+  | { kind: "picker"; query?: string; workType?: MediaType }
+  | { kind: "activity"; workId: string }
+  | { kind: "saved"; source: EntryKind | "activity" };
 
 type HistoryState = { archiveDepth?: number } | null;
 

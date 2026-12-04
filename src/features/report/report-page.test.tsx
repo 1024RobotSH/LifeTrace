@@ -1,7 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { db } from "../../db/database";
 import ReportPage from "./ReportPage";
 import { createReportService } from "./report-service";

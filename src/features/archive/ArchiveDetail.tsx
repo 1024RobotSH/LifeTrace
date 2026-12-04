@@ -36,10 +36,13 @@ export function ArchiveWorkDetail({
   archive,
   workId,
   onClose,
+  onRecord,
 }: {
   archive: ArchiveData;
   workId: string;
   onClose: () => void;
+  /** I-06 屏 46：记一次观看走独立覆盖层；不传则回退内联表单。 */
+  onRecord?: (workId: string) => void;
 }) {
   const [tagNames, setTagNames] = useState<Record<string, string>>({});
 
@@ -157,6 +160,10 @@ export function ArchiveWorkDetail({
             type="button"
             className="blk-more"
             onClick={() => {
+              if (onRecord) {
+                onRecord(work.id);
+                return;
+              }
               archive.setSelectedWorkId(work.id);
               archive.setForm(adding ? "" : "activity");
             }}

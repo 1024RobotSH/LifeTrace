@@ -1,7 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it } from "vitest";
 import App from "../../App";
 import { db } from "../../db/database";
 import { createRepositories } from "../../db/repositories";
@@ -240,7 +239,7 @@ describe("详情层 · 8 / 16 / 17 与来源还原", () => {
     await user.click(screen.getByRole("button", { name: /苏州，到访 1 次/ }));
 
     const detail = await screen.findByRole("region", { name: "城市旅行详情" });
-    expect(within(detail).getByRole("heading", { name: /苏州/ })).toBeInTheDocument();
+    expect(await within(detail).findByRole("heading", { name: /苏州/ })).toBeInTheDocument();
     expect(detail.querySelector(".timeline .tl-item")).not.toBeNull();
 
     await user.click(screen.getByRole("button", { name: "返回旅行足迹" }));

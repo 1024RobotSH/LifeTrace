@@ -136,7 +136,7 @@ export function useArchiveData() {
   async function perform(
     action: () => Promise<unknown>,
     successMessage: string,
-  ) {
+  ): Promise<boolean> {
     setBusy(true);
     setNotice("");
     setError("");
@@ -148,8 +148,10 @@ export function useArchiveData() {
       setEditingKnowledge(undefined);
       setEditingTrip(undefined);
       await reload();
+      return true;
     } catch (actionError) {
       setError(getErrorMessage(actionError));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -215,7 +217,7 @@ export function useArchiveData() {
       coverAttachmentId:
         String(data.get("coverAttachmentId") ?? "") || undefined,
     };
-    await perform(
+    return perform(
       async () => {
         if (editingWork) {
           await mediaService.updateWork(editingWork.id, draft);
@@ -260,7 +262,7 @@ export function useArchiveData() {
     ) {
       status = "completed";
     }
-    await perform(async () => {
+    return perform(async () => {
       await mediaService.createActivity({
         workId,
         status,
@@ -299,7 +301,7 @@ export function useArchiveData() {
       reviewDate: String(data.get("reviewDate") ?? "") || undefined,
       attachmentIds: data.getAll("attachmentIds").map(String),
     };
-    await perform(
+    return perform(
       async () => {
         if (editingKnowledge)
           await knowledgeService.update(editingKnowledge.id, draft);
@@ -348,7 +350,7 @@ export function useArchiveData() {
       region: String(data.get("region") ?? "") || undefined,
       country: String(data.get("country") ?? "") || undefined,
     };
-    await perform(
+    return perform(
       () => travelService.updateCity(cityId, draft),
       "城市信息已更新。",
     );
@@ -371,7 +373,7 @@ export function useArchiveData() {
       review: String(data.get("review") ?? "") || undefined,
       attachmentIds: data.getAll("attachmentIds").map(String),
     };
-    await perform(
+    return perform(
       async () => {
         if (editingTrip) {
           await travelService.updateTravel(editingTrip.id, draft);
@@ -383,6 +385,13 @@ export function useArchiveData() {
     );
   }
 
+  /** I-06 屏 17：删除城市（软删除，30 天回收站）；有到访时服务层会拒绝。 */
+  async function deleteCity(cityId: string): Promise<boolean> {
+    const result = await travelService.deleteCity(cityId);
+    await reload();
+    return result;
+  }
+
   async function createReference(
     event: FormEvent<HTMLFormElement>,
     kind: "city" | "place" | "companion",
@@ -390,7 +399,7 @@ export function useArchiveData() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const name = String(data.get("name") ?? "");
-    await perform(async () => {
+    return perform(async () => {
       if (kind === "city") {
         await travelService.createCity({
           name,
@@ -469,6 +478,7 @@ export function useArchiveData() {
     setEditingKnowledge,
     setEditingTrip,
     setNotice,
+    setError,
     reload,
     perform,
     submitWork,
@@ -479,6 +489,7 @@ export function useArchiveData() {
     loadCityDetail,
     clearCityDetail,
     submitCityEdit,
+    deleteCity,
   };
 }
 

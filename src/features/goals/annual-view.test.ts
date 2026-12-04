@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import type { AnnualStatistics } from "../report/statistics-service";
 import {
   buildAnnualStatCards,

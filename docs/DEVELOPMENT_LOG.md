@@ -339,4 +339,18 @@
 - **视觉验收**：`.screenshots/i05-after/` 18 张（9 屏 × 双模式）；横向溢出 0、覆盖层与 TabBar 差 0px、`.goal-hero` 与 `.paper-preview` 左右 22px。走查发现屏 5 年份选择器贴边（父容器去 padding 后未自带 gutter），已在 `report-overlay.css` 修掉并重采；桌面报告纸右侧 37px 含 15px 滚动条占位，按 I-04 同类登记。
 - **文档**：`.screenshots/I05-受控变化报告.md`、`docs/增量轮次-I05-年度报告域核对表.md`、`TEST_PLAN.md` I-05 覆盖说明。
 - **偏差**：D-42（屏 26 报告纸较长需滚动看保存按钮）、D-43（桌面滚动条占位）、D-44（屏 24 数据来源 code→中文展示映射）。
-- **停止点**：**I-05 验收点**，未进入 I-06（录入域）。
+- **停止点**：**I-05 验收点**，用户随后指令「开始进入 I-05，且不再细分阶段」已完成，继续 I-06。
+
+## I-06 录入域（用户指令：不分阶段，一步到位）
+
+- **计划**：`docs/增量轮次-I06-计划.md`（D1～D6 裁决、九屏 + 两遗留、回滚与验收要点）。
+- **纯函数与栈**：新增 `entry-view.ts`（页签 / 标题 / 评分 / 作品元信息 / 保存文案）；`useArchiveStack.ts` 扩展 `entry` / `picker` / `activity` / `saved`，沿用 `pushState` / `popstate` / Esc。
+- **九屏组件**：`EntryForm.tsx`（屏 7 / 42 / 43 / 44 四类切换）、`WorkPicker.tsx`（屏 45，含同名确认与建档）、`ActivityForm.tsx`（屏 46）、`EntrySaved.tsx`（屏 47，1.8s 后回来源）、`EntryConfirmDialog.tsx`、`entry.css`。
+- **接线**：`ArchivePage.tsx` 页头 `＋` 进屏 7；屏 8「＋记一次」推屏 46；城市详情删除入口走 dialog；`useArchiveData.perform` 改返 `Promise<boolean>` 并暴露 `setError` / `deleteCity`。
+- **闭环修正**：`showSaved()` 由 `push` 改为 `replace`，避免 1.8s 后回到残留表单；屏 45「＋ 新建同名作品」接 `mediaService.createWork` + `duplicateWork` 确认，确认后回填作品 id/name。
+- **测试**：新增 `entry-view.test.ts` 10 项、`entry-structure.test.ts` 10 项、`entry-page.test.tsx` 7 项；全仓 **28 文件 216 项**，typecheck / lint / build 全绿。踩坑：城市详情异步渲染导致一次偶发失败，改 `findByRole` 修复。
+- **测试环境修复**：本机 Vite 8 + Vitest 5 出现 `vitest` 模块实例分裂（setup 报 current suite、用例报 jest-dom matcher 缺失）。全仓用例统一改用 Vitest 全局 API，`setup.ts` 用 `expect.extend(matchers)`，`tsconfig.app.json` 补 `vitest/globals` 与 `@testing-library/jest-dom/vitest` 类型；业务代码零改动。
+- **视觉验收**：`.screenshots/i06-after/` 18 张（9 屏 × 双模式）；横向溢出 0、覆盖层与 TabBar 差 0px（桌面 782 / 移动 762）、页签与表单走 22px gutter。CDP 几何记录 `.tmp-i06/i06-accept.json`。
+- **文档**：`.screenshots/I06-受控变化报告.md`、`docs/增量轮次-I06-录入域核对表.md`、`TEST_PLAN.md` I-06 覆盖说明。
+- **偏差**：D-45（列表 SubHeader 旧内联表单保留）、D-46（新建作品仅取名称、类型按页签推断）、D-47（业务 toast 与录入 toast 并存）。
+- **停止点**：**I-06 验收点**，未进入 I-07（我的与系统）。

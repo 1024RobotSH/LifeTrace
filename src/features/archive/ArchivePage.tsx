@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DelightToast } from "../../components/delight/DelightToast";
-import type { MediaType } from "../../db/models";
+import type { MediaType, MediaWork } from "../../db/models";
 import { ArchiveList } from "./ArchiveList";
 import { ArchiveCityDetail } from "./ArchiveCityDetail";
 import {
@@ -10,9 +10,16 @@ import {
 import { ArchiveSearch } from "./ArchiveSearch";
 import {
   domainVisual,
+  mediaService,
   mediaTypeIcons,
   mediaTypeLabels,
 } from "./archive-constants";
+import { ActivityForm } from "./ActivityForm";
+import { EntryConfirmDialog } from "./EntryConfirmDialog";
+import { EntryForm } from "./EntryForm";
+import { EntrySaved } from "./EntrySaved";
+import { WorkPicker } from "./WorkPicker";
+import type { EntryKind } from "./entry-view";
 import { useArchiveData } from "./useArchiveData";
 import { useArchiveStack } from "./useArchiveStack";
 
@@ -27,9 +34,20 @@ type RecentItem = {
   updatedAt: number;
 };
 
+/** I-06 录入态确认：重复作品 / 进度完成 / 删除城市。 */
+type ConfirmState =
+  | { kind: "deleteCity"; cityId: string; name: string; visits: number }
+  | { kind: "duplicateWork"; name: string; onYes: () => void }
+  | { kind: "progressDone"; onYes: () => void }
+  | null;
+
 export default function ArchivePage() {
   const archive = useArchiveData();
   const nav = useArchiveStack();
+  // 录入表单与关联选择之间共享的「关联作品」id/name。
+  const [entryWorkId, setEntryWorkId] = useState("");
+  const [entryWorkName, setEntryWorkName] = useState("");
+  const [confirm, setConfirm] = useState<ConfirmState>(null);
 
   const recent = useMemo<RecentItem[]>(() => {
     const workItems: RecentItem[] = archive.works.map((work) => {
@@ -112,6 +130,76 @@ export default function ArchivePage() {
     else openKnowledgeDetail(id);
   }
 
+  /** I-06 屏 7 / 42–44：四类录入覆盖层入口。 */
+  function openEntry(entryKind: EntryKind = "media", workId = "", workName = "") {
+    setEntryWorkId(workId);
+    setEntryWorkName(workName);
+    nav.push({ kind: "entry", entryKind, workId, mode: "create" });
+  }
+
+  /** I-06 屏 45：关联作品选择。 */
+  function openPicker(workType?: MediaType) {
+    nav.push({ kind: "picker", query: entryWorkName, workType });
+  }
+
+  /** I-06 屏 46：记一次观看（从作品详情）。 */
+  function openActivity(workId: string) {
+    nav.push({ kind: "activity", workId });
+  }
+
+  /**
+   * I-06 屏 45：新建同名作品。重复时先弹确认，确认后强制建档；
+   * 成功后回填关联字段并用 saved 之外的 replace 方式留在录入表单。
+   */
+  async function createWorkAndReturn(
+    name: string,
+    type: MediaType,
+    allowDuplicate = false,
+  ) {
+    let created: MediaWork | undefined;
+    let duplicateName = "";
+    const ok = await archive.perform(async () => {
+      const result = await mediaService.createWork(
+        { name, type, tagIds: [] },
+        allowDuplicate,
+      );
+      if (result.kind === "duplicate") duplicateName = result.existing.name;
+      else created = result.work;
+    }, "作品已保存。");
+
+    if (duplicateName) {
+      setConfirm({
+        kind: "duplicateWork",
+        name: duplicateName,
+        onYes: () => void createWorkAndReturn(name, type, true),
+      });
+      return;
+    }
+    if (ok && created) {
+      setEntryWorkId(created.id);
+      setEntryWorkName(created.name);
+      nav.replace({
+        kind: "entry",
+        entryKind: type === "book" ? "book" : "media",
+        workId: created.id,
+        mode: "create",
+      });
+    }
+  }
+
+  /** I-06 屏 47：替换当前表单栈帧，1.8s 后 pop 回来源页。 */
+  function showSaved(source: EntryKind | "activity") {
+    nav.replace({ kind: "saved", source });
+  }
+
+  useEffect(() => {
+    if (nav.top?.kind !== "saved") return;
+    const timer = window.setTimeout(() => nav.pop(), 1800);
+    return () => window.clearTimeout(timer);
+    // nav.pop 为稳定引用，仅随栈顶切换重设定时器。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nav.top?.kind]);
+
   return (
     <>
       <main className="page-shell archive-page">
@@ -123,6 +211,14 @@ export default function ArchivePage() {
             <h1>档案</h1>
             <p>把喜欢、成长和旅途都好好收藏</p>
           </div>
+          <button
+            type="button"
+            className="success-button archive-add"
+            aria-label="记一笔"
+            onClick={() => openEntry("media")}
+          >
+            ＋
+          </button>
         </header>
 
         {archive.error && (
@@ -276,46 +372,215 @@ export default function ArchivePage() {
 
       {nav.top && (
         <div className="archive-overlay" role="dialog" aria-modal="true">
-          {nav.top.kind === "work" ? (
-            <ArchiveWorkDetail
-              archive={archive}
-              workId={nav.top.id}
-              onClose={nav.pop}
-            />
-          ) : nav.top.kind === "knowledgeDetail" ? (
-            <ArchiveKnowledgeDetail
-              archive={archive}
-              recordId={nav.top.id}
-              onClose={nav.pop}
-            />
-          ) : nav.top.kind === "city" ? (
-            <ArchiveCityDetail
-              archive={archive}
-              cityId={nav.top.id}
-              onClose={nav.pop}
-            />
-          ) : nav.top.kind === "search" ? (
-            <ArchiveSearch
-              archive={archive}
-              initialQuery={nav.top.q ?? ""}
-              onQueryChange={(q) => nav.replace({ kind: "search", q })}
-              onClose={nav.pop}
-              onOpenCity={(cityId) => nav.push({ kind: "city", id: cityId })}
-              onOpenRecord={openRecordFromSearch}
-            />
-          ) : nav.top.kind === "media" ||
-            nav.top.kind === "knowledge" ||
-            nav.top.kind === "travel" ? (
-            <ArchiveList
-              view={nav.top}
-              archive={archive}
-              onClose={nav.pop}
-              onOpenCity={(cityId) => nav.push({ kind: "city", id: cityId })}
-              onOpenWork={openWork}
-              onOpenKnowledgeDetail={openKnowledgeDetail}
-            />
-          ) : null}
+          {(() => {
+            const view = nav.top;
+            if (view.kind === "work") {
+              return (
+                <ArchiveWorkDetail
+                  archive={archive}
+                  workId={view.id}
+                  onClose={nav.pop}
+                  onRecord={openActivity}
+                />
+              );
+            }
+            if (view.kind === "knowledgeDetail") {
+              return (
+                <ArchiveKnowledgeDetail
+                  archive={archive}
+                  recordId={view.id}
+                  onClose={nav.pop}
+                />
+              );
+            }
+            if (view.kind === "city") {
+              return (
+                <ArchiveCityDetail
+                  archive={archive}
+                  cityId={view.id}
+                  onClose={nav.pop}
+                  onDelete={(cityId, name, visits) =>
+                    setConfirm({ kind: "deleteCity", cityId, name, visits })
+                  }
+                />
+              );
+            }
+            if (view.kind === "search") {
+              return (
+                <ArchiveSearch
+                  archive={archive}
+                  initialQuery={view.q ?? ""}
+                  onQueryChange={(q) => nav.replace({ kind: "search", q })}
+                  onClose={nav.pop}
+                  onOpenCity={(cityId) => nav.push({ kind: "city", id: cityId })}
+                  onOpenRecord={openRecordFromSearch}
+                />
+              );
+            }
+            if (
+              view.kind === "media" ||
+              view.kind === "knowledge" ||
+              view.kind === "travel"
+            ) {
+              return (
+                <ArchiveList
+                  view={view}
+                  archive={archive}
+                  onClose={nav.pop}
+                  onOpenCity={(cityId) => nav.push({ kind: "city", id: cityId })}
+                  onOpenWork={openWork}
+                  onOpenKnowledgeDetail={openKnowledgeDetail}
+                />
+              );
+            }
+            if (view.kind === "entry") {
+              const entryView = view;
+              return (
+                <EntryForm
+                  archive={archive}
+                  kind={entryView.entryKind ?? "media"}
+                  workId={entryWorkId}
+                  workName={entryWorkName}
+                  onSwitchKind={(kind) =>
+                    nav.replace({ ...entryView, entryKind: kind })
+                  }
+                  onPickWork={() =>
+                    openPicker(
+                      entryView.entryKind === "book" ? "book" : undefined,
+                    )
+                  }
+                  onSaved={() => showSaved(entryView.entryKind ?? "media")}
+                  onClose={nav.pop}
+                />
+              );
+            }
+            if (view.kind === "picker") {
+              const pickerView = view;
+              return (
+                <WorkPicker
+                  archive={archive}
+                  initialQuery={pickerView.query}
+                  workType={pickerView.workType}
+                  onPick={(id, name) => {
+                    setEntryWorkId(id);
+                    setEntryWorkName(name);
+                    // 选已有作品回填后回到录入表单（屏 7/42–44）。
+                    nav.pop();
+                  }}
+                  onCreateWork={(name) =>
+                    void createWorkAndReturn(
+                      name,
+                      pickerView.workType ?? "movie",
+                    )
+                  }
+                  onClose={nav.pop}
+                  onNewWork={() => {
+                    const name = (pickerView.query ?? "").trim();
+                    if (name) {
+                      void createWorkAndReturn(name, pickerView.workType ?? "movie");
+                      return;
+                    }
+                    setEntryWorkName("");
+                    setEntryWorkId("");
+                    nav.replace({ kind: "entry", entryKind: "media", mode: "create" });
+                  }}
+                />
+              );
+            }
+            if (view.kind === "activity") {
+              const activityView = view;
+              return (
+                <ActivityForm
+                  archive={archive}
+                  work={
+                    archive.works.find((work) => work.id === activityView.workId) ?? {
+                      id: activityView.workId,
+                      name: "作品",
+                      type: "movie",
+                      tagIds: [],
+                      createdAt: 0,
+                      updatedAt: 0,
+                      deletedAt: null,
+                    }
+                  }
+                  nth={
+                    archive.activities.filter(
+                      (item) => item.workId === activityView.workId,
+                    ).length + 1
+                  }
+                  onSaved={() => showSaved("activity")}
+                  onClose={nav.pop}
+                />
+              );
+            }
+            if (view.kind === "saved") return <EntrySaved />;
+            return null;
+          })()}
         </div>
+      )}
+
+      {confirm?.kind === "deleteCity" && (
+        <EntryConfirmDialog
+          title={`确定删除「${confirm.name}」吗？`}
+          danger
+          okLabel="确认删除"
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => {
+            void archive
+              .deleteCity(confirm.cityId)
+              .then((ok) => {
+                if (ok) {
+                  archive.setNotice("城市已移入回收站。");
+                  setConfirm(null);
+                  nav.pop();
+                } else {
+                  archive.setError("删除失败，这座城市不存在。");
+                  setConfirm(null);
+                }
+              })
+              .catch((error: unknown) => {
+                archive.setError(
+                  error instanceof Error ? error.message : "删除失败，请重试。",
+                );
+                setConfirm(null);
+              });
+          }}
+        >
+          <p>
+            {confirm.visits > 0
+              ? `这座城市仍有 ${confirm.visits} 次到访记录，请先解除关联后再删除。`
+              : "删除后 30 天内可在回收站找回，城市下的景点也会一并移除。"}
+          </p>
+        </EntryConfirmDialog>
+      )}
+      {confirm?.kind === "duplicateWork" && (
+        <EntryConfirmDialog
+          title={`已存在同名作品「${confirm.name}」`}
+          okLabel="仍要新增"
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => {
+            const action = confirm.onYes;
+            setConfirm(null);
+            action();
+          }}
+        >
+          <p>选择已有作品只是关联，不会重复建档；确定要新建同名作品吗？</p>
+        </EntryConfirmDialog>
+      )}
+      {confirm?.kind === "progressDone" && (
+        <EntryConfirmDialog
+          icon="✅"
+          title="进度已达 100%"
+          okLabel="标为已完成"
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => {
+            const action = confirm.onYes;
+            setConfirm(null);
+            action();
+          }}
+        >
+          <p>要将这条记录的状态标记为已完成吗？</p>
+        </EntryConfirmDialog>
       )}
     </>
   );

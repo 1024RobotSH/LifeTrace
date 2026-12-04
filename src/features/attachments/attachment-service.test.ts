@@ -1,4 +1,3 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LifeTraceDatabase } from "../../db/database";
 import type { Attachment } from "../../db/models";
 import {
