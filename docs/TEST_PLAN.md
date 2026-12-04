@@ -44,6 +44,21 @@ Phase 2 验证结果：4 个测试文件、15 项测试通过；类型检查、E
 
 Phase 3 验证结果：5 个测试文件、22 项测试通过；类型检查、ESLint 和生产构建通过。
 
+### I-04 事件域覆盖说明（六屏 UI 与 TC-14～TC-19）
+
+> `TC-01～TC-05` 在本测试计划中属于 **Phase 2 档案域**（作品/行为分离、未评分分布、状态流转），由 `archive-services.test.ts` 覆盖；事件域对应的是 **TC-14～TC-19**（自动事件日期基准、不写 `EventOccurrence`、独立事件补录/改删、本地日期差、周期提醒）。下表按真实用例号登记，不把档案域用例冒充事件覆盖。
+
+| 用例 / 场景 | 验收点 | 自动化覆盖 |
+|---|---|---|
+| TC-14～TC-15 | 自动事件按档案日期推导且不产生发生记录 | `phase3-services.test.ts` + `cadence-view.test.ts`（来源文案、Hero 不给周期） |
+| TC-16～TC-17 | 独立事件补录与改删后统计更新 | `phase3-services.test.ts` + `App.test.tsx`（软删除落值） |
+| TC-18 | 本地日期差与「今天 / 0 天」文案 | `cadence-view.test.ts`（`relativeDays` / 时间轴 0 天） |
+| TC-19 | 天/月/年周期提醒、逾期天数 | `phase3-services.test.ts` + `cadence-view.test.ts`（`formatPeriod` / Hero 脚注） |
+| 屏 3 / 19 / 18 / 20 / 21 / 10 UI | 分组渲染、栈式导航、保存/取消/确认、庆祝反馈 | `cadence-page.test.tsx`、`CadenceEventForm.test.tsx`、`CadenceDeleteDialog.test.tsx`、`App.test.tsx` |
+| 视觉结构 | 六屏结构件属性、令牌零硬编码、复用边界 | `cadence-structure.test.ts` + `.screenshots/i04-after/` 双模式 12 张 |
+
+I-04 验证结果：事件域 5 个测试文件 54 项通过；全仓 19 文件 160 项通过；typecheck / lint / build 全绿。详见 `docs/增量轮次-I04-事件域核对表.md` 与 `.screenshots/I04-受控变化报告.md`。
+
 ## Phase 4 验收
 
 | 用例         | 验收点                                   | 自动化覆盖                                |

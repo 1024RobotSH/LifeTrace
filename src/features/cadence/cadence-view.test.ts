@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { EventDefinition } from "../../db/models";
 import type { CadenceEvent } from "./cadence-service";
 import {
+  automaticLabels,
   buildEventChips,
   buildEventHero,
   buildEventMeta,
@@ -9,6 +10,7 @@ import {
   formatDottedDate,
   formatMonthDay,
   formatPeriod,
+  iconChoices,
   iconTone,
   relativeDays,
 } from "./cadence-view";
@@ -233,5 +235,32 @@ describe("cadence-view：屏 19 Hero 与时间轴（I-04 §5 G2）", () => {
       { name: "体检", today: "2026-12-04", companionNames: {} },
     );
     expect(item.meta).toBe("距今 3 天");
+  });
+});
+
+describe("cadence-view：G5 收口补齐的边界分支", () => {
+  it("formatPeriod 未知单位回退到「天」，relativeDays 负数不说「-1 天前」", () => {
+    expect(formatPeriod({ unit: "weeks", value: 2 })).toBe("每 2 天");
+    expect(relativeDays(-1)).toBe("今天");
+  });
+
+  it("buildEventMeta：daysSince 为 0 时自动事件说「今天」", () => {
+    expect(
+      buildEventMeta(
+        event({ isAutomatic: true, lastOccurredDate: TODAY, daysSince: 0 }),
+        TODAY,
+      ),
+    ).toBe(`上次 12月4日 · 今天`);
+  });
+
+  it("iconChoices 是表单 9 宫且无重复，automaticLabels 覆盖四种来源", () => {
+    expect(iconChoices).toHaveLength(9);
+    expect(new Set(iconChoices).size).toBe(9);
+    expect(Object.keys(automaticLabels)).toEqual([
+      "last-movie",
+      "last-book-completion",
+      "last-knowledge-study",
+      "last-family-trip",
+    ]);
   });
 });
