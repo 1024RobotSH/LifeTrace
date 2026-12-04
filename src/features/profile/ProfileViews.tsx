@@ -4,7 +4,7 @@ import type { RestorePreview } from "../backup/backup-service";
 import { ProfileSheet, SheetNotice } from "./ProfileSheet";
 import {
   addDomain,
-  defaultDomains,
+  updateDomain,
   deleteDomain,
   errorMessage,
   prepareRestore,
@@ -13,6 +13,10 @@ import {
   STORAGE_WARNING_BYTES,
   type ProfileData,
 } from "./profile-data";
+import {
+  DOMAIN_EMOJI_OPTIONS,
+  type KnowledgeDomain,
+} from "../archive/knowledge-service";
 import {
   backupProgressText,
   clearDataConfirmText,
@@ -442,6 +446,33 @@ export function AttachmentView({
   );
 }
 
+function EmojiPicker({
+  value,
+  onChange,
+  label,
+}: {
+  value: string;
+  onChange: (emoji: string) => void;
+  label: string;
+}) {
+  return (
+    <div className="domain-emoji-picker" role="radiogroup" aria-label={label}>
+      {DOMAIN_EMOJI_OPTIONS.map((emoji) => (
+        <button
+          key={emoji}
+          type="button"
+          role="radio"
+          aria-checked={value === emoji}
+          className={value === emoji ? "is-selected" : ""}
+          onClick={() => onChange(emoji)}
+        >
+          {emoji}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function DomainView({
   data,
   onBack,
@@ -451,20 +482,34 @@ export function DomainView({
   setBusy,
   reload,
 }: ViewProps) {
-  const [value, setValue] = useState("");
-  const defaults = defaultDomains();
-  const custom = data.domains.filter((domain) => !defaults.includes(domain));
+  const [newName, setNewName] = useState("");
+  const [newEmoji, setNewEmoji] = useState(DOMAIN_EMOJI_OPTIONS[0] ?? "📂");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editEmoji, setEditEmoji] = useState("");
+
+  function startEdit(domain: KnowledgeDomain) {
+    setEditingId(domain.id);
+    setEditName(domain.name);
+    setEditEmoji(domain.emoji);
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setEditName("");
+    setEditEmoji("");
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const name = value.trim();
+    const name = newName.trim();
     if (!name) return;
     setBusy(true);
     onError("");
     try {
-      await addDomain(name);
-      setValue("");
-      onNotice("自定义领域已保存，可在学习记录中选择。");
+      await addDomain({ name, emoji: newEmoji });
+      setNewName("");
+      onNotice("领域已添加，可在学习记录中选择。");
       await reload();
     } catch (error) {
       onError(errorMessage(error, "这个领域没能加上呢，再试一次吧～"));
@@ -473,12 +518,31 @@ export function DomainView({
     }
   }
 
-  async function remove(domain: string) {
+  async function saveEdit() {
+    if (!editingId) return;
+    const name = editName.trim();
+    if (!name) return;
     setBusy(true);
     onError("");
     try {
-      await deleteDomain(domain);
-      onNotice(`自定义领域「${domain}」已删除。`);
+      await updateDomain(editingId, { name, emoji: editEmoji });
+      cancelEdit();
+      onNotice("领域已更新。");
+      await reload();
+    } catch (error) {
+      onError(errorMessage(error, "这个领域没能保存呢，再试一次吧～"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(domain: KnowledgeDomain) {
+    setBusy(true);
+    onError("");
+    try {
+      await deleteDomain(domain.id);
+      if (editingId === domain.id) cancelEdit();
+      onNotice(`领域「${domain.name}」已删除。`);
       await reload();
     } catch (error) {
       onError(errorMessage(error, "这个领域没能删除呢，再试一次吧～"));
@@ -490,52 +554,114 @@ export function DomainView({
   return (
     <ProfileSheet title={PROFILE_SCREEN_TITLES.domains} onBack={onBack}>
       <div className="blk">
-        <span>默认领域（不可删）</span>
+        <span>全部领域（均可编辑、删除）</span>
       </div>
-      <div className="domain-chip-list">
-        {defaults.map((domain) => (
-          <span key={domain} className="badge">
-            {domain}
-          </span>
-        ))}
-      </div>
-      <div className="blk">
-        <span>自定义领域</span>
-      </div>
-      <div className="domain-chip-list">
-        {custom.length ? (
-          custom.map((domain) => (
-            <button
-              key={domain}
-              type="button"
-              className="tag-del"
-              aria-label={`删除自定义领域 ${domain}`}
-              disabled={busy}
-              onClick={() => void remove(domain)}
-            >
-              {domain} <span aria-hidden="true">✕</span>
-            </button>
-          ))
+      <div className="domain-list">
+        {data.domains.length ? (
+          data.domains.map((domain) =>
+            editingId === domain.id ? (
+              <div className="domain-edit" key={domain.id}>
+                <div className="domain-edit-head">
+                  <span className="domain-row-emoji" aria-hidden="true">
+                    {editEmoji}
+                  </span>
+                  <input
+                    className="domain-edit-input"
+                    value={editName}
+                    aria-label="领域名称"
+                    onChange={(event) =>
+                      setEditName(event.currentTarget.value)
+                    }
+                  />
+                  <div className="domain-row-actions">
+                    <button
+                      type="button"
+                      className="domain-row-btn"
+                      onClick={() => void saveEdit()}
+                      disabled={busy || !editName.trim()}
+                    >
+                      保存
+                    </button>
+                    <button
+                      type="button"
+                      className="domain-row-btn"
+                      onClick={cancelEdit}
+                      disabled={busy}
+                    >
+                      取消
+                    </button>
+                  </div>
+                </div>
+                <EmojiPicker
+                  value={editEmoji}
+                  onChange={setEditEmoji}
+                  label="编辑领域表情"
+                />
+              </div>
+            ) : (
+              <div className="domain-row" key={domain.id}>
+                <span className="domain-row-emoji" aria-hidden="true">
+                  {domain.emoji}
+                </span>
+                <span className="domain-row-name">{domain.name}</span>
+                <div className="domain-row-actions">
+                  <button
+                    type="button"
+                    className="domain-row-btn"
+                    aria-label={`编辑领域 ${domain.name}`}
+                    onClick={() => startEdit(domain)}
+                    disabled={busy}
+                  >
+                    ✎
+                  </button>
+                  <button
+                    type="button"
+                    className="domain-row-btn"
+                    aria-label={`删除领域 ${domain.name}`}
+                    onClick={() => void remove(domain)}
+                    disabled={busy}
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            ),
+          )
         ) : (
-          <span className="profile-sheet-hint">还没有自定义领域。</span>
+          <span className="profile-sheet-hint">
+            还没有领域，先在下方添加一个吧。
+          </span>
         )}
       </div>
+
+      <div className="blk">
+        <span>新增领域</span>
+      </div>
+      <EmojiPicker
+        value={newEmoji}
+        onChange={setNewEmoji}
+        label="新建领域表情"
+      />
       <form className="form" onSubmit={(event) => void submit(event)}>
         <div className="field">
-          <label htmlFor="profile-new-domain">添加新领域</label>
+          <label htmlFor="profile-new-domain">领域名称</label>
           <input
             id="profile-new-domain"
-            value={value}
-            placeholder="输入领域名称…"
-            onChange={(event) => setValue(event.currentTarget.value)}
+            value={newName}
+            placeholder="例如：计算机视觉"
+            onChange={(event) => setNewName(event.currentTarget.value)}
           />
         </div>
-        <button className="save-btn" type="submit" disabled={busy}>
+        <button
+          className="save-btn"
+          type="submit"
+          disabled={busy || !newName.trim()}
+        >
           ＋ 添加领域
         </button>
       </form>
       <p className="profile-sheet-hint">
-        年度「领域分布」直接按此字段分组，避免同义词分裂 📊
+        年度「领域分布」按此字段分组；重命名会同步更新已有学习记录，避免同义词分裂 📊
       </p>
     </ProfileSheet>
   );

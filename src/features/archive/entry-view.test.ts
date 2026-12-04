@@ -9,7 +9,6 @@ import {
   entryTitle,
   starParts,
   tabClass,
-  visitTypeClass,
   workIcon,
   workPickerGroupTitle,
   workPickerMeta,
@@ -35,7 +34,7 @@ describe("I-06 录入域纯函数", () => {
       "travel",
     ]);
     expect(entryTabs.map((tab) => tab.label)).toEqual([
-      "🎬 影音",
+      "🎬 娱乐",
       "📖 书籍",
       "🧠 知识",
       "✈️ 旅行",
@@ -52,7 +51,7 @@ describe("I-06 录入域纯函数", () => {
     expect(entryTitle).toBe("记一笔 ✨");
     expect(entryCaption("media")).toBe("把这一刻好好收藏起来～");
     expect(entryCaption("book")).toBe("把这一刻好好收藏起来～");
-    expect(entryCaption("travel")).toContain("跨年按开始日期归属");
+    expect(entryCaption("travel")).toContain("城市、景点");
   });
 
   it("starParts：0→空实心+5空，3→3实心+2空，越界夹取", () => {
@@ -87,11 +86,6 @@ describe("I-06 录入域纯函数", () => {
     expect(bookProgress()).toBe("设置阅读进度");
     expect(bookProgress(8)).toBe("设置阅读进度");
     expect(bookProgress(8, 12)).toBe("第 8 章 / 共 12 章");
-  });
-
-  it("到访类型选中态", () => {
-    expect(visitTypeClass("city", "city")).toBe("pill-demo on");
-    expect(visitTypeClass("place", "city")).toBe("pill-demo");
   });
 
   it("作品图标按类型，保存文案与返回脚注固定", () => {

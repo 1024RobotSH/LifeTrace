@@ -141,13 +141,41 @@ describe("cadence service", () => {
     expect(await database.eventOccurrences.count()).toBe(0);
   });
 
-  it("uses the selected family member and updates independent history and reminders", async () => {
+  it("renames the legacy family-trip event in place and preserves its settings", async () => {
     const database = await createDatabase();
     const repositories = createRepositories(database);
-    const family = await repositories.companions.create({
-      name: "家人",
-      relation: "family",
+    const legacy = await repositories.eventDefinitions.create({
+      kind: "automatic",
+      automaticSource: "last-family-trip",
+      name: "上次全家旅游",
+      iconKey: "travel",
+      companionId: "legacy-family-member",
+      showOnHome: true,
+      enabled: true,
+      period: { unit: "months", value: 6 },
+      reminderThresholdDays: 14,
     });
+    const service = createCadenceService(database);
+
+    const definitions = await service.listDefinitions();
+    const trips = definitions.filter(
+      (definition) => definition.automaticSource === "last-family-trip",
+    );
+    expect(trips).toHaveLength(1);
+    expect(trips[0]).toMatchObject({
+      id: legacy.id,
+      name: "上次旅行",
+      showOnHome: true,
+      enabled: true,
+      period: { unit: "months", value: 6 },
+      reminderThresholdDays: 14,
+    });
+    expect(trips[0].companionId).toBeUndefined();
+  });
+
+  it("uses every travel record without companions and updates independent history and reminders", async () => {
+    const database = await createDatabase();
+    const repositories = createRepositories(database);
     await repositories.knowledgeRecords.create({
       title: "控制理论",
       studyDate: "2026-05-04",
@@ -155,11 +183,12 @@ describe("cadence service", () => {
       tagIds: [],
       attachmentIds: [],
     });
-    const travel = await repositories.travelRecords.create({
+    await repositories.travelRecords.create({
       startDate: "2026-05-01",
       endDate: "2026-05-03",
       scope: "out-of-town",
-      companionIds: [family.id],
+      companionText: "爸爸、妈妈、乐乐一家",
+      companionIds: [],
       tagIds: [],
       attachmentIds: [],
     });
@@ -167,21 +196,14 @@ describe("cadence service", () => {
       today: () => "2026-05-10",
     });
     const autoEvents = await service.listEvents();
-    const familyTrip = autoEvents.find(
+    const tripEvent = autoEvents.find(
       (event) => event.definition.automaticSource === "last-family-trip",
     );
-    expect(familyTrip?.lastOccurredDate).toBeUndefined();
-    await service.updateDefinition(familyTrip!.definition.id, {
-      companionId: family.id,
-    });
-    const configuredTripEvent = await service.getEvent(
-      familyTrip!.definition.id,
-    );
-    expect(configuredTripEvent).toMatchObject({
+    expect(tripEvent).toMatchObject({
+      definition: { name: "上次旅行" },
       lastOccurredDate: "2026-05-03",
       occurrenceCount: 1,
     });
-    expect(travel.companionIds).toContain(family.id);
     const knowledgeEvent = (await service.listEvents()).find(
       (event) => event.definition.automaticSource === "last-knowledge-study",
     );
@@ -223,7 +245,7 @@ describe("cadence service", () => {
     ).toBe(0);
     await expect(
       service.createOccurrence({
-        eventDefinitionId: familyTrip!.definition.id,
+        eventDefinitionId: tripEvent!.definition.id,
       }),
     ).rejects.toThrow("自动关联事件不需要单独添加发生记录");
   });

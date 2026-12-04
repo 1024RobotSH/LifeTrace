@@ -28,16 +28,143 @@ import {
   type ConfirmRequest,
 } from "./confirm-gate";
 
+type RecentFilter = "all" | "media" | "reading" | "travel";
+
 type RecentItem = {
   key: string;
   id: string;
-  kind: "work" | "knowledge";
+  kind: "work" | "knowledge" | "travel";
+  category: Exclude<RecentFilter, "all">;
   title: string;
   meta: string;
   icon: string;
   tone: string;
   updatedAt: number;
 };
+
+const recentFilterOptions: Array<{
+  value: RecentFilter;
+  label: string;
+  icon: string;
+}> = [
+  { value: "all", label: "全部", icon: "🗂️" },
+  { value: "media", label: "娱乐", icon: "🎬" },
+  { value: "reading", label: "阅读", icon: "📖" },
+  { value: "travel", label: "旅行", icon: "✈️" },
+];
+
+function RecentFilterMenu({
+  value,
+  onChange,
+}: {
+  value: RecentFilter;
+  onChange: (value: RecentFilter) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const current = recentFilterOptions.find((option) => option.value === value)!;
+
+  useEffect(() => {
+    if (!open) return;
+    rootRef.current
+      ?.querySelector<HTMLButtonElement>('[aria-checked="true"]')
+      ?.focus();
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
+
+  return (
+    <div className="recent-filter" ref={rootRef}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="recent-filter-trigger"
+        aria-label="记录类型筛选"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls="recent-filter-options"
+        onClick={() => setOpen((visible) => !visible)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        <span className="recent-filter-current-icon" aria-hidden="true">
+          {current.icon}
+        </span>
+        <span>{current.label}</span>
+        <span className="recent-filter-chevron" aria-hidden="true">
+          ⌄
+        </span>
+      </button>
+
+      {open && (
+        <div
+          id="recent-filter-options"
+          className="recent-filter-menu"
+          role="menu"
+          aria-label="记录类型选项"
+          onKeyDown={(event) => {
+            if (event.key === "Tab") setOpen(false);
+            if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+            event.preventDefault();
+            const items = Array.from(
+              rootRef.current?.querySelectorAll<HTMLButtonElement>(
+                '[role="menuitemradio"]',
+              ) ?? [],
+            );
+            const index = items.findIndex(
+              (item) => item === document.activeElement,
+            );
+            const offset = event.key === "ArrowDown" ? 1 : -1;
+            items[(index + offset + items.length) % items.length]?.focus();
+          }}
+        >
+          {recentFilterOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="menuitemradio"
+              aria-checked={option.value === value}
+              aria-label={option.label}
+              className="recent-filter-option"
+              onClick={() => {
+                onChange(option.value);
+                setOpen(false);
+                triggerRef.current?.focus();
+              }}
+            >
+              <span className="recent-filter-option-icon" aria-hidden="true">
+                {option.icon}
+              </span>
+              <span>{option.label}</span>
+              {option.value === value && (
+                <span className="recent-filter-check" aria-hidden="true">
+                  ✓
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** I-06 录入态确认：重复作品 / 进度完成 / 删除城市。 */
 type ConfirmState =
@@ -54,6 +181,7 @@ export default function ArchivePage() {
   // 录入表单与关联选择之间共享的「关联作品」id/name。
   const [entryWorkId, setEntryWorkId] = useState("");
   const [entryWorkName, setEntryWorkName] = useState("");
+  const [recentFilter, setRecentFilter] = useState<RecentFilter>("all");
   const [confirm, setConfirm] = useState<ConfirmState>(null);
   /** I-09：通用确认请求（删除作品 / 删除旅程 / 同名覆盖 / 进度完成）。 */
   const [gateRequest, setGateRequest] = useState<
@@ -113,49 +241,94 @@ export default function ArchivePage() {
   );
 
   const recent = useMemo<RecentItem[]>(() => {
-    const workItems: RecentItem[] = archive.works.map((work) => {
-      const activity = [...archive.activities]
-        .filter((item) => item.workId === work.id)
-        .sort((a, b) =>
-          (b.completionDate ?? b.startDate ?? "").localeCompare(
-            a.completionDate ?? a.startDate ?? "",
-          ),
-        )[0];
+    const workItems: RecentItem[] = archive.works.flatMap((work) => {
+      const activities = archive.activities
+        .filter(
+          (item) =>
+            item.workId === work.id &&
+            (work.type !== "book" || item.status === "completed"),
+        )
+        .sort(
+          (a, b) =>
+            (b.completionDate ?? b.startDate ?? "").localeCompare(
+              a.completionDate ?? a.startDate ?? "",
+            ) || b.updatedAt - a.updatedAt,
+        );
+      const activity = activities[0];
+      if (work.type === "book" && !activity) return [];
       const date = activity?.completionDate ?? activity?.startDate;
+      return [
+        {
+          key: `work-${work.id}`,
+          id: work.id,
+          kind: "work" as const,
+          category: work.type === "book" ? ("reading" as const) : ("media" as const),
+          title: work.name,
+          meta: `${mediaTypeLabels[work.type]}${date ? ` · ${date}` : ""}`,
+          icon: emojiMap[work.type].emoji,
+          tone: work.type === "book" ? "mint" : "orange",
+          updatedAt: Math.max(work.updatedAt, activity?.updatedAt ?? 0),
+        },
+      ];
+    });
+    const knowledgeItems: RecentItem[] = archive.knowledge
+      .filter(
+        (record) => record.status === "mastered" || record.status === "review",
+      )
+      .map((record) => {
+        const visual = domainVisual(record.domain);
+        return {
+          key: `knowledge-${record.id}`,
+          id: record.id,
+          kind: "knowledge" as const,
+          category: "reading" as const,
+          title: record.title,
+          meta: `${record.domain ?? "未分类"} · ${record.studyDate}`,
+          icon: visual.icon,
+          tone: visual.tone,
+          updatedAt: record.updatedAt,
+        };
+      });
+    const travelItems: RecentItem[] = archive.trips.map((trip) => {
+      const cityName = [
+        ...new Set(archive.tripDetails[trip.id]?.cityNames ?? []),
+      ].join("、");
       return {
-        key: `work-${work.id}`,
-        id: work.id,
-        kind: "work" as const,
-        title: work.name,
-        meta: `${mediaTypeLabels[work.type]}${date ? ` · ${date}` : ""}`,
-        icon: emojiMap[work.type].emoji,
-        tone: "orange",
-        updatedAt: work.updatedAt,
+        key: `travel-${trip.id}`,
+        id: trip.id,
+        kind: "travel" as const,
+        category: "travel" as const,
+        title: trip.name || cityName || "未命名旅程",
+        meta: `${cityName ? `${cityName} · ` : ""}${trip.startDate}${
+          trip.endDate !== trip.startDate ? ` 至 ${trip.endDate}` : ""
+        }`,
+        icon: "✈️",
+        tone: "blue",
+        updatedAt: trip.updatedAt,
       };
     });
-    const knowledgeItems: RecentItem[] = archive.knowledge.map((record) => {
-      const visual = domainVisual(record.domain);
-      return {
-        key: `knowledge-${record.id}`,
-        id: record.id,
-        kind: "knowledge" as const,
-        title: record.title,
-        meta: `${record.domain ?? "未分类"} · ${record.studyDate}`,
-        icon: visual.icon,
-        tone: visual.tone,
-        updatedAt: record.updatedAt,
-      };
-    });
-    return [...workItems, ...knowledgeItems]
-      .sort((a, b) => b.updatedAt - a.updatedAt)
-      .slice(0, 3);
-  }, [archive.works, archive.activities, archive.knowledge]);
+    return [...workItems, ...knowledgeItems, ...travelItems]
+      .filter(
+        (item) => recentFilter === "all" || item.category === recentFilter,
+      )
+      .sort(
+        (a, b) => b.updatedAt - a.updatedAt || a.title.localeCompare(b.title),
+      )
+      .slice(0, 5);
+  }, [
+    archive.works,
+    archive.activities,
+    archive.knowledge,
+    archive.trips,
+    archive.tripDetails,
+    recentFilter,
+  ]);
 
-  function openMedia(type?: MediaType) {
+  function openMedia() {
     archive.setQuery("");
-    archive.setMediaTypeFilter(type ?? "");
+    archive.setMediaTypeFilter("");
     archive.setForm("");
-    nav.push({ kind: "media", type });
+    nav.push({ kind: "media" });
   }
 
   function openKnowledge() {
@@ -308,19 +481,22 @@ export default function ArchivePage() {
             <div className="catgrid">
               <button
                 type="button"
-                className="cat-card big" aria-label="影音与阅读"
-                onClick={() => openMedia()}
+                className="cat-card big"
+                aria-label="娱乐"
+                onClick={openMedia}
               >
                 <span className="cat-icon" aria-hidden="true">
                   🎬
                 </span>
                 <span className="cat-copy">
-                  <span className="cat-title">影音与阅读</span>
+                  <span className="cat-title">娱乐</span>
                   <span className="cat-desc">
-                    电影 · 剧集 · 综艺 · 纪录片 · 书籍
+                    电影 · 电视剧 · 综艺 · 纪录片 · 短剧
                   </span>
                 </span>
-                <span className="cat-count">{archive.works.length} 部</span>
+                <span className="cat-count">
+                  {archive.works.filter((work) => work.type !== "book").length} 部
+                </span>
                 <span className="cat-arrow" aria-hidden="true">
                   ›
                 </span>
@@ -328,61 +504,67 @@ export default function ArchivePage() {
 
               <button
                 type="button"
-                className="cat-card half" aria-label="专业知识"
+                className="cat-card big mint"
+                aria-label="阅读"
                 onClick={openKnowledge}
               >
                 <span className="cat-icon" aria-hidden="true">
-                  🧠
+                  📖
                 </span>
-                <span className="cat-title">专业知识</span>
-                <span className="cat-desc">
-                  {archive.knowledge.length} 条记录
+                <span className="cat-copy">
+                  <span className="cat-title">阅读</span>
+                  <span className="cat-desc">书籍 · 专业知识</span>
+                </span>
+                <span className="cat-count">
+                  {archive.works.filter(
+                    (work) =>
+                      work.type === "book" &&
+                      archive.activities.some(
+                        (activity) =>
+                          activity.workId === work.id &&
+                          activity.status === "completed",
+                      ),
+                  ).length +
+                    archive.knowledge.filter(
+                      (record) =>
+                        record.status === "mastered" ||
+                        record.status === "review",
+                    ).length}{" "}
+                  条
+                </span>
+                <span className="cat-arrow" aria-hidden="true">
+                  ›
                 </span>
               </button>
 
               <button
                 type="button"
-                className="cat-card half" aria-label="旅行足迹"
+                className="cat-card big blue"
+                aria-label="旅行足迹"
                 onClick={openTravel}
               >
                 <span className="cat-icon" aria-hidden="true">
                   ✈️
                 </span>
-                <span className="cat-title">旅行足迹</span>
-                <span className="cat-desc">
+                <span className="cat-copy">
+                  <span className="cat-title">旅行足迹</span>
+                  <span className="cat-desc">城市 · 景点 · 酒店</span>
+                </span>
+                <span className="cat-count">
                   {archive.travelStats?.uniqueCityCount ?? 0} 座城市
+                </span>
+                <span className="cat-arrow" aria-hidden="true">
+                  ›
                 </span>
               </button>
             </div>
 
             <div className="blk">
-              <span>影音类型</span>
-              <button
-                type="button"
-                className="blk-more"
-                onClick={() => openMedia()}
-              >
-                全部 ›
-              </button>
-            </div>
-            <div className="archive-type-chips" role="group" aria-label="影音类型">
-              <button type="button" onClick={() => openMedia()}>
-                全部
-              </button>
-              {(Object.keys(mediaTypeLabels) as MediaType[]).map((type) => (
-                <button
-                  type="button"
-                  key={type}
-                  onClick={() => openMedia(type)}
-                >
-                  {emojiMap[type].emoji} {mediaTypeLabels[type]}
-                </button>
-              ))}
-            </div>
-
-            <div className="blk">
               <span>最近记录</span>
-              <span>按时间</span>
+              <RecentFilterMenu
+                value={recentFilter}
+                onChange={setRecentFilter}
+              />
             </div>
             <div className="feed">
               {recent.length ? (
@@ -391,11 +573,12 @@ export default function ArchivePage() {
                     type="button"
                     className="feed-row"
                     key={item.key}
-                    onClick={() =>
-                      item.kind === "work"
-                        ? openWork(item.id)
-                        : openKnowledgeDetail(item.id)
-                    }
+                    onClick={() => {
+                      if (item.kind === "work") openWork(item.id);
+                      else if (item.kind === "knowledge") {
+                        openKnowledgeDetail(item.id);
+                      } else openTravel();
+                    }}
                     aria-label={`查看${item.title}详情`}
                   >
                     <span
@@ -415,7 +598,9 @@ export default function ArchivePage() {
                 ))
               ) : (
                 <p className="tip">
-                  还没有记录，先从一部电影或一本书开始吧。
+                  {recentFilter === "all"
+                    ? "还没有记录，先从一部电影、一本书或一段旅程开始吧。"
+                    : "这个分类还没有记录。"}
                 </p>
               )}
             </div>
@@ -508,10 +693,8 @@ export default function ArchivePage() {
                   onSwitchKind={(kind) =>
                     nav.replace({ ...entryView, entryKind: kind })
                   }
-                  onPickWork={() =>
-                    openPicker(
-                      entryView.entryKind === "book" ? "book" : undefined,
-                    )
+                  onPickWork={(type) =>
+                    openPicker(entryView.entryKind === "book" ? "book" : type)
                   }
                   onSaved={() => showSaved(entryView.entryKind ?? "media")}
                   onClose={nav.pop}
@@ -538,16 +721,6 @@ export default function ArchivePage() {
                     )
                   }
                   onClose={nav.pop}
-                  onNewWork={() => {
-                    const name = (pickerView.query ?? "").trim();
-                    if (name) {
-                      void createWorkAndReturn(name, pickerView.workType ?? "movie");
-                      return;
-                    }
-                    setEntryWorkName("");
-                    setEntryWorkId("");
-                    nav.replace({ kind: "entry", entryKind: "media", mode: "create" });
-                  }}
                 />
               );
             }

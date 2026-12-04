@@ -94,9 +94,9 @@ export function buildReportMarkdown(
   const statusParts = Object.entries(knowledge.statusDistribution)
     .map(([status, count]) => `${knowledgeStatusLabel(status)} ${count}`)
     .join(" / ");
-  lines.push("## 🧠 专业知识");
+  lines.push("## 📖 阅读");
   lines.push(`- 新增记录：${knowledge.recordCount} 条`);
-  lines.push(`- 累计学习：${knowledge.durationHours} 小时`);
+  lines.push(`- 书籍：${media.typeDistribution.book ?? 0} 本`);
   lines.push(`- 领域分布：${domainParts || "无"}`);
   lines.push(`- 状态分布：${statusParts || "无"}`);
   lines.push("");

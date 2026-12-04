@@ -17,6 +17,20 @@
   font-size: var(--fs-12);
 }
 
+/* 右上角「记一笔」按钮推到最右：与事件页 .cadence-add 同构，
+   右侧留白由 .page-shell 的 --gutter 统一提供 */
+.archive-add {
+  margin-left: auto;
+}
+
+/* 主页由 .page-shell 统一提供左右 --gutter；.search / .blk 的基础横向外边距
+   是为无水平内边距的覆盖层准备的，主页内需清零，避免与卡片、chips 形成双重 gutter 错位 */
+.archive-page .search,
+.archive-page .blk {
+  margin-left: 0;
+  margin-right: 0;
+}
+
 .archive-page-icon {
   display: grid;
   width: 44px;
@@ -121,6 +135,147 @@
   box-shadow: none;
   color: var(--ink-3);
   font-size: var(--fs-12);
+}
+
+.recent-filter {
+  position: relative;
+  flex: 0 0 auto;
+  letter-spacing: normal;
+}
+
+.recent-filter-trigger {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: 7px 11px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--ink);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.recent-filter-trigger:hover,
+.recent-filter-trigger[aria-expanded="true"] {
+  border-color: var(--orange);
+  background: var(--orange-l);
+  color: var(--orange-ink);
+}
+
+.recent-filter-trigger:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.recent-filter-current-icon {
+  font-size: var(--fs-14);
+  line-height: 1;
+}
+
+.recent-filter-chevron {
+  margin-left: 2px;
+  color: var(--ink-3);
+  font-size: var(--fs-14);
+  line-height: 1;
+  transition: transform 160ms ease;
+}
+
+.recent-filter-trigger[aria-expanded="true"] .recent-filter-chevron {
+  color: var(--orange-ink);
+  transform: rotate(180deg);
+}
+
+.recent-filter-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 156px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 6px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: recent-filter-in 160ms ease-out;
+}
+
+.recent-filter-option {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+  text-align: left;
+  cursor: pointer;
+}
+
+.recent-filter-option:hover,
+.recent-filter-option:focus-visible,
+.recent-filter-option[aria-checked="true"] {
+  background: var(--orange-l);
+  color: var(--orange-ink);
+  outline: none;
+}
+
+.recent-filter-option[aria-checked="true"] {
+  font-weight: var(--fw-bold);
+}
+
+.recent-filter-option-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--line);
+  font-size: var(--fs-14);
+}
+
+.recent-filter-option[aria-checked="true"] .recent-filter-option-icon {
+  background: var(--surface);
+}
+
+.recent-filter-check {
+  margin-left: auto;
+  color: var(--orange-ink);
+  font-weight: var(--fw-bold);
+}
+
+@keyframes recent-filter-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recent-filter-menu {
+    animation: none;
+  }
+
+  .recent-filter-trigger,
+  .recent-filter-chevron {
+    transition: none;
+  }
 }
 
 .search-hot {
@@ -520,6 +675,29 @@
   grid-column: 1 / -1;
 }
 
+.archive-form-grid .travel-field {
+  grid-column: 1 / -1;
+}
+
+.travel-repeat-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+}
+
+.travel-repeat-row input {
+  min-width: 0;
+  flex: 1;
+}
+
+.travel-remove {
+  flex: 0 0 auto;
+}
+
+.travel-add {
+  align-self: flex-start;
+}
+
 .archive-field input,
 .archive-field select,
 .archive-field textarea {
@@ -557,6 +735,18 @@
   /* §7.1 筛选 chip：选中态文字 --ink-deep */
   color: var(--ink-deep);
   font-weight: var(--fw-semi);
+}
+
+/* 主页娱乐类型筛选：chip 改为 3 列均分，消除换行尾行空白，与上方标签左对齐；
+   覆盖层仍用基础 flex 布局（.archive-overlay .archive-type-chips 自带 padding） */
+.archive-page .archive-type-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-sm);
+}
+
+.archive-page .archive-type-chips button {
+  width: 100%;
 }
 
 .archive-actions.compact {

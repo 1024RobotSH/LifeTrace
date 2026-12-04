@@ -45,7 +45,7 @@ describe("I-05 · 屏 4 / 22 / 23 / 24 行为闭环", () => {
 
     expect(await screen.findByRole("heading", { name: "看 30 部电影" })).toBeInTheDocument();
     expect(screen.getAllByRole("progressbar")).toHaveLength(2);
-    expect(screen.getByText("完成影音")).toBeInTheDocument();
+    expect(screen.getByText("完成娱乐")).toBeInTheDocument();
     expect(screen.getByText("旅行次数")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "年度报告" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "新增目标" })).toBeInTheDocument();

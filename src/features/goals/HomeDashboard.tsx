@@ -40,9 +40,11 @@ type RecentActivity = {
 
 const mediaLabels: Record<MediaType, string> = {
   movie: "电影",
-  series: "剧集",
+  series: "电视剧",
   variety: "综艺",
   documentary: "纪录片",
+  short: "短剧",
+  unknown: "未知",
   book: "书籍",
 };
 
@@ -73,8 +75,12 @@ async function loadRecentActivities(): Promise<RecentActivity[]> {
     const work = worksById.get(activity.workId);
     items.push({
       id: `media-${activity.id}`,
-      title: work?.name ?? "影音记录",
-      category: work ? mediaLabels[work.type] : "影音",
+      title: work?.name ?? "娱乐记录",
+      category: work
+        ? work.type === "book"
+          ? "阅读"
+          : mediaLabels[work.type]
+        : "娱乐",
       date,
       href: work
         ? `/archive?tab=media&work=${encodeURIComponent(work.id)}`
@@ -88,7 +94,7 @@ async function loadRecentActivities(): Promise<RecentActivity[]> {
     items.push({
       id: `knowledge-${record.id}`,
       title: record.title,
-      category: "专业知识",
+      category: "阅读",
       date: record.studyDate,
       href: `/archive?tab=knowledge&record=${encodeURIComponent(record.id)}`,
       icon: "knowledge",
@@ -320,7 +326,7 @@ export default function HomeDashboard() {
             <div>
               <Link to="/archive?tab=media">
                 <span className="home-shortcut-icon orange">🎬</span>
-                <span>影音</span>
+                <span>娱乐</span>
               </Link>
               <Link to="/archive?tab=knowledge">
                 <span className="home-shortcut-icon mint">🧠</span>

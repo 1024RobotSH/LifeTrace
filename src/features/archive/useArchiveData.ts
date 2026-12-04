@@ -25,7 +25,9 @@ import {
   travelService,
   getErrorMessage,
   mediaTypeLabels,
+  setDomainEmojis,
 } from "./archive-constants";
+import type { KnowledgeDomain } from "./knowledge-service";
 import type {
   CityDetail,
   CityFootprint,
@@ -39,7 +41,7 @@ export function useArchiveData() {
   const [works, setWorks] = useState<MediaWork[]>([]);
   const [activities, setActivities] = useState<MediaActivity[]>([]);
   const [knowledge, setKnowledge] = useState<KnowledgeRecord[]>([]);
-  const [domains, setDomains] = useState<string[]>([]);
+  const [domains, setDomains] = useState<KnowledgeDomain[]>([]);
   const [trips, setTrips] = useState<TravelRecord[]>([]);
   const [cities, setCities] = useState<City[]>([]);
   const [places, setPlaces] = useState<Place[]>([]);
@@ -112,6 +114,7 @@ export function useArchiveData() {
       setWorks(nextWorks);
       setActivities(nextActivities);
       setKnowledge(nextKnowledge);
+      setDomainEmojis(nextDomains);
       setDomains(nextDomains);
       setTrips(nextTrips);
       setCities(nextCities);
@@ -165,6 +168,8 @@ export function useArchiveData() {
   const filteredWorks = useMemo(
     () =>
       works.filter((work) => {
+        // 娱乐列表不含书籍：书籍归入「阅读」区。
+        if (work.type === "book") return false;
         const matchesQuery =
           !query ||
           `${work.name} ${work.authorOrDirector ?? ""}`
@@ -180,9 +185,13 @@ export function useArchiveData() {
   const filteredKnowledge = useMemo(
     () =>
       knowledge.filter((record) => {
+        // 阅读只收录学习结束的知识（mastered / 待复习）。
+        if (record.status !== "mastered" && record.status !== "review") {
+          return false;
+        }
         const matchesQuery =
           !query ||
-          `${record.title} ${record.corePoints ?? ""} ${record.source ?? ""}`
+          `${record.title} ${record.author ?? ""} ${record.review ?? ""} ${record.corePoints ?? ""} ${record.source ?? ""}`
             .toLocaleLowerCase()
             .includes(query.trim().toLocaleLowerCase());
         return (
@@ -217,6 +226,7 @@ export function useArchiveData() {
     const draft = {
       name: String(data.get("name") ?? ""),
       type: String(data.get("type") ?? "movie") as MediaType,
+      genre: String(data.get("genre") ?? "").trim() || undefined,
       authorOrDirector: String(data.get("authorOrDirector") ?? "") || undefined,
       year: data.get("year") ? Number(data.get("year")) : undefined,
       coverAttachmentId:
@@ -251,7 +261,12 @@ export function useArchiveData() {
   async function submitActivity(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const workId = String(data.get("workId") ?? "");
+    const workIdField = String(data.get("workId") ?? "");
+    const typedName = String(data.get("name") ?? "").trim();
+    const typedType = String(data.get("type") ?? "movie") as MediaType;
+    const genre = String(data.get("genre") ?? "").trim() || undefined;
+    const authorOrDirector =
+      String(data.get("authorOrDirector") ?? "").trim() || undefined;
     let status = String(
       data.get("status") ?? "in-progress",
     ) as MediaActivity["status"];
@@ -262,12 +277,17 @@ export function useArchiveData() {
       .filter(Boolean);
     const completionDate =
       String(data.get("completionDate") ?? "") || undefined;
-    const work = works.find((item) => item.id === workId);
+    // 已关联作品优先；否则按「名称 + 类型」复用已有作品，避免重复建档。
+    const resolvedWork =
+      works.find((item) => item.id === workIdField) ??
+      works.find(
+        (item) => item.name === typedName && item.type === typedType,
+      );
     const shouldConfirmDone =
       progress &&
-      work &&
+      resolvedWork &&
       status !== "completed" &&
-      mediaService.isProgressComplete(progress, work.type);
+      mediaService.isProgressComplete(progress, resolvedWork.type);
     if (shouldConfirmDone) {
       const ok = await askConfirm({
         icon: "✅",
@@ -278,16 +298,32 @@ export function useArchiveData() {
       if (ok) status = "completed";
     }
     return perform(async () => {
+      let work = resolvedWork;
+      if (!work) {
+        if (!typedName) throw new Error("请先填写作品名称。");
+        const result = await mediaService.createWork({
+          name: typedName,
+          type: typedType,
+          genre,
+          authorOrDirector,
+          tagIds: [],
+        });
+        work = result.kind === "created" ? result.work : result.existing;
+      } else if (genre || authorOrDirector) {
+        // 复用已有作品时，用表单里的题材 / 作者补全作品信息。
+        await mediaService.updateWork(work.id, {
+          genre: genre ?? work.genre,
+          authorOrDirector: authorOrDirector ?? work.authorOrDirector,
+        });
+      }
       await mediaService.createActivity({
-        workId,
+        workId: work.id,
         status,
         startDate: String(data.get("startDate") ?? "") || undefined,
         completionDate:
           completionDate ??
           (status === "completed" ? formatLocalDate() : undefined),
-        rating: data.get("rating")
-          ? (Number(data.get("rating")) as 1 | 2 | 3 | 4 | 5)
-          : undefined,
+        rating: data.get("rating") ? Number(data.get("rating")) : undefined,
         progress,
         review: String(data.get("review") ?? "") || undefined,
         timeSpentMinutes: data.get("timeSpentMinutes")
@@ -295,7 +331,7 @@ export function useArchiveData() {
           : undefined,
         attachmentIds: data.getAll("attachmentIds").map(String),
       });
-      if (work && tagNames.length) {
+      if (tagNames.length) {
         const existingTags = await repositories.tags.getAll();
         const tagIds = [...work.tagIds];
         for (const name of tagNames) {
@@ -304,7 +340,7 @@ export function useArchiveData() {
             (await repositories.tags.create({ name }));
           if (!tagIds.includes(tag.id)) tagIds.push(tag.id);
         }
-        await mediaService.updateWork(workId, { tagIds });
+        await mediaService.updateWork(work.id, { tagIds });
       }
     }, "行为记录已保存。");
   }
@@ -315,6 +351,10 @@ export function useArchiveData() {
     const draft = {
       title: String(data.get("title") ?? ""),
       domain: String(data.get("domain") ?? "") || undefined,
+      author: String(data.get("author") ?? "").trim() || undefined,
+      platform: String(data.get("platform") ?? "") || undefined,
+      rating: data.get("rating") ? Number(data.get("rating")) : undefined,
+      review: String(data.get("review") ?? "").trim() || undefined,
       studyDate: String(data.get("studyDate") ?? ""),
       durationMinutes: data.get("durationMinutes")
         ? Number(data.get("durationMinutes"))
@@ -389,25 +429,55 @@ export function useArchiveData() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const selected = (key: string) => data.getAll(key).map(String);
+    const cityName = String(data.get("cityName") ?? "").trim();
+    const placeNames = [
+      ...new Set(selected("placeNames").map((name) => name.trim()).filter(Boolean)),
+    ];
+    const ratingText = String(data.get("rating") ?? "").trim();
     const draft = {
-      name: String(data.get("name") ?? "") || undefined,
       startDate: String(data.get("startDate") ?? ""),
       endDate: String(data.get("endDate") ?? ""),
       scope: String(
         data.get("scope") ?? "out-of-town",
       ) as TravelRecord["scope"],
-      cityIds: selected("cityIds"),
-      placeIds: selected("placeIds"),
+      rating: ratingText ? Number(ratingText) : undefined,
+      hotelNames: selected("hotelNames"),
+      parking: String(data.get("parking") ?? "").trim() || undefined,
+      companionText: String(data.get("companionText") ?? "").trim() || undefined,
       companionIds: selected("companionIds"),
-      review: String(data.get("review") ?? "") || undefined,
-      attachmentIds: data.getAll("attachmentIds").map(String),
+      review: String(data.get("review") ?? "").trim() || undefined,
+      attachmentIds: selected("attachmentIds"),
     };
     return perform(
       async () => {
+        if (!cityName) throw new Error("请填写旅行城市。");
+        const normalizedCityName = cityName.toLocaleLowerCase();
+        const city =
+          (await travelService.listCities()).find(
+            (item) => item.name.trim().toLocaleLowerCase() === normalizedCityName,
+          ) ?? (await travelService.createCity({ name: cityName }));
+        const existingPlaces = await travelService.listPlaces(city.id);
+        const placeIds: string[] = [];
+        for (const placeName of placeNames) {
+          const normalizedPlaceName = placeName.toLocaleLowerCase();
+          const place =
+            existingPlaces.find(
+              (item) =>
+                item.name.trim().toLocaleLowerCase() === normalizedPlaceName,
+            ) ??
+            (await travelService.createPlace({ name: placeName, cityId: city.id }));
+          placeIds.push(place.id);
+        }
+        const input = {
+          ...draft,
+          name: editingTrip?.name ?? `${city.name}之旅`,
+          cityIds: [city.id],
+          placeIds,
+        };
         if (editingTrip) {
-          await travelService.updateTravel(editingTrip.id, draft);
+          await travelService.updateTravel(editingTrip.id, input);
         } else {
-          await travelService.createTravel(draft);
+          await travelService.createTravel(input);
         }
       },
       editingTrip ? "旅行记录已更新。" : "旅行记录已保存。",

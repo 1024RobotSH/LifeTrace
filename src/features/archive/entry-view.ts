@@ -7,7 +7,7 @@ import { mediaTypeLabels } from "./archive-constants";
 export type EntryKind = "media" | "book" | "knowledge" | "travel";
 
 export const entryTabs: Array<{ kind: EntryKind; label: string }> = [
-  { kind: "media", label: "🎬 影音" },
+  { kind: "media", label: "🎬 娱乐" },
   { kind: "book", label: "📖 书籍" },
   { kind: "knowledge", label: "🧠 知识" },
   { kind: "travel", label: "✈️ 旅行" },
@@ -21,7 +21,7 @@ export function tabClass(kind: EntryKind, current: EntryKind): string {
 /** 屏 7 各类录入的字段副标题（sheet-head 第二行）。 */
 export function entryCaption(kind: EntryKind): string {
   return kind === "travel"
-    ? "城市与景点分开记，跨年按开始日期归属～"
+    ? "把城市、景点和旅途感受一起收藏～"
     : "把这一刻好好收藏起来～";
 }
 
@@ -63,11 +63,6 @@ export const RETURN_HINT = "即将返回列表…";
 export function bookProgress(chapter?: number, total?: number): string {
   if (!chapter || !total) return "设置阅读进度";
   return `第 ${chapter} 章 / 共 ${total} 章`;
-}
-
-/** 旅行到访类型页签选中态。 */
-export function visitTypeClass(type: "city" | "place", current: "city" | "place"): string {
-  return type === current ? "pill-demo on" : "pill-demo";
 }
 
 /** 作品可选图标（屏 45 行首）。 */

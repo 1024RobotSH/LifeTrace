@@ -2,15 +2,14 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { DelightToast } from "../../components/delight/DelightToast";
 import { db } from "../../db/database";
 import {
-  DEFAULT_KNOWLEDGE_DOMAINS,
   createKnowledgeService,
+  type KnowledgeDomain,
 } from "./knowledge-service";
 
 const knowledgeService = createKnowledgeService(db);
-const defaultDomains = new Set<string>(DEFAULT_KNOWLEDGE_DOMAINS);
 
 export default function KnowledgeDomainSettings() {
-  const [domains, setDomains] = useState<string[]>([]);
+  const [domains, setDomains] = useState<KnowledgeDomain[]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -39,9 +38,12 @@ export default function KnowledgeDomainSettings() {
     setError("");
     setNotice("");
     try {
-      await knowledgeService.addDomain(String(data.get("domain") ?? ""));
+      await knowledgeService.addDomain({
+        name: String(data.get("domain") ?? ""),
+        emoji: "📂",
+      });
       form.reset();
-      setNotice("自定义领域已保存，可在学习记录中选择。");
+      setNotice("领域已保存，可在学习记录中选择。");
       await reload();
     } catch (addError) {
       setError(
@@ -64,17 +66,17 @@ export default function KnowledgeDomainSettings() {
           </span>
           <span className="profile-setting-copy">
             <strong>领域词表</strong>
-            <small>管理专业知识分类</small>
+            <small>管理阅读领域分类</small>
           </span>
           <span className="profile-setting-chevron" aria-hidden="true">
             ›
           </span>
         </summary>
         <div className="profile-setting-content archive-section-content">
-          <p>管理学习档案中可选的领域词表。系统默认领域不可删除。</p>
+          <p>管理学习档案中可选的领域词表。所有领域均可在「我的 → 领域词表」编辑或删除。</p>
           <DelightToast message={notice} onDone={() => setNotice("")} />
           <form className="archive-inline-form" onSubmit={addDomain}>
-            <label htmlFor="profile-custom-domain">添加自定义领域</label>
+            <label htmlFor="profile-custom-domain">添加领域</label>
             <input
               id="profile-custom-domain"
               name="domain"
@@ -87,9 +89,10 @@ export default function KnowledgeDomainSettings() {
           </form>
           <ul className="domain-chip-list">
             {domains.map((domain) => (
-              <li key={domain}>
-                <span>{domain}</span>
-                {defaultDomains.has(domain) && <small>默认</small>}
+              <li key={domain.id}>
+                <span>
+                  {domain.emoji} {domain.name}
+                </span>
               </li>
             ))}
           </ul>

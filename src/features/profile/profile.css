@@ -72,7 +72,10 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--surface);
+  /* 顶栏与覆盖层底色融合（米白画布 --canvas），避免纯白通铺条在左右两头顶死；
+     显式声明左右 var(--gutter)，与下方卡片及档案覆盖层顶栏统一对齐，不依赖基础规则 */
+  padding: 6px var(--gutter) 12px;
+  background: var(--canvas);
 }
 
 .profile-sheet-body {
@@ -223,6 +226,109 @@
 .domain-chip-list button.tag-del {
   border: 0;
   font-family: var(--font-family);
+}
+
+.domain-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 var(--gutter) 12px;
+}
+
+.domain-row,
+.domain-edit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.domain-edit {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.domain-edit-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.domain-row-emoji {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.domain-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-14);
+  color: var(--ink);
+}
+
+.domain-edit-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-family);
+  font-size: var(--fs-14);
+}
+
+.domain-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.domain-row-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-family);
+  font-size: var(--fs-13);
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+}
+
+.domain-row-btn:hover:not(:disabled) {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.domain-row-btn:disabled {
+  opacity: 0.4;
+}
+
+.domain-emoji-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 6px;
+  margin: 0 var(--gutter) 12px;
+}
+
+.domain-emoji-picker button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  padding: 8px 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.domain-emoji-picker button.is-selected {
+  border-color: var(--orange);
+  background: var(--grad-warm);
+  outline: 2px solid var(--orange);
+  outline-offset: 1px;
 }
 
 .profile-sheet .sel-row {

@@ -83,21 +83,80 @@ const searchInput = () =>
   screen.getByRole("textbox", { name: "搜索作品、城市或知识点" });
 
 describe("屏 2 · 分类入口", () => {
-  it("渲染三张分类卡与各自计数，最近记录按时间取前三条", async () => {
+  it("渲染三张分类卡与各自计数，最近记录按时间展示", async () => {
     await seed();
     renderArchive();
 
-    const works = await screen.findByRole("button", { name: "影音与阅读" });
-    const knowledge = screen.getByRole("button", { name: "专业知识" });
+    const works = await screen.findByRole("button", { name: "娱乐" });
+    const knowledge = screen.getByRole("button", { name: "阅读" });
     const travel = screen.getByRole("button", { name: "旅行足迹" });
 
     expect(works).toHaveTextContent("1 部");
-    expect(knowledge).toHaveTextContent("1 条记录");
+    expect(knowledge).toHaveTextContent("1 条");
     expect(travel).toHaveTextContent("1 座城市");
     expect(searchEntry()).toBeInTheDocument();
+    expect(document.querySelectorAll(".catgrid .cat-card.big")).toHaveLength(3);
+    expect(screen.queryByRole("group", { name: "娱乐类型" })).not.toBeInTheDocument();
 
     const feed = document.querySelector(".feed");
-    expect(feed?.querySelectorAll(".feed-row").length).toBeGreaterThan(0);
+    expect(feed?.querySelectorAll(".feed-row").length).toBe(3);
+  });
+
+  it("最近记录充足时展示最近5条", async () => {
+    await seed();
+    const repo = createRepositories(db);
+    for (let index = 0; index < 5; index += 1) {
+      await repo.knowledgeRecords.create({
+        title: `补充知识 ${index + 1}`,
+        status: "mastered",
+        studyDate: `2026-12-0${index + 1}`,
+        attachmentIds: [],
+        tagIds: [],
+      });
+    }
+    renderArchive();
+
+    await screen.findByRole("button", { name: "娱乐" });
+    expect(document.querySelectorAll(".feed .feed-row")).toHaveLength(5);
+  });
+
+  it("最近记录可按全部、娱乐、阅读、旅行筛选", async () => {
+    await seed();
+    const user = userEvent.setup();
+    renderArchive();
+
+    await screen.findByRole("button", { name: "娱乐" });
+    const filter = screen.getByRole("button", { name: "记录类型筛选" });
+    const feed = () => document.querySelector(".feed") as HTMLElement;
+    expect(filter).toHaveTextContent("全部");
+    expect(filter).toHaveAttribute("aria-expanded", "false");
+    expect(within(feed()).getAllByRole("button")).toHaveLength(3);
+
+    async function choose(label: string) {
+      await user.click(filter);
+      const menu = await screen.findByRole("menu", { name: "记录类型选项" });
+      expect(within(menu).getAllByRole("menuitemradio")).toHaveLength(4);
+      await user.click(within(menu).getByRole("menuitemradio", { name: label }));
+      expect(filter).toHaveAttribute("aria-expanded", "false");
+    }
+
+    await choose("娱乐");
+    expect(filter).toHaveTextContent("娱乐");
+    expect(within(feed()).getByText("星际穿越")).toBeInTheDocument();
+    expect(within(feed()).queryByText("间隔重复记忆法")).not.toBeInTheDocument();
+    expect(within(feed()).queryByText("江南行")).not.toBeInTheDocument();
+
+    await choose("阅读");
+    expect(filter).toHaveTextContent("阅读");
+    expect(within(feed()).getByText("间隔重复记忆法")).toBeInTheDocument();
+    expect(within(feed()).queryByText("星际穿越")).not.toBeInTheDocument();
+    expect(within(feed()).queryByText("江南行")).not.toBeInTheDocument();
+
+    await choose("旅行");
+    expect(filter).toHaveTextContent("旅行");
+    expect(within(feed()).getByText("江南行")).toBeInTheDocument();
+    expect(within(feed()).queryByText("星际穿越")).not.toBeInTheDocument();
+    expect(within(feed()).queryByText("间隔重复记忆法")).not.toBeInTheDocument();
   });
 
   it("三张卡分别打开 11 / 12 / 13，‹ 返回回到屏 2", async () => {
@@ -106,8 +165,8 @@ describe("屏 2 · 分类入口", () => {
     renderArchive();
 
     const cases: Array<[string, RegExp]> = [
-      ["影音与阅读", /影音与阅读/],
-      ["专业知识", /专业知识/],
+      ["娱乐", /娱乐/],
+      ["阅读", /阅读/],
       ["旅行足迹", /旅行足迹/],
     ];
 
@@ -223,43 +282,63 @@ describe("详情层 · 8 / 16 / 17 与来源还原", () => {
     expect(document.querySelectorAll(".search-hit")).toHaveLength(1);
   });
 
-  it("专业知识 12 → 16 详情 → 返回 12", async () => {
+  it("阅读 12 以娱乐同款记录行展示书籍和知识，并可进入详情", async () => {
     await seed();
+    const repo = createRepositories(db);
+    const book = await repo.mediaWorks.create({
+      name: "人类简史",
+      type: "book",
+      tagIds: [],
+    });
+    await repo.mediaActivities.create({
+      workId: book.id,
+      status: "completed",
+      completionDate: "2026-11-24",
+      rating: 4.5,
+      attachmentIds: [],
+    });
     const user = userEvent.setup();
     renderArchive();
 
-    await user.click(await screen.findByRole("button", { name: "专业知识" }));
+    await user.click(await screen.findByRole("button", { name: "阅读" }));
     const list = document.querySelector(".archive-list") as HTMLElement;
+    expect(list.querySelectorAll(".mrow")).toHaveLength(2);
+    expect(list.querySelectorAll(".mrow-main")).toHaveLength(2);
+    expect(list.querySelector(".archive-empty")).toBeNull();
     await user.click(
       within(list).getByRole("button", { name: "查看间隔重复记忆法详情" }),
     );
 
     const detail = await screen.findByRole("region", { name: "知识详情" });
-    expect(within(detail).getByText("1.5h")).toBeInTheDocument();
+    expect(within(detail).getByText("未评分")).toBeInTheDocument();
     expect(detail.querySelector(".paper-preview")).not.toBeNull();
 
     await user.click(screen.getByRole("button", { name: "返回列表" }));
-    expect(screen.getByRole("heading", { name: /专业知识/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /阅读/ })).toBeInTheDocument();
   });
 
-  it("旅行页点新增会展开旅程面板并显示表单", async () => {
+  it("旅行页移除管理面板，新增直接进入旅行录入", async () => {
     await seed();
     const user = userEvent.setup();
     renderArchive();
 
     await user.click(await screen.findByRole("button", { name: "旅行足迹" }));
-    const manager = document.querySelector<HTMLDetailsElement>(
-      ".archive-reference-manager",
-    );
-    expect(manager?.open).toBe(false);
+    expect(screen.queryByText(/旅程记录与编辑/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("管理可复用的城市、景点和同行人"),
+    ).not.toBeInTheDocument();
 
     const header = document.querySelector(".archive-list .sub-header") as HTMLElement;
     await user.click(within(header).getByRole("button", { name: "新增旅程" }));
-    expect(manager?.open).toBe(true);
-    expect(
-      screen.getByRole("heading", { name: "记录一段旅程" }),
-    ).toBeVisible();
-    expect(screen.getByRole("textbox", { name: "旅程名称" })).toBeVisible();
+    const entry = await screen.findByRole("dialog", { name: "记一笔 ✨" });
+    expect(within(entry).getByRole("tab", { name: "✈️ 旅行" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(within(entry).getByRole("combobox", { name: "城市 🏙️" })).toBeVisible();
+    expect(within(entry).getByRole("combobox", { name: "景点 1" })).toBeVisible();
+    expect(within(entry).getByRole("textbox", { name: "酒店 1" })).toBeVisible();
+    expect(within(entry).getByRole("group", { name: "城市综合评价 ⭐" })).toBeVisible();
   });
 
   it("旅行足迹 13 → 17 城市详情 → 返回 13", async () => {
@@ -283,7 +362,7 @@ describe("详情层 · 8 / 16 / 17 与来源还原", () => {
     const user = userEvent.setup();
     renderArchive();
 
-    await user.click(await screen.findByRole("button", { name: "影音与阅读" }));
+    await user.click(await screen.findByRole("button", { name: "娱乐" }));
     await user.click(document.querySelector(".archive-list .mrow-main") as HTMLElement);
 
     const detail = await screen.findByRole("region", { name: "作品详情" });
@@ -304,7 +383,7 @@ describe("详情层 · 8 / 16 / 17 与来源还原", () => {
     const user = userEvent.setup();
     renderArchive();
 
-    await user.click(await screen.findByRole("button", { name: "影音与阅读" }));
+    await user.click(await screen.findByRole("button", { name: "娱乐" }));
     const chips = within(
       screen.getByRole("group", { name: "作品类型" }),
     );

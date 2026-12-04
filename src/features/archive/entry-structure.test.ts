@@ -18,6 +18,7 @@ const componentsCss = readFileSync(
 ).replace(/\r\n/g, "\n");
 const sources = [
   "EntryForm.tsx",
+  "StarPicker.tsx",
   "WorkPicker.tsx",
   "ActivityForm.tsx",
   "EntrySaved.tsx",
@@ -64,6 +65,8 @@ describe("I-06 七屏必需结构类", () => {
       ".picker-rows",
       ".saved-toast",
       ".saved-fade",
+      ".saved-icon",
+      ".saved-progress",
     ];
     for (const selector of required) expect(has(selector), selector).toBe(true);
   });
@@ -74,12 +77,12 @@ describe("I-06 七屏必需结构类", () => {
       "typetabs",
       "pill-row",
       "star-row",
-      "more-toggle",
-      "tag-row",
       "picker-search",
       "picker-rows",
       "saved-toast",
       "saved-fade",
+      "saved-icon",
+      "saved-progress",
     ];
     for (const cls of consumers) {
       expect(sources, cls).toContain(cls);

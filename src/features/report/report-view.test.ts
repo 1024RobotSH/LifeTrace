@@ -34,10 +34,10 @@ describe("I-05 报告域纯函数", () => {
 
   it("报告纸正文与 Markdown 同源：去标题/粗体标记，空段丢弃", () => {
     const markdown =
-      "## 2026 年度生活报告\n\n这一年，你记录了 **30 部影音作品**。\n\n> 最值得骄傲的事";
+      "## 2026 年度生活报告\n\n这一年，你记录了 **30 部娱乐作品**。\n\n> 最值得骄傲的事";
     expect(buildPaperParagraphs(markdown)).toEqual([
       "2026 年度生活报告",
-      "这一年，你记录了 30 部影音作品。",
+      "这一年，你记录了 30 部娱乐作品。",
       "最值得骄傲的事",
     ]);
     expect(buildPaperParagraphs("\n\n  \n")).toEqual([]);

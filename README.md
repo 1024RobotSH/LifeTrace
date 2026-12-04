@@ -2,15 +2,24 @@
 
 移动端优先的本地生活档案 PWA，用来记录娱乐、阅读、专业学习、旅行、关键事件与年度目标。所有业务数据和图片都保存在浏览器的 IndexedDB 中，不依赖后端服务。
 
-当前状态：**V3.0 UI 全量实现完成**（I-00 ~ I-09 全部闭环，48 屏双模式验收通过）。
+当前状态：**V3.0 UI 全量实现完成**（I-00 ~ I-09 全部闭环，48 屏双模式验收通过），并已纳入娱乐、阅读、旅行与自动事件的最新交互规则。
+
+## 在线地址
+
+**[https://1024robotsh.github.io/LifeTrace/](https://1024robotsh.github.io/LifeTrace/)**
+
+线上版本由 `main` 分支通过 GitHub Actions 自动发布到 GitHub Pages。线上地址与 `localhost` 属于不同来源，IndexedDB 数据互不相通；迁移数据时请使用 ZIP 完整备份与恢复。
 
 ## 功能
 
-- 🗂️ **档案**：影音 / 书籍 / 知识 / 旅行四类录入与详情，评分、领域词表、城市与景点到访、搜索历史
-- ⏰ **事件**：自定义周期事件、发生记录、按逾期 / 即将到期分组、自动事件、删除二次确认
+- 🗂️ **档案**：娱乐 / 书籍 / 知识 / 旅行四类快捷录入；最近记录支持「全部 / 娱乐 / 阅读 / 旅行」筛选并展示最近 5 条
+- 🎬 **娱乐与阅读**：名称直填与已有作品复用、半星评分、点评和图片；阅读聚合已读完书籍及已掌握 / 需复习知识，列表统一展示封面、作者、时间、评分与操作
+- 🧠 **知识**：名称、领域、作者、完成日期、平台、链接、评分、点评与图片；所有领域及 emoji 均可编辑或删除，作者输入与日期字段隔离
+- ✈️ **旅行**：城市、动态多景点 / 多酒店、日期区间、城市半星评分、停车、自由文本同行人、点评与图片；新城市和景点自动建档，旧数据继续用于城市足迹与统计
+- ⏰ **事件**：自定义周期事件、发生记录、逾期 / 即将到期分组；任意未删除旅行都会按最近结束日期更新「上次旅行」，无需指定同行人
 - 📊 **年度与报告**：年度目标与进度、年份切换、年度报告生成 / 预览 / 快照 / 导出
 - 👤 **我的与系统**：ZIP 完整备份与恢复、JSON 导出、附件与存储管理、领域词表、提醒偏好、关于、清空数据
-- ✨ **全局反馈**：保存成功提示、空状态、HEIC 解码失败与配额超限降级弹窗、庆祝动效
+- ✨ **全局反馈**：集中式保存成功卡片、空状态、HEIC 解码失败与配额超限降级弹窗、庆祝动效
 
 ## 技术栈
 
@@ -43,7 +52,7 @@ npm test
 npm run build
 ```
 
-四件套当前全绿：**36 个测试文件 / 280 项测试**，覆盖令牌一致性、结构件守卫、覆盖层导航、数据服务与页面行为。测试使用 Vitest + jsdom + fake-indexeddb，无需浏览器即可运行。`npm run test:watch` 进入监听模式。
+当前回归覆盖 **36 个测试文件 / 302 项测试**，包括令牌一致性、结构件守卫、覆盖层导航、数据服务、页面行为、旅行规则与旧事件兼容。测试使用 Vitest + jsdom + fake-indexeddb，无需浏览器即可运行。`npm run test:watch` 进入监听模式。
 
 ## 验收与证据
 
@@ -57,7 +66,7 @@ npm run build
 
 - **V3.0 规格索引（唯一事实来源）**：[`docs/spec/SPEC_INDEX.md`](docs/spec/SPEC_INDEX.md)
 - 视觉规范：[`docs/spec/DESIGN.md`](docs/spec/DESIGN.md) ｜ UI 设计稿 V3.0（48 屏）：[`docs/spec/时迹-LifeTrace-UI设计稿-V3.0.html`](docs/spec/时迹-LifeTrace-UI设计稿-V3.0.html)
-- 需求规范：[`docs/spec/时迹-LifeTrace-PRD-V3.0.md`](docs/spec/时迹-LifeTrace-PRD-V3.0.md)
+- 需求规范（V3.0.1 功能校准）：[`docs/spec/时迹-LifeTrace-PRD-V3.0.md`](docs/spec/时迹-LifeTrace-PRD-V3.0.md)
 - 增量开发入口：[`docs/spec/时迹-LifeTrace-增量开发Prompt-V3.0.md`](docs/spec/时迹-LifeTrace-增量开发Prompt-V3.0.md) ｜ UI 完整实现专项：[`docs/spec/时迹-LifeTrace-UI完整实现专项-V3.0.md`](docs/spec/时迹-LifeTrace-UI完整实现专项-V3.0.md)
 - 架构与数据模型：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) / [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md)
 - 测试计划：[`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) ｜ 决策记录：[`docs/DECISIONS.md`](docs/DECISIONS.md) ｜ 已知限制：[`docs/KNOWN_LIMITS.md`](docs/KNOWN_LIMITS.md)

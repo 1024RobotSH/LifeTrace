@@ -74,7 +74,7 @@ const automaticSourceNames: Record<AutomaticEventSource, string> = {
   "last-movie": "看电影",
   "last-book-completion": "读完一本书",
   "last-knowledge-study": "专业学习",
-  "last-family-trip": "全家旅游",
+  "last-family-trip": "旅行",
 };
 
 export function createStatisticsService(database: LifeTraceDatabase) {
@@ -142,7 +142,11 @@ export function createStatisticsService(database: LifeTraceDatabase) {
       let ratedCount = 0;
       for (const activity of yearActivities) {
         if (activity.rating !== undefined) {
-          ratingDistribution[String(activity.rating) as "1" | "2" | "3" | "4" | "5"] += 1;
+          // 半星按就近整数归档展示；平均值仍用原始精度。
+          const bucket = String(
+            Math.min(5, Math.max(1, Math.round(activity.rating))),
+          ) as "1" | "2" | "3" | "4" | "5";
+          ratingDistribution[bucket] += 1;
           ratingTotal += activity.rating;
           ratedCount += 1;
         } else {
@@ -198,7 +202,6 @@ export function createStatisticsService(database: LifeTraceDatabase) {
           if (definition.kind === "automatic") {
             return automaticEventYearStats(
               definition.automaticSource,
-              definition.companionId,
               {
                 year,
                 activities,
@@ -296,7 +299,6 @@ type AutomaticContext = {
 
 function automaticEventYearStats(
   source: AutomaticEventSource,
-  companionId: string | undefined,
   ctx: AutomaticContext,
 ): AnnualStatistics["events"]["items"][number] {
   const name = automaticSourceNames[source];
@@ -349,13 +351,7 @@ function automaticEventYearStats(
       };
     }
     case "last-family-trip": {
-      if (!companionId) {
-        return { name, automatic: true, occurrenceCount: 0 };
-      }
-      const rows = ctx.tripRows.filter(
-        (trip) =>
-          ctx.yearTripIds.has(trip.id) && trip.companionIds.includes(companionId),
-      );
+      const rows = ctx.tripRows.filter((trip) => ctx.yearTripIds.has(trip.id));
       return {
         name,
         automatic: true,

@@ -6,7 +6,10 @@ import type {
 import { db } from "../../db/database";
 import { emotionalCopy } from "../../emotion";
 import { createMediaService } from "./media-service";
-import { createKnowledgeService } from "./knowledge-service";
+import {
+  createKnowledgeService,
+  type KnowledgeDomain,
+} from "./knowledge-service";
 import { createTravelService } from "./travel-service";
 import { createSearchHistory } from "./search-history";
 import { createSearchService } from "./search-service";
@@ -19,11 +22,26 @@ export const searchHistory = createSearchHistory(db);
 
 export const mediaTypeLabels: Record<MediaType, string> = {
   movie: "电影",
-  series: "剧集",
+  series: "电视剧",
   variety: "综艺",
   documentary: "纪录片",
+  short: "短剧",
+  unknown: "未知",
   book: "书籍",
 };
+
+/** 娱乐（不含书籍）的可选类型；书籍走独立录入页签。 */
+export const entertainmentTypes: MediaType[] = [
+  "movie",
+  "series",
+  "variety",
+  "documentary",
+  "short",
+  "unknown",
+];
+
+/** 专业知识来源平台。 */
+export const knowledgePlatforms = ["B站", "YouTube", "官网"] as const;
 
 export const mediaStatusLabels: Record<MediaActivity["status"], string> = {
   planned: "计划中",
@@ -45,6 +63,8 @@ export const mediaCoverGradients: Record<MediaType, string> = {
   series: "var(--grad-cover-mint)",
   variety: "var(--orange-l)",
   documentary: "var(--grad-cover-warm)",
+  short: "var(--grad-cover-mint)",
+  unknown: "var(--neutral-l)",
   book: "var(--grad-cover-warm)",
 };
 
@@ -55,11 +75,29 @@ const domainPalette = [
   { icon: "📊", tone: "coral" },
 ];
 
-export function domainVisual(domain?: string) {
+/** 领域名 → 用户自选 emoji，由 useArchiveData 加载领域词表后写入。 */
+const domainEmojiRegistry = new Map<string, string>();
+
+export function setDomainEmojis(domains: KnowledgeDomain[]): void {
+  domainEmojiRegistry.clear();
+  for (const domain of domains) {
+    domainEmojiRegistry.set(domain.name, domain.emoji);
+  }
+}
+
+/**
+ * 优先使用调用方传入或已登记的用户自选 emoji；都没有时回退到按名哈希，
+ * 保证历史 / 未登记的领域名仍有稳定图标，底色保持哈希分布以增加区分度。
+ */
+export function domainVisual(domain?: string, emoji?: string) {
   if (!domain) return { icon: "🧠", tone: "blue" };
   let hash = 0;
   for (const char of domain) hash = (hash + char.charCodeAt(0)) % 997;
-  return domainPalette[hash % domainPalette.length];
+  const fallback = domainPalette[hash % domainPalette.length];
+  return {
+    icon: emoji ?? domainEmojiRegistry.get(domain) ?? fallback.icon,
+    tone: fallback.tone,
+  };
 }
 
 export function formatHours(minutes?: number): string {

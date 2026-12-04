@@ -76,11 +76,25 @@
   gap: 2px;
 }
 
+.star-rating .star-slot {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+}
+
 .star-rating .star {
   font-size: var(--fs-18);
   line-height: 1;
   color: var(--line);
   transition: transform var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+/* 半星：在灰星上叠一层按比例裁切的实心星。 */
+.star-rating .star.is-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .star-rating .star.is-active {

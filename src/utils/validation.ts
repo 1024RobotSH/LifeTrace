@@ -26,17 +26,16 @@ export function validateLocalDate(value: string, field: string): string {
   return value;
 }
 
-export function validateRating(
-  value: number,
-  field = "rating",
-): 1 | 2 | 3 | 4 | 5 {
-  if (!Number.isInteger(value) || value < 1 || value > 5) {
+/** 评分支持半星：0.5–5 分，步长 0.5。 */
+export function validateRating(value: number, field = "rating"): number {
+  const isHalfStep = Number.isFinite(value) && (value * 2) % 1 === 0;
+  if (!isHalfStep || value < 0.5 || value > 5) {
     throw new ValidationError(
-      "Rating must be a whole number from 1 to 5.",
+      "Rating must be a half-step number from 0.5 to 5.",
       field,
     );
   }
-  return value as 1 | 2 | 3 | 4 | 5;
+  return value;
 }
 
 export function validateNonNegativeNumber(

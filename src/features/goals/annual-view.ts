@@ -95,10 +95,10 @@ export function goalHint(item: GoalProgress): string {
 
 export type StatCard = { emoji: string; num: string | number; label: string };
 
-/** 屏 4 年度统计：只取「完成影音 / 旅行次数」两张，与 UI 稿一致 */
+/** 屏 4 年度统计：只取「完成娱乐 / 旅行次数」两张，与 UI 稿一致 */
 export function buildAnnualStatCards(stats: AnnualStatistics): StatCard[] {
   return [
-    { emoji: "🎬", num: stats.media.completedCount, label: "完成影音" },
+    { emoji: "🎬", num: stats.media.completedCount, label: "完成娱乐" },
     { emoji: "✈️", num: stats.travel.tripCount, label: "旅行次数" },
   ];
 }
@@ -106,7 +106,7 @@ export function buildAnnualStatCards(stats: AnnualStatistics): StatCard[] {
 /** 屏 5 报告统计：四项口径直接取 service，不在此重算 */
 export function buildReportStatCards(stats: AnnualStatistics): StatCard[] {
   return [
-    { emoji: "🎬", num: stats.media.completedCount, label: "部影音作品" },
+    { emoji: "🎬", num: stats.media.completedCount, label: "部娱乐作品" },
     { emoji: "🧠", num: `${stats.knowledge.durationHours}h`, label: "累计学习时长" },
     { emoji: "✈️", num: stats.travel.uniqueCityCount, label: "座城市足迹" },
     { emoji: "⏰", num: stats.events.occurrenceCount, label: "关键事件次数" },
@@ -128,7 +128,7 @@ export function buildYearOverviews(
       return {
         year,
         label: `${year} 年`,
-        summary: `${stats?.media.completedCount ?? 0} 部影音 · ${stats?.travel.uniqueCityCount ?? 0} 座城市 · ${stats?.goals.goalCount ?? 0} 个目标`,
+        summary: `${stats?.media.completedCount ?? 0} 部娱乐 · ${stats?.travel.uniqueCityCount ?? 0} 座城市 · ${stats?.goals.goalCount ?? 0} 个目标`,
       };
     });
 }

@@ -75,7 +75,7 @@ export const PROFILE_SETTING_GROUPS: ProfileSettingGroup[] = [
         icon: "🏷️",
         tone: "domains",
         title: "领域词表",
-        hint: "管理专业知识分类",
+        hint: "管理阅读领域分类",
       },
       {
         key: "reminder",

@@ -35,7 +35,9 @@ describe("date, id, and validation utilities", () => {
       ValidationError,
     );
     expect(validateRating(5)).toBe(5);
-    expect(() => validateRating(2.5)).toThrow(ValidationError);
+    expect(validateRating(2.5)).toBe(2.5);
+    expect(() => validateRating(2.3)).toThrow(ValidationError);
+    expect(() => validateRating(0)).toThrow(ValidationError);
     expect(() => validateRating(6)).toThrow(ValidationError);
   });
 });

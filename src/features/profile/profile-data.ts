@@ -14,7 +14,7 @@ import {
 } from "../attachments/attachment-service";
 import {
   createKnowledgeService,
-  DEFAULT_KNOWLEDGE_DOMAINS,
+  type KnowledgeDomain,
 } from "../archive/knowledge-service";
 import {
   DEFAULT_REMINDER_PREFERENCES,
@@ -33,7 +33,7 @@ export const STORAGE_WARNING_BYTES = 100 * 1024 * 1024;
 export type ProfileData = {
   summary: AttachmentStorageSummary | null;
   lastBackupAt: number | null;
-  domains: string[];
+  domains: KnowledgeDomain[];
   attachments: Attachment[];
   orphanIds: Set<string>;
   preferences: ReminderPreferences;
@@ -113,12 +113,22 @@ export async function deleteOrphan(id: string): Promise<void> {
   await attachmentService.deleteIfUnreferenced(id);
 }
 
-export async function addDomain(value: string): Promise<string[]> {
-  return knowledgeService.addDomain(value);
+export async function addDomain(input: {
+  name: string;
+  emoji: string;
+}): Promise<KnowledgeDomain[]> {
+  return knowledgeService.addDomain(input);
 }
 
-export async function deleteDomain(value: string): Promise<string[]> {
-  return knowledgeService.removeDomain(value);
+export async function updateDomain(
+  id: string,
+  patch: { name?: string; emoji?: string },
+): Promise<KnowledgeDomain[]> {
+  return knowledgeService.updateDomain(id, patch);
+}
+
+export async function deleteDomain(id: string): Promise<KnowledgeDomain[]> {
+  return knowledgeService.removeDomain(id);
 }
 
 export async function saveReminderPreferences(
@@ -145,10 +155,6 @@ export async function clearAllData(): Promise<void> {
   await db.transaction("rw", db.tables, async () => {
     await Promise.all(db.tables.map((table) => table.clear()));
   });
-}
-
-export function defaultDomains(): string[] {
-  return [...DEFAULT_KNOWLEDGE_DOMAINS];
 }
 
 export function defaultPreferences(): ReminderPreferences {

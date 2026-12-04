@@ -20,14 +20,14 @@ import type { ArchiveData } from "./useArchiveData";
 
 const SCOPE_LABELS: Array<{ value: SearchScope; label: string }> = [
   { value: "all", label: "全部" },
-  { value: "media", label: "影音" },
+  { value: "media", label: "娱乐" },
   { value: "knowledge", label: "知识" },
   { value: "travel", label: "旅行" },
 ];
 
 const HIT_TYPE_LABELS: Record<SearchHit["kind"], string> = {
-  media: "影音",
-  knowledge: "知识",
+  media: "娱乐",
+  knowledge: "阅读",
   travel: "旅行",
 };
 

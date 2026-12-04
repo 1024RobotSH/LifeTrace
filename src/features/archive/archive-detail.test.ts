@@ -181,7 +181,6 @@ describe("buildKnowledgeDetail（屏 16）", () => {
       record,
       records: [record, sibling, unrelated],
     });
-    expect(detail.durationLabel).toBe("3.5h");
     expect(detail.studyCount).toBe(2);
     expect(detail.badges.map((badge) => badge.tone)).toEqual([
       "mint",
@@ -209,21 +208,20 @@ describe("buildKnowledgeDetail（屏 16）", () => {
     ]);
     expect(detail.notes[0].paragraphs).toHaveLength(3);
     expect(detail.meta).toEqual([
-      "学习日期 2026-11-20",
+      "完成日期 2026-11-20",
       "复习日期 2026-12-10",
       "资料链接 https://example.com/note",
     ]);
     expect(detail.attachmentIds).toEqual(["photo-1", "photo-2"]);
   });
 
-  it("无可选字段时笔记为空、附件为空表、时长为 0h", () => {
+  it("无可选字段时笔记为空、附件为空表", () => {
     const record = makeKnowledge({ domain: undefined });
     const detail = buildKnowledgeDetail({ record, records: [record] });
     expect(detail.notes).toEqual([]);
     expect(detail.attachmentIds).toEqual([]);
-    expect(detail.durationLabel).toBe("0h");
     expect(detail.studyCount).toBe(1);
-    expect(detail.meta).toEqual(["学习日期 2026-11-20"]);
+    expect(detail.meta).toEqual(["完成日期 2026-11-20"]);
     expect(detail.badges[0].label).toContain("未分类");
   });
 

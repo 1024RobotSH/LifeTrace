@@ -3,6 +3,7 @@ import type { MediaStatus, MediaWork } from "../../db/models";
 import { formatLocalDate } from "../../utils/date";
 import { AttachmentField } from "../attachments/AttachmentField";
 import { activityCaption } from "./entry-view";
+import { StarPicker } from "./StarPicker";
 import type { ArchiveData } from "./useArchiveData";
 
 /** 屏 46：记录一次观看。workId 固定，字段对齐 submitActivity。 */
@@ -75,20 +76,7 @@ export function ActivityForm({
         </div>
         <div className="field">
           <label>本次评分 ⭐</label>
-          <div className="star-row" role="group" aria-label="评分">
-            {[1, 2, 3, 4, 5].map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={value <= rating ? "star" : "star off"}
-                aria-label={`${value} 星`}
-                aria-pressed={value === rating}
-                onClick={() => setRating(value)}
-              >
-                ★
-              </button>
-            ))}
-          </div>
+          <StarPicker value={rating} onChange={setRating} />
           <input type="hidden" name="rating" value={rating ? String(rating) : ""} />
         </div>
         <div className="field">

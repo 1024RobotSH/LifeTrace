@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { EmptyState } from "../../components/delight/EmptyState";
+import { StarRating } from "../../components/delight/StarRating";
 import { AttachmentImage } from "../attachments/AttachmentField";
 import { cityVisual, formatMonthDay } from "./archive-constants";
 import type { ArchiveData } from "./useArchiveData";
@@ -140,12 +141,26 @@ export function ArchiveCityDetail({
                         : ""}
                     </div>
                     <div className="tl-meta">
-                      {visit.companionNames.length
-                        ? `同行：${visit.companionNames.join("、")}`
-                        : "独自前往"}
+                      {visit.companionText
+                        ? `同行：${visit.companionText}`
+                        : visit.companionNames.length
+                          ? `同行：${visit.companionNames.join("、")}`
+                          : "同行人未填写"}
                       {visit.photoCount ? ` · ${visit.photoCount} 张照片` : ""}
                       {` · ${visit.scope === "local" ? "本地" : "外地"}`}
                     </div>
+                    {visit.rating ? <StarRating value={visit.rating} /> : null}
+                    {visit.hotelNames.length ? (
+                      <div className="tl-meta">
+                        酒店：{visit.hotelNames.join("、")}
+                      </div>
+                    ) : null}
+                    {visit.parking ? (
+                      <div className="tl-meta">停车：{visit.parking}</div>
+                    ) : null}
+                    {visit.review ? (
+                      <div className="tl-meta">{visit.review}</div>
+                    ) : null}
                   </div>
                 </div>
               ))}
@@ -155,7 +170,7 @@ export function ArchiveCityDetail({
               variant="empty"
               size="sm"
               title="还没有到访记录"
-              description="在旅程里勾选这座城市，就会出现在这里。"
+              description="记录旅程时填写这座城市，就会出现在这里。"
               className="archive-empty"
             />
           )}
@@ -175,7 +190,7 @@ export function ArchiveCityDetail({
             </div>
           ) : (
             <p className="tip">
-              还没有登记这座城市的景点，可在「旅行足迹 → 管理可复用资料」里补充。
+              还没有登记这座城市的景点，可在记一笔或旅程编辑中直接填写。
             </p>
           )}
 

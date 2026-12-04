@@ -64,7 +64,8 @@ const automaticEventDefaults: Array<{
     name: "上次专业学习",
     iconKey: "knowledge",
   },
-  { source: "last-family-trip", name: "上次全家旅游", iconKey: "travel" },
+  // 内部 source 键保留以兼容旧数据，对外规则已改为任意旅行。
+  { source: "last-family-trip", name: "上次旅行", iconKey: "travel" },
 ];
 
 function isAutomatic(
@@ -158,22 +159,38 @@ export function createCadenceService(
   async function ensureAutomaticDefinitions(): Promise<void> {
     await database.transaction("rw", database.eventDefinitions, async () => {
       const definitions = await eventDefinitions.getAll();
-      const existing = new Set(
+      const bySource = new Map(
         definitions.flatMap((definition) =>
-          isAutomatic(definition) ? [definition.automaticSource] : [],
+          isAutomatic(definition)
+            ? [[definition.automaticSource, definition] as const]
+            : [],
         ),
       );
       for (const preset of automaticEventDefaults) {
-        if (existing.has(preset.source)) continue;
-        const input: EntityCreate<EventDefinition> = {
-          kind: "automatic",
-          automaticSource: preset.source,
-          name: preset.name,
-          iconKey: preset.iconKey,
-          showOnHome: true,
-          enabled: true,
-        };
-        await eventDefinitions.create(input);
+        const existing = bySource.get(preset.source);
+        if (!existing) {
+          const input: EntityCreate<EventDefinition> = {
+            kind: "automatic",
+            automaticSource: preset.source,
+            name: preset.name,
+            iconKey: preset.iconKey,
+            showOnHome: true,
+            enabled: true,
+          };
+          await eventDefinitions.create(input);
+          continue;
+        }
+
+        const isTrip = preset.source === "last-family-trip";
+        const shouldRename =
+          isTrip && ["上次全家旅游", "上次全家旅行"].includes(existing.name);
+        if (shouldRename || (isTrip && existing.companionId)) {
+          // 原地升级旧事件，保留 id、周期、提醒和首页设置，避免生成重复项。
+          await eventDefinitions.update(existing.id, {
+            name: shouldRename ? preset.name : existing.name,
+            companionId: isTrip ? undefined : existing.companionId,
+          });
+        }
       }
     });
   }
@@ -232,10 +249,7 @@ export function createCadenceService(
         };
       }
       case "last-family-trip": {
-        if (!definition.companionId) return { count: 0 };
-        const trips = (await travelRecords.getAll()).filter((trip) =>
-          trip.companionIds.includes(definition.companionId!),
-        );
+        const trips = await travelRecords.getAll();
         return {
           latest: chooseLatest(trips.map((trip) => trip.endDate)),
           count: trips.length,

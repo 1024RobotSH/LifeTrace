@@ -15,6 +15,7 @@ import {
   validateLocalDate,
   validateLatitude,
   validateLongitude,
+  validateRating,
 } from "../../utils/validation";
 
 export type TravelDraft = Pick<
@@ -24,7 +25,15 @@ export type TravelDraft = Pick<
   Partial<
     Pick<
       TravelRecord,
-      "name" | "companionIds" | "review" | "tagIds" | "attachmentIds"
+      | "name"
+      | "rating"
+      | "hotelNames"
+      | "parking"
+      | "companionText"
+      | "companionIds"
+      | "review"
+      | "tagIds"
+      | "attachmentIds"
     >
   >;
 
@@ -67,6 +76,11 @@ export type CityVisitSummary = {
   visitDate: string;
   endDate: string;
   scope: TravelScope;
+  rating?: number;
+  hotelNames: string[];
+  parking?: string;
+  review?: string;
+  companionText?: string;
   placeNames: string[];
   companionNames: string[];
   photoCount: number;
@@ -86,6 +100,10 @@ export type CityDetail = {
 
 function unique(values: string[] = []): string[] {
   return [...new Set(values)];
+}
+
+function cleanTextList(values: string[] = []): string[] {
+  return unique(values.map((value) => value.trim()).filter(Boolean));
 }
 
 export function createTravelService(database: LifeTraceDatabase) {
@@ -303,6 +321,7 @@ export function createTravelService(database: LifeTraceDatabase) {
 
     async createTravel(draft: TravelCreateInput): Promise<TravelRecord> {
       await validateTravelDates(draft.startDate, draft.endDate);
+      if (draft.rating !== undefined) validateRating(draft.rating);
       const {
         cityIds: selectedCityIds,
         placeIds: selectedPlaceIds,
@@ -324,6 +343,9 @@ export function createTravelService(database: LifeTraceDatabase) {
           const travel = await travelRecords.create({
             ...travelDraft,
             name: travelDraft.name?.trim() || undefined,
+            hotelNames: cleanTextList(draft.hotelNames),
+            parking: draft.parking?.trim() || undefined,
+            companionText: draft.companionText?.trim() || undefined,
             companionIds,
             tagIds: draft.tagIds ?? [],
             attachmentIds: draft.attachmentIds ?? [],
@@ -348,6 +370,21 @@ export function createTravelService(database: LifeTraceDatabase) {
       const startDate = changes.startDate ?? current.startDate;
       const endDate = changes.endDate ?? current.endDate;
       await validateTravelDates(startDate, endDate);
+      if (changes.rating !== undefined) validateRating(changes.rating);
+      const normalizedChanges: Partial<TravelDraft> = { ...recordChanges };
+      if (changes.name !== undefined) {
+        normalizedChanges.name = changes.name.trim() || undefined;
+      }
+      if (changes.hotelNames !== undefined) {
+        normalizedChanges.hotelNames = cleanTextList(changes.hotelNames);
+      }
+      if (changes.parking !== undefined) {
+        normalizedChanges.parking = changes.parking.trim() || undefined;
+      }
+      if (changes.companionText !== undefined) {
+        normalizedChanges.companionText =
+          changes.companionText.trim() || undefined;
+      }
       const cityIds =
         selectedCityIds === undefined ? undefined : unique(selectedCityIds);
       const placeIds =
@@ -372,7 +409,7 @@ export function createTravelService(database: LifeTraceDatabase) {
         database.companions,
         async () => {
           const updated = await travelRecords.update(id, {
-            ...recordChanges,
+            ...normalizedChanges,
             companionIds,
           });
           if (!updated) return false;
@@ -605,6 +642,11 @@ export function createTravelService(database: LifeTraceDatabase) {
           visitDate: entry.visitDate,
           endDate: entry.trip.endDate,
           scope: entry.trip.scope,
+          rating: entry.trip.rating,
+          hotelNames: entry.trip.hotelNames ?? [],
+          parking: entry.trip.parking,
+          review: entry.trip.review,
+          companionText: entry.trip.companionText,
           placeNames: unique(entry.placeNames),
           companionNames: entry.trip.companionIds.flatMap((companionId) => {
             const companion = companionById.get(companionId);

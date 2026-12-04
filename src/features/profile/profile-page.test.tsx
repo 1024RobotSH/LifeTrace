@@ -186,7 +186,7 @@ describe("I-07 我的与系统域页面行为", () => {
     expect(await screen.findByText("没有待清理的孤立图片 ✨")).toBeInTheDocument();
   });
 
-  it("屏 36 自定义领域可删除并持久化，默认领域保留", async () => {
+  it("屏 36 领域均可删除并持久化（含默认领域），旧 string[] 自动迁移", async () => {
     await db.open();
     await repositories.appSettings.create({
       key: "knowledge-domains",
@@ -194,22 +194,38 @@ describe("I-07 我的与系统域页面行为", () => {
     });
     const user = await openProfile();
     await user.click(screen.getByRole("button", { name: /领域词表/ }));
-    await user.click(
-      await screen.findByRole("button", { name: "删除自定义领域 数学" }),
-    );
 
+    // 旧版 string[] 迁移后，默认领域与自定义领域都在列表里且均可删除
+    await user.click(
+      await screen.findByRole("button", { name: "删除领域 数学" }),
+    );
     await waitFor(async () => {
       const saved = await repositories.appSettings.findBy(
         "key",
         "knowledge-domains",
       );
-      expect(saved[0]?.value).toEqual([]);
+      const names = (saved[0]?.value as Array<{ name: string }>).map(
+        (domain) => domain.name,
+      );
+      expect(names).toEqual([
+        "机器人",
+        "控制理论",
+        "强化学习",
+        "具身智能",
+        "其他",
+      ]);
     });
     expect(screen.getByText("机器人")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "删除领域 数学" }),
+    ).not.toBeInTheDocument();
+
+    // 默认领域同样可删除
+    await user.click(
+      screen.getByRole("button", { name: "删除领域 机器人" }),
+    );
     await waitFor(() =>
-      expect(
-        screen.queryByRole("button", { name: "删除自定义领域 数学" }),
-      ).not.toBeInTheDocument(),
+      expect(screen.queryByText("机器人")).not.toBeInTheDocument(),
     );
   });
 

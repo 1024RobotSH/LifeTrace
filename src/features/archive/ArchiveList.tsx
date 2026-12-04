@@ -1,10 +1,8 @@
-import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { EmptyState } from "../../components/delight/EmptyState";
 import { emojiMap } from "../../emotion";
 import { StarRating } from "../../components/delight/StarRating";
 import { EMPTY_PAGE_COPY } from "../feedback/global-state";
-import type { MediaType, TravelRecord } from "../../db/models";
 import { formatLocalDate } from "../../utils/date";
 import {
   AttachmentField,
@@ -18,15 +16,15 @@ import {
 import {
   domainVisual,
   cityVisual,
-  formatHours,
+  entertainmentTypes,
   formatMonthDay,
+  knowledgePlatforms,
   knowledgeStatusLabels,
   mediaCoverGradients,
   mediaStatusLabels,
   mediaTypeLabels,
   mediaService,
   knowledgeService,
-  travelService,
 } from "./archive-constants";
 import type { CityFootprintSort } from "./travel-service";
 import type { EntryKind } from "./entry-view";
@@ -69,6 +67,7 @@ export function ArchiveList({
           archive={archive}
           onClose={onClose}
           onOpenKnowledgeDetail={onOpenKnowledgeDetail}
+          onOpenWork={onOpenWork}
           onEntry={onEntry}
         />
       )}
@@ -77,6 +76,7 @@ export function ArchiveList({
           archive={archive}
           onClose={onClose}
           onOpenCity={onOpenCity}
+          onEntry={onEntry}
         />
       )}
     </section>
@@ -123,7 +123,7 @@ function MediaList({
   onOpenWork: (workId: string) => void;
   onEntry?: (kind: EntryKind) => void;
 }) {
-  const { works, activities } = archive;
+  const { activities } = archive;
 
   function metaOf(workId: string) {
     const list = activities
@@ -144,9 +144,9 @@ function MediaList({
   return (
     <>
       <SubHeader
-        title="影音与阅读"
+        title="娱乐"
         onClose={onClose}
-        actionLabel="新增观看行为"
+        actionLabel="新增娱乐记录"
         onAction={() => {
           if (onEntry) {
             onEntry("media");
@@ -158,7 +158,7 @@ function MediaList({
       />
 
       <div className="blk">
-        <span>已记录 {works.length} 部作品</span>
+        <span>已记录 {archive.filteredWorks.length} 部作品</span>
         <span>按时间</span>
       </div>
 
@@ -171,7 +171,7 @@ function MediaList({
         >
           全部
         </button>
-        {(Object.keys(mediaTypeLabels) as MediaType[]).map((type) => (
+        {entertainmentTypes.map((type) => (
           <button
             type="button"
             key={type}
@@ -201,7 +201,7 @@ function MediaList({
               name="type"
               defaultValue={archive.editingWork?.type ?? "movie"}
             >
-              {(Object.keys(mediaTypeLabels) as MediaType[]).map((value) => (
+              {entertainmentTypes.map((value) => (
                 <option key={value} value={value}>
                   {mediaTypeLabels[value]}
                 </option>
@@ -483,25 +483,51 @@ function KnowledgeList({
   archive,
   onClose,
   onOpenKnowledgeDetail,
+  onOpenWork,
   onEntry,
 }: {
   archive: ArchiveData;
   onClose: () => void;
   onOpenKnowledgeDetail: (recordId: string) => void;
+  onOpenWork: (workId: string) => void;
   onEntry?: (kind: EntryKind) => void;
 }) {
-  const { domains, knowledgeStats } = archive;
-  const totalHours = formatHours(knowledgeStats?.durationMinutes);
+  const { domains } = archive;
+  const books = archive.works.filter(
+    (work) =>
+      work.type === "book" &&
+      archive.activities.some(
+        (activity) =>
+          activity.workId === work.id && activity.status === "completed",
+      ),
+  );
+  const readingCount = books.length + archive.filteredKnowledge.length;
+
+  function bookMetaOf(workId: string) {
+    const list = archive.activities
+      .filter((activity) => activity.workId === workId)
+      .sort((a, b) =>
+        (b.completionDate ?? b.startDate ?? "").localeCompare(
+          a.completionDate ?? a.startDate ?? "",
+        ),
+      );
+    const latest = list[0];
+    return {
+      count: list.length,
+      date: latest?.completionDate ?? latest?.startDate,
+      rating: list.find((activity) => activity.rating)?.rating,
+    };
+  }
 
   return (
     <>
       <SubHeader
-        title="专业知识"
+        title="阅读 📖"
         onClose={onClose}
-        actionLabel="新增学习记录"
+        actionLabel="新增阅读记录"
         onAction={() => {
           if (onEntry) {
-            onEntry("knowledge");
+            onEntry("book");
             return;
           }
           archive.setEditingKnowledge(undefined);
@@ -510,25 +536,93 @@ function KnowledgeList({
       />
 
       <div className="blk">
-        <span>
-          {knowledgeStats?.recordCount ?? archive.knowledge.length} 条记录 ·
-          累计 {totalHours}
-        </span>
-        <select
-          className="blk-select"
-          aria-label="学习状态筛选"
-          value={archive.knowledgeStatusFilter}
-          onChange={(event) =>
-            archive.setKnowledgeStatusFilter(event.target.value)
-          }
-        >
-          <option value="">全部状态</option>
-          {Object.entries(knowledgeStatusLabels).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <span>{readingCount} 条阅读记录 · 书籍与专业知识</span>
+        <span>按时间</span>
+      </div>
+
+      {books.length > 0 && (
+        <>
+          <div className="blk">
+            <span>书籍 📚</span>
+            <span>{books.length} 本</span>
+          </div>
+          <div className="archive-rows">
+            {books.map((book) => {
+              const meta = bookMetaOf(book.id);
+              return (
+                <article className="mrow" key={book.id}>
+                  <span
+                    className="mrow-cover"
+                    style={{ background: mediaCoverGradients.book }}
+                    aria-hidden="true"
+                  >
+                    {book.coverAttachmentId ? (
+                      <AttachmentImage
+                        id={book.coverAttachmentId}
+                        name={book.name}
+                        className="mrow-cover-image"
+                      />
+                    ) : (
+                      emojiMap.book.emoji
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    className="mrow-main"
+                    onClick={() => onOpenWork(book.id)}
+                  >
+                    <span className="mrow-title">{book.name}</span>
+                    <span className="mrow-meta">
+                      书籍
+                      {book.authorOrDirector
+                        ? ` · ${book.authorOrDirector}`
+                        : ""}
+                      {meta.count ? ` · 阅读 ${meta.count} 次` : ""}
+                      {meta.date
+                        ? ` · 最近 ${meta.date.slice(5).replace("-", ".")}`
+                        : ""}
+                    </span>
+                    {meta.rating ? <StarRating value={meta.rating} /> : null}
+                  </button>
+                  <div className="archive-actions compact">
+                    <button
+                      className="text-button"
+                      aria-label={`查看${book.name}详情`}
+                      onClick={() => onOpenWork(book.id)}
+                    >
+                      详情
+                    </button>
+                    <button
+                      className="text-button danger"
+                      onClick={() => {
+                        void askConfirm({
+                          title: `删除「${book.name}」？`,
+                          message: "书籍及其记录会移入回收站，30 天内可找回。",
+                          okLabel: "确认删除",
+                          danger: true,
+                        }).then((ok) => {
+                          if (ok) {
+                            void archive.perform(
+                              () => mediaService.deleteWork(book.id),
+                              "书籍已移入回收站。",
+                            );
+                          }
+                        });
+                      }}
+                    >
+                      删除
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      <div className="blk">
+        <span>专业知识 🧠</span>
+        <span>{archive.filteredKnowledge.length} 条</span>
       </div>
 
       <div className="archive-type-chips" role="group" aria-label="领域筛选">
@@ -543,12 +637,12 @@ function KnowledgeList({
         {domains.map((domain) => (
           <button
             type="button"
-            key={domain}
-            aria-pressed={archive.knowledgeDomainFilter === domain}
-            className={archive.knowledgeDomainFilter === domain ? "active" : ""}
-            onClick={() => archive.setKnowledgeDomainFilter(domain)}
+            key={domain.id}
+            aria-pressed={archive.knowledgeDomainFilter === domain.name}
+            className={archive.knowledgeDomainFilter === domain.name ? "active" : ""}
+            onClick={() => archive.setKnowledgeDomainFilter(domain.name)}
           >
-            {domainVisual(domain).icon} {domain}
+            {domainVisual(domain.name, domain.emoji).icon} {domain.name}
           </button>
         ))}
       </div>
@@ -562,7 +656,7 @@ function KnowledgeList({
             archive.setEditingKnowledge(undefined);
           }}
         >
-          <Field label="标题">
+          <Field label="名称">
             <input
               name="title"
               required
@@ -576,11 +670,20 @@ function KnowledgeList({
             >
               <option value="">未分类</option>
               {domains.map((domain) => (
-                <option key={domain}>{domain}</option>
+                <option key={domain.id} value={domain.name}>
+                  {domain.emoji} {domain.name}
+                </option>
               ))}
             </select>
           </Field>
-          <Field label="学习日期">
+          <Field label="作者">
+            <input
+              name="author"
+              placeholder="作者 / 讲师（中英文均可）"
+              defaultValue={archive.editingKnowledge?.author}
+            />
+          </Field>
+          <Field label="完成日期">
             <input
               name="studyDate"
               type="date"
@@ -590,68 +693,59 @@ function KnowledgeList({
               }
             />
           </Field>
-          <Field label="时长（分钟）">
-            <input
-              name="durationMinutes"
-              type="number"
-              min="0"
-              defaultValue={archive.editingKnowledge?.durationMinutes}
-            />
-          </Field>
-          <Field label="状态">
+          <Field label="评分">
             <select
-              name="status"
-              defaultValue={archive.editingKnowledge?.status ?? "in-progress"}
+              name="rating"
+              defaultValue={archive.editingKnowledge?.rating ?? ""}
             >
-              {Object.entries(knowledgeStatusLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
+              <option value="">未评分</option>
+              {[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((score) => (
+                <option key={score} value={score}>
+                  {score} 分
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="来源">
-            <input
-              name="source"
-              defaultValue={archive.editingKnowledge?.source}
-            />
+          <Field label="平台">
+            <select
+              name="platform"
+              defaultValue={archive.editingKnowledge?.platform ?? ""}
+            >
+              <option value="">未选择</option>
+              {knowledgePlatforms.map((platform) => (
+                <option key={platform} value={platform}>
+                  {platform}
+                </option>
+              ))}
+            </select>
           </Field>
-          <Field label="核心要点">
-            <textarea
-              name="corePoints"
-              rows={3}
-              defaultValue={archive.editingKnowledge?.corePoints}
-            />
-          </Field>
-          <Field label="资料链接">
+          <Field label="链接">
             <input
               name="resourceUrl"
               type="url"
+              placeholder="选填"
               defaultValue={archive.editingKnowledge?.resourceUrl}
             />
           </Field>
-          <Field label="个人理解">
-            <textarea
-              name="personalUnderstanding"
-              rows={3}
-              defaultValue={archive.editingKnowledge?.personalUnderstanding}
-            />
-          </Field>
-          <Field label="复习日期">
+          <Field label="一句话点评">
             <input
-              name="reviewDate"
-              type="date"
-              defaultValue={archive.editingKnowledge?.reviewDate}
+              name="review"
+              defaultValue={archive.editingKnowledge?.review}
             />
           </Field>
           <div className="archive-field">
-            <span>学习照片</span>
+            <span>图片</span>
             <AttachmentField
               key={archive.editingKnowledge?.id ?? "new-knowledge"}
               initialIds={archive.editingKnowledge?.attachmentIds}
               purpose="event"
             />
           </div>
+          <input
+            type="hidden"
+            name="status"
+            value={archive.editingKnowledge?.status ?? "mastered"}
+          />
         </ArchiveForm>
       )}
 
@@ -659,56 +753,65 @@ function KnowledgeList({
         {archive.filteredKnowledge.map((record) => {
           const visual = domainVisual(record.domain);
           return (
-            <article className="lrow" key={record.id}>
+            <article className="mrow" key={record.id}>
               <span
-                className={`lrow-icon tone-${visual.tone}`}
+                className={`mrow-cover tone-${visual.tone}`}
                 aria-hidden="true"
               >
                 {visual.icon}
               </span>
-              <div className="lrow-main">
-                <span className="lrow-title">{record.title}</span>
-                <span className="lrow-meta">
-                  {record.domain ?? "未分类"} ·{" "}
-                  {formatHours(record.durationMinutes)} · {record.studyDate}
+              <button
+                type="button"
+                className="mrow-main"
+                onClick={() => onOpenKnowledgeDetail(record.id)}
+              >
+                <span className="mrow-title">{record.title}</span>
+                <span className="mrow-meta">
+                  {record.domain ?? "专业知识"}
+                  {record.author ? ` · ${record.author}` : ""}
+                  {` · 最近 ${record.studyDate.slice(5).replace("-", ".")}`}
                 </span>
-                <div className="archive-actions compact lrow-actions">
-                  <button
-                    className="text-button"
-                    aria-label={`查看${record.title}详情`}
-                    onClick={() => onOpenKnowledgeDetail(record.id)}
-                  >
-                    详情
-                  </button>
-                  <button
-                    className="text-button"
-                    onClick={() => {
-                      archive.setEditingKnowledge(record);
-                      archive.setForm("knowledge");
-                    }}
-                  >
-                    编辑
-                  </button>
-                  <button
-                    className="text-button danger"
-                    onClick={() =>
-                      void archive.perform(
-                        () => knowledgeService.delete(record.id),
-                        "学习记录已移入回收站。",
-                      )
-                    }
-                  >
-                    删除
-                  </button>
-                </div>
+                {record.rating ? (
+                  <StarRating value={record.rating} />
+                ) : (
+                  <span className={`status-chip status-${record.status}`}>
+                    {knowledgeStatusLabels[record.status]}
+                  </span>
+                )}
+              </button>
+              <div className="archive-actions compact">
+                <button
+                  className="text-button"
+                  aria-label={`查看${record.title}详情`}
+                  onClick={() => onOpenKnowledgeDetail(record.id)}
+                >
+                  详情
+                </button>
+                <button
+                  className="text-button"
+                  onClick={() => {
+                    archive.setEditingKnowledge(record);
+                    archive.setForm("knowledge");
+                  }}
+                >
+                  编辑
+                </button>
+                <button
+                  className="text-button danger"
+                  onClick={() =>
+                    void archive.perform(
+                      () => knowledgeService.delete(record.id),
+                      "学习记录已移入回收站。",
+                    )
+                  }
+                >
+                  删除
+                </button>
               </div>
-              <span className={`status-chip status-${record.status}`}>
-                {knowledgeStatusLabels[record.status]}
-              </span>
             </article>
           );
         })}
-        {!archive.filteredKnowledge.length && (
+        {!books.length && !archive.filteredKnowledge.length && (
           <EmptyState
             page
             variant="empty"
@@ -734,20 +837,15 @@ function TravelList({
   archive,
   onClose,
   onOpenCity,
+  onEntry,
 }: {
   archive: ArchiveData;
   onClose: () => void;
   onOpenCity: (cityId: string) => void;
+  onEntry?: (kind: EntryKind) => void;
 }) {
   const tripCount = archive.travelStats?.tripCount ?? 0;
   const cityCount = archive.travelStats?.uniqueCityCount ?? 0;
-  const travelManagerRef = useRef<HTMLDetailsElement>(null);
-
-  function openTravelForm(trip?: TravelRecord) {
-    archive.setEditingTrip(trip);
-    archive.setForm("travel");
-    if (travelManagerRef.current) travelManagerRef.current.open = true;
-  }
 
   return (
     <>
@@ -755,7 +853,7 @@ function TravelList({
         title="旅行足迹 ✈️"
         onClose={onClose}
         actionLabel="新增旅程"
-        onAction={() => openTravelForm()}
+        onAction={() => onEntry?.("travel")}
       />
 
       <div className="statgrid">
@@ -839,302 +937,9 @@ function TravelList({
       </div>
 
       <p className="tip">
-        城市与景点可复用，统计「去过的城市数」按城市级到访去重 🗺️
+        点击右上角＋记录旅程；新城市与景点会自动保存，城市数按旅程去重。
       </p>
 
-      <details ref={travelManagerRef} className="archive-reference-manager">
-        <summary>旅程记录与编辑（{tripCount}）</summary>
-
-        <div className="archive-toolbar">
-          <select
-            aria-label="旅行范围筛选"
-            value={archive.travelScopeFilter}
-            onChange={(event) => archive.setTravelScopeFilter(event.target.value)}
-          >
-            <option value="">全部范围</option>
-            <option value="local">本地</option>
-            <option value="out-of-town">外地</option>
-          </select>
-          <button
-            className="primary-button"
-            onClick={() => openTravelForm()}
-          >
-            新增旅程
-          </button>
-        </div>
-
-        {archive.form === "travel" && (
-          <ArchiveForm
-            title={archive.editingTrip ? "编辑旅程" : "记录一段旅程"}
-            onSubmit={archive.submitTravel}
-            onCancel={() => {
-              archive.setForm("");
-              archive.setEditingTrip(undefined);
-            }}
-          >
-            <Field label="旅程名称">
-              <input
-                name="name"
-                placeholder="周末苏州行"
-                defaultValue={archive.editingTrip?.name}
-              />
-            </Field>
-            <Field label="范围">
-              <select
-                name="scope"
-                defaultValue={archive.editingTrip?.scope ?? "out-of-town"}
-              >
-                <option value="out-of-town">外地旅行</option>
-                <option value="local">本地出游</option>
-              </select>
-            </Field>
-            <Field label="开始日期">
-              <input
-                name="startDate"
-                type="date"
-                required
-                defaultValue={archive.editingTrip?.startDate ?? formatLocalDate()}
-              />
-            </Field>
-            <Field label="结束日期">
-              <input
-                name="endDate"
-                type="date"
-                required
-                defaultValue={archive.editingTrip?.endDate ?? formatLocalDate()}
-              />
-            </Field>
-            <fieldset className="archive-choice-group">
-              <legend>到访城市</legend>
-              {archive.cities.map((city) => (
-                <label key={city.id}>
-                  <input
-                    type="checkbox"
-                    name="cityIds"
-                    value={city.id}
-                    defaultChecked={archive.tripDetails[
-                      archive.editingTrip?.id ?? ""
-                    ]?.cityIds.includes(city.id)}
-                  />
-                  {city.name}
-                </label>
-              ))}
-            </fieldset>
-            <fieldset className="archive-choice-group">
-              <legend>到访景点</legend>
-              {archive.places.map((place) => (
-                <label key={place.id}>
-                  <input
-                    type="checkbox"
-                    name="placeIds"
-                    value={place.id}
-                    defaultChecked={archive.tripDetails[
-                      archive.editingTrip?.id ?? ""
-                    ]?.placeIds.includes(place.id)}
-                  />
-                  {place.name} ·{" "}
-                  {
-                    archive.cities.find((city) => city.id === place.cityId)
-                      ?.name
-                  }
-                </label>
-              ))}
-            </fieldset>
-            <fieldset className="archive-choice-group">
-              <legend>同行人</legend>
-              {archive.companions.map((companion) => (
-                <label key={companion.id}>
-                  <input
-                    type="checkbox"
-                    name="companionIds"
-                    value={companion.id}
-                    defaultChecked={
-                      archive.editingTrip
-                        ? archive.editingTrip.companionIds.includes(companion.id)
-                        : companion.relation === "self"
-                    }
-                  />
-                  {companion.name}
-                </label>
-              ))}
-            </fieldset>
-            <Field label="旅途感想">
-              <textarea
-                name="review"
-                rows={2}
-                defaultValue={archive.editingTrip?.review}
-              />
-            </Field>
-            <div className="archive-field">
-              <span>旅途照片</span>
-              <AttachmentField
-                key={archive.editingTrip?.id ?? "new-travel"}
-                initialIds={archive.editingTrip?.attachmentIds}
-                purpose="travel"
-              />
-            </div>
-          </ArchiveForm>
-        )}
-
-        <div className="archive-card-list">
-          {archive.filteredTrips.map((trip) => {
-            const detail = archive.tripDetails[trip.id];
-            return (
-              <article className="archive-card" key={trip.id}>
-                <div className="archive-card-main">
-                  <span className="archive-card-title">
-                    {trip.name || detail?.cityNames.join("、") || "未命名旅程"}
-                  </span>
-                  <span className="archive-card-meta">
-                    {trip.startDate}
-                    {trip.endDate !== trip.startDate
-                      ? ` 至 ${trip.endDate}`
-                      : ""}{" "}
-                    · {trip.scope === "local" ? "本地" : "外地"}
-                  </span>
-                  <span className="archive-card-meta">
-                    {[...new Set(detail?.placeNames ?? [])].join("、")}
-                    {detail?.companionNames.length
-                      ? ` · 与${detail.companionNames.join("、")}同行`
-                      : ""}
-                  </span>
-                  {trip.review && (
-                    <p className="archive-card-description">{trip.review}</p>
-                  )}
-                  <AttachmentGallery ids={trip.attachmentIds} />
-                  {detail?.visits.map((visit) => {
-                    const visitName =
-                      visit.visitType === "city"
-                        ? archive.cities.find(
-                            (city) => city.id === visit.cityId,
-                          )?.name
-                        : archive.places.find(
-                            (place) => place.id === visit.placeId,
-                          )?.name;
-                    return (
-                      <details
-                        className="archive-visit-attachments"
-                        key={visit.id}
-                      >
-                        <summary>{visitName ?? "到访记录"}照片</summary>
-                        <AttachmentField
-                          key={visit.id}
-                          initialIds={visit.attachmentIds}
-                          purpose="travel"
-                          inputName={null}
-                          onChange={async (ids) => {
-                            await travelService.updateVisitAttachments(
-                              visit.id,
-                              ids,
-                            );
-                            await archive.reload();
-                          }}
-                        />
-                      </details>
-                    );
-                  })}
-                </div>
-                <div className="archive-actions compact">
-                  <button
-                    className="text-button"
-                    onClick={() => openTravelForm(trip)}
-                  >
-                    编辑
-                  </button>
-                  <button
-                    className="text-button danger"
-                    onClick={() => {
-                      void askConfirm({
-                        title: "删除这段旅程？",
-                        message: "旅程及其到访记录会移入回收站，30 天内可找回。",
-                        okLabel: "确认删除",
-                        danger: true,
-                      }).then((ok) => {
-                        if (ok) {
-                          void archive.perform(
-                            () => travelService.deleteTravel(trip.id),
-                            "旅程已移入回收站。",
-                          );
-                        }
-                      });
-                    }}
-                  >
-                    删除
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-          {!archive.filteredTrips.length && (
-            <EmptyState
-              variant="empty"
-              size="sm"
-              title="还没有旅行记录"
-              description="下一段旅程，等你来记录。"
-              className="archive-empty"
-            />
-          )}
-        </div>
-      </details>
-
-      <details className="archive-reference-manager">
-        <summary>管理可复用的城市、景点和同行人</summary>
-        <div className="archive-reference-grid">
-          <form
-            className="archive-inline-form"
-            onSubmit={(event) => void archive.createReference(event, "city")}
-          >
-            <strong>新增城市</strong>
-            <input name="name" placeholder="城市名称" required />
-            <input name="region" placeholder="省 / 州" />
-            <input name="country" placeholder="国家" />
-            <button className="secondary-button" disabled={archive.busy}>
-              保存城市
-            </button>
-          </form>
-          <form
-            className="archive-inline-form"
-            onSubmit={(event) => void archive.createReference(event, "place")}
-          >
-            <strong>新增景点</strong>
-            <input name="name" placeholder="景点名称" required />
-            <select name="cityId" required defaultValue="">
-              <option value="" disabled>
-                选择所属城市
-              </option>
-              {archive.cities.map((city) => (
-                <option key={city.id} value={city.id}>
-                  {city.name}
-                </option>
-              ))}
-            </select>
-            <input name="category" placeholder="类别（可选）" />
-            <button
-              className="secondary-button"
-              disabled={archive.busy || !archive.cities.length}
-            >
-              保存景点
-            </button>
-          </form>
-          <form
-            className="archive-inline-form"
-            onSubmit={(event) =>
-              void archive.createReference(event, "companion")
-            }
-          >
-            <strong>新增同行人</strong>
-            <input name="name" placeholder="称呼" required />
-            <select name="relation">
-              <option value="family">家人</option>
-              <option value="friend">朋友</option>
-              <option value="other">其他</option>
-            </select>
-            <button className="secondary-button" disabled={archive.busy}>
-              保存同行人
-            </button>
-          </form>
-        </div>
-      </details>
     </>
   );
 }

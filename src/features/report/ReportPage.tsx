@@ -455,11 +455,11 @@ function StatisticsGrid({ stats }: { stats: AnnualStatistics }) {
       ],
     },
     {
-      emoji: "🧠",
-      title: "专业知识",
+      emoji: "📖",
+      title: "阅读",
       lines: [
         `新增记录 ${stats.knowledge.recordCount} 条`,
-        `累计学习 ${stats.knowledge.durationHours} 小时`,
+        `书籍 ${stats.media.typeDistribution.book ?? 0} 本`,
       ],
     },
     {

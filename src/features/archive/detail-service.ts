@@ -5,7 +5,6 @@ import type {
 } from "../../db/models";
 import {
   domainVisual,
-  formatHours,
   knowledgeStatusLabels,
   mediaStatusLabels,
   mediaTypeLabels,
@@ -39,6 +38,13 @@ const KNOWLEDGE_TONE: Record<KnowledgeRecord["status"], BadgeTone> = {
 
 function dotDate(localDate?: string): string {
   return localDate ? localDate.replaceAll("-", ".") : "未设置日期";
+}
+
+/** 评分星串：整星用 ⭐，半星补 ½（如 4.5 → ⭐⭐⭐⭐½）。 */
+function ratingStars(rating?: number): string {
+  if (!rating) return "";
+  const full = Math.floor(rating);
+  return "⭐".repeat(full) + (rating % 1 ? "½" : "");
 }
 
 function splitLines(text: string): string[] {
@@ -94,6 +100,7 @@ export function buildWorkDetail({
 
   const subtitle = [
     mediaTypeLabels[work.type],
+    work.genre,
     work.authorOrDirector,
     work.year ? String(work.year) : undefined,
   ]
@@ -121,7 +128,7 @@ export function buildWorkDetail({
     id: activity.id,
     date: dotDate(activity.completionDate ?? activity.startDate),
     statusLabel: mediaStatusLabels[activity.status],
-    stars: activity.rating ? "⭐".repeat(activity.rating) : "",
+    stars: ratingStars(activity.rating),
     review: activity.review,
     progress: activity.progress,
     attachmentIds: activity.attachmentIds ?? [],
@@ -146,7 +153,6 @@ export type NoteSection = { heading: string; paragraphs: string[] };
 
 export type KnowledgeDetail = {
   badges: DetailBadge[];
-  durationLabel: string;
   studyCount: number;
   notes: NoteSection[];
   meta: string[];
@@ -161,10 +167,6 @@ export function buildKnowledgeDetail({
   records: KnowledgeRecord[];
 }): KnowledgeDetail {
   const group = records.filter((item) => item.title === record.title);
-  const minutes = group.reduce(
-    (sum, item) => sum + (item.durationMinutes ?? 0),
-    0,
-  );
   const visual = domainVisual(record.domain);
 
   const badges: DetailBadge[] = [
@@ -176,6 +178,12 @@ export function buildKnowledgeDetail({
       label: knowledgeStatusLabels[record.status],
       tone: KNOWLEDGE_TONE[record.status],
     },
+    ...(record.author
+      ? [{ label: `✍️ ${record.author}`, tone: "blue" as BadgeTone }]
+      : []),
+    ...(record.platform
+      ? [{ label: `📺 ${record.platform}`, tone: "lemon" as BadgeTone }]
+      : []),
   ];
 
   const notes: NoteSection[] = [];
@@ -184,6 +192,8 @@ export function buildKnowledgeDetail({
       heading: "核心要点",
       paragraphs: splitLines(record.corePoints),
     });
+  if (record.review?.trim())
+    notes.push({ heading: "一句话点评", paragraphs: [record.review.trim()] });
   if (record.personalUnderstanding?.trim())
     notes.push({
       heading: "个人理解",
@@ -193,14 +203,16 @@ export function buildKnowledgeDetail({
     notes.push({ heading: "资料来源", paragraphs: [record.source.trim()] });
 
   const meta = [
-    `学习日期 ${record.studyDate}`,
+    `完成日期 ${record.studyDate}`,
+
+    record.author ? `作者 ${record.author}` : "",
+    record.platform ? `平台 ${record.platform}` : "",
     record.reviewDate ? `复习日期 ${record.reviewDate}` : "",
     record.resourceUrl ? `资料链接 ${record.resourceUrl}` : "",
   ].filter(Boolean);
 
   return {
     badges,
-    durationLabel: formatHours(minutes),
     studyCount: group.length,
     notes,
     meta,

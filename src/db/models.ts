@@ -7,13 +7,22 @@ export type EntityBase = {
   deletedAt: number | null;
 };
 
-export type MediaType = "movie" | "series" | "variety" | "documentary" | "book";
+export type MediaType =
+  | "movie"
+  | "series"
+  | "variety"
+  | "documentary"
+  | "short"
+  | "unknown"
+  | "book";
 export type MediaStatus =
   "planned" | "in-progress" | "completed" | "paused" | "abandoned";
 
 export type MediaWork = EntityBase & {
   name: string;
   type: MediaType;
+  /** 书籍题材（手动输入，如小说 / 传记 / 科普）。 */
+  genre?: string;
   authorOrDirector?: string;
   year?: number;
   coverAttachmentId?: string;
@@ -26,7 +35,8 @@ export type MediaActivity = EntityBase & {
   startDate?: string;
   completionDate?: string;
   status: MediaStatus;
-  rating?: 1 | 2 | 3 | 4 | 5;
+  /** 0.5–5 分，支持半星。 */
+  rating?: number;
   review?: string;
   progress?: string;
   timeSpentMinutes?: number;
@@ -37,7 +47,16 @@ export type KnowledgeStatus = "planned" | "in-progress" | "mastered" | "review";
 export type KnowledgeRecord = EntityBase & {
   title: string;
   domain?: string;
+  /** 作者 / 讲师，支持中英文。 */
+  author?: string;
+  /** 来源平台：B站 / YouTube / 官网。 */
+  platform?: string;
+  /** 0.5–5 分，支持半星。 */
+  rating?: number;
+  /** 一句话点评。 */
+  review?: string;
   studyDate: string;
+  /** 历史字段：学习时长（新记录不再采集）。 */
   durationMinutes?: number;
   source?: string;
   status: KnowledgeStatus;
@@ -55,6 +74,15 @@ export type TravelRecord = EntityBase & {
   startDate: string;
   endDate: string;
   scope: TravelScope;
+  /** 整个城市的综合评价：0.5–5 分，支持半星。 */
+  rating?: number;
+  /** 本次旅程住过的酒店，按填写顺序保存。 */
+  hotelNames?: string[];
+  /** 停车场、位置或费用等补充信息。 */
+  parking?: string;
+  /** 自由填写的同行人，如“爸爸、妈妈、乐乐一家”。 */
+  companionText?: string;
+  /** 旧版结构化同行人，保留用于历史记录展示。 */
   companionIds: string[];
   review?: string;
   tagIds: string[];

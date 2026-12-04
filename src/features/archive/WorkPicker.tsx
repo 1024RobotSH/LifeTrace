@@ -15,7 +15,6 @@ export function WorkPicker({
   onPick,
   onCreateWork,
   onClose,
-  onNewWork,
 }: {
   archive: ArchiveData;
   initialQuery?: string;
@@ -23,7 +22,6 @@ export function WorkPicker({
   onPick: (workId: string, name: string) => void;
   onCreateWork: (name: string) => void;
   onClose: () => void;
-  onNewWork: () => void;
 }) {
   const [query, setQuery] = useState(initialQuery ?? "");
 
@@ -54,9 +52,9 @@ export function WorkPicker({
           ‹
         </button>
         <h2>关联作品 🔗</h2>
-        <button className="sub-header-act" type="button" onClick={onNewWork}>
-          ＋ 新建
-        </button>
+        <span className="sub-header-act" aria-hidden="true">
+          {matches.length} 个
+        </span>
       </div>
 
       <div className="picker-search">
@@ -107,7 +105,7 @@ export function WorkPicker({
         disabled={!query.trim()}
         onClick={() => onCreateWork(query.trim())}
       >
-        ＋ 新建同名作品
+        {query.trim() ? `＋ 新建「${query.trim()}」` : "＋ 新建作品"}
       </button>
     </div>
   );

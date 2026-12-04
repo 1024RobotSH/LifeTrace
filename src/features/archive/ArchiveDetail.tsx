@@ -9,8 +9,7 @@ import {
 } from "../attachments/AttachmentField";
 import { ArchiveForm, Field } from "./ArchiveForm";
 import {
-  knowledgeStatusLabels,
-  mediaStatusLabels,
+  knowledgePlatforms,
   mediaTypeLabels,
   searchService,
 } from "./archive-constants";
@@ -132,7 +131,16 @@ export function ArchiveWorkDetail({
               ))}
             </select>
           </Field>
-          <Field label="作者 / 导演">
+          {work.type === "book" && (
+            <Field label="类型">
+              <input
+                name="genre"
+                placeholder="小说、传记、科普、教材…"
+                defaultValue={work.genre}
+              />
+            </Field>
+          )}
+          <Field label={work.type === "book" ? "作者" : "作者 / 导演"}>
             <input
               name="authorOrDirector"
               defaultValue={work.authorOrDirector}
@@ -154,7 +162,7 @@ export function ArchiveWorkDetail({
       )}
 
       <div className="blk sec-h">
-        <span>观看记录 📜</span>
+        <span>{work.type === "book" ? "阅读记录 📜" : "观看记录 📜"}</span>
         <div className="blk-acts">
           <button
             type="button"
@@ -190,16 +198,8 @@ export function ArchiveWorkDetail({
           onCancel={() => archive.setForm("")}
         >
           <input type="hidden" name="workId" value={work.id} />
-          <Field label="状态">
-            <select name="status" defaultValue="in-progress">
-              {Object.entries(mediaStatusLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="开始日期">
+          <input type="hidden" name="status" value="completed" />
+          <Field label="完成日期">
             <input name="startDate" type="date" defaultValue={formatLocalDate()} />
           </Field>
           <Field label="完成日期">
@@ -208,26 +208,17 @@ export function ArchiveWorkDetail({
           <Field label="评分">
             <select name="rating" defaultValue="">
               <option value="">不评分</option>
-              {[1, 2, 3, 4, 5].map((rating) => (
+              {[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((rating) => (
                 <option key={rating} value={rating}>
                   {rating} 分
                 </option>
               ))}
             </select>
           </Field>
-          {work.type !== "movie" && (
-            <Field label="进度">
-              <input
-                name="progress"
-                placeholder={
-                  work.type === "book"
-                    ? "已读 20 / 共 200 页"
-                    : "已看 2 / 共 12 集 或 50%"
-                }
-              />
-            </Field>
-          )}
-          <Field label="感想">
+          <Field label="标签">
+            <input name="tags" placeholder="喜剧、科幻、动作…（用逗号分隔）" />
+          </Field>
+          <Field label="一句话点评">
             <textarea name="review" rows={2} />
           </Field>
           <div className="archive-field">
@@ -259,7 +250,9 @@ export function ArchiveWorkDetail({
           ))}
         </div>
       ) : (
-        <p className="tip">还没有观看记录，点「＋ 记一次」留下第一次吧。</p>
+        <p className="tip">
+          还没有{work.type === "book" ? "阅读" : "观看"}记录，点「＋ 记一次」留下第一次吧。
+        </p>
       )}
 
       <div className="detail-note">{detail.note}</div>
@@ -323,17 +316,19 @@ export function ArchiveKnowledgeDetail({
       <div className="statgrid">
         <div className="sg-item">
           <span className="sg-icon" aria-hidden="true">
-            ⏱️
+            ⭐
           </span>
-          <span className="sg-num">{detail.durationLabel}</span>
-          <span className="sg-label">累计学习时长</span>
+          <span className="sg-num">
+            {record.rating ? `${record.rating} 分` : "未评分"}
+          </span>
+          <span className="sg-label">评分</span>
         </div>
         <div className="sg-item">
           <span className="sg-icon" aria-hidden="true">
             📅
           </span>
           <span className="sg-num">{detail.studyCount}</span>
-          <span className="sg-label">学习次数</span>
+          <span className="sg-label">同领域记录</span>
         </div>
       </div>
 
@@ -346,63 +341,68 @@ export function ArchiveKnowledgeDetail({
             archive.setEditingKnowledge(undefined);
           }}
         >
-          <Field label="标题">
+          <Field label="名称">
             <input name="title" required defaultValue={record.title} />
           </Field>
           <Field label="领域">
             <select name="domain" defaultValue={record.domain ?? ""}>
               <option value="">未分类</option>
               {archive.domains.map((domain) => (
-                <option key={domain}>{domain}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label="学习日期">
-            <input name="studyDate" type="date" required defaultValue={record.studyDate} />
-          </Field>
-          <Field label="时长（分钟）">
-            <input
-              name="durationMinutes"
-              type="number"
-              min="0"
-              defaultValue={record.durationMinutes}
-            />
-          </Field>
-          <Field label="状态">
-            <select name="status" defaultValue={record.status}>
-              {Object.entries(knowledgeStatusLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
+                <option key={domain.id} value={domain.name}>
+                  {domain.emoji} {domain.name}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="来源">
-            <input name="source" defaultValue={record.source} />
-          </Field>
-          <Field label="核心要点">
-            <textarea name="corePoints" rows={3} defaultValue={record.corePoints} />
-          </Field>
-          <Field label="资料链接">
-            <input name="resourceUrl" type="url" defaultValue={record.resourceUrl} />
-          </Field>
-          <Field label="个人理解">
-            <textarea
-              name="personalUnderstanding"
-              rows={3}
-              defaultValue={record.personalUnderstanding}
+          <Field label="作者">
+            <input
+              name="author"
+              placeholder="作者 / 讲师（中英文均可）"
+              defaultValue={record.author}
             />
           </Field>
-          <Field label="复习日期">
-            <input name="reviewDate" type="date" defaultValue={record.reviewDate} />
+          <Field label="完成日期">
+            <input name="studyDate" type="date" required defaultValue={record.studyDate} />
+          </Field>
+          <Field label="评分">
+            <select name="rating" defaultValue={record.rating ?? ""}>
+              <option value="">未评分</option>
+              {[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((score) => (
+                <option key={score} value={score}>
+                  {score} 分
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="平台">
+            <select name="platform" defaultValue={record.platform ?? ""}>
+              <option value="">未选择</option>
+              {knowledgePlatforms.map((platform) => (
+                <option key={platform} value={platform}>
+                  {platform}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="链接">
+            <input
+              name="resourceUrl"
+              type="url"
+              placeholder="选填"
+              defaultValue={record.resourceUrl}
+            />
+          </Field>
+          <Field label="一句话点评">
+            <input name="review" defaultValue={record.review} />
           </Field>
           <div className="archive-field">
-            <span>学习照片</span>
+            <span>图片</span>
             <AttachmentField
               initialIds={record.attachmentIds}
               purpose="event"
             />
           </div>
+          <input type="hidden" name="status" value={record.status} />
         </ArchiveForm>
       )}
 

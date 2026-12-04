@@ -110,16 +110,18 @@ describe("knowledge archive service", () => {
   it("uses a persisted controlled vocabulary for filtering and statistics", async () => {
     const database = await createDatabase();
     const service = createKnowledgeService(database);
-    expect(await service.getDomains()).toEqual([
+    expect((await service.getDomains()).map((domain) => domain.name)).toEqual([
       "机器人",
       "控制理论",
       "强化学习",
       "具身智能",
       "其他",
     ]);
-    await service.addDomain("计算机视觉");
-    await service.addDomain("计算机视觉");
-    expect(await service.getDomains()).toContain("计算机视觉");
+    await service.addDomain({ name: "计算机视觉", emoji: "👁️" });
+    await service.addDomain({ name: "计算机视觉", emoji: "👁️" });
+    expect(
+      (await service.getDomains()).map((domain) => domain.name),
+    ).toContain("计算机视觉");
 
     await service.create({
       title: "视觉里程计",
@@ -150,15 +152,48 @@ describe("knowledge archive service", () => {
     });
   });
 
-  it("removes only custom domains from the persisted vocabulary", async () => {
+  it("允许编辑、删除每一个领域（含默认项），重命名级联更新已有记录", async () => {
     const database = await createDatabase();
     const service = createKnowledgeService(database);
-    await service.addDomain("计算机视觉");
-    await service.removeDomain("计算机视觉");
-    expect(await service.getDomains()).not.toContain("计算机视觉");
-    await expect(service.removeDomain("机器人")).rejects.toThrow(
-      "默认领域不可删除",
+    await service.create({
+      title: "强化学习笔记",
+      domain: "强化学习",
+      studyDate: "2026-04-02",
+      durationMinutes: 60,
+      status: "in-progress",
+    });
+
+    // 默认领域可删除
+    const robot = (await service.getDomains()).find(
+      (domain) => domain.name === "机器人",
     );
+    expect(robot).toBeDefined();
+    await service.removeDomain(robot!.id);
+    expect(
+      (await service.getDomains()).map((domain) => domain.name),
+    ).not.toContain("机器人");
+
+    // 重命名级联更新已有学习记录，保持分组一致
+    const rl = (await service.getDomains()).find(
+      (domain) => domain.name === "强化学习",
+    );
+    await service.updateDomain(rl!.id, { name: "RL" });
+    expect((await service.list())[0].domain).toBe("RL");
+
+    // emoji 可单独修改
+    const renamed = (await service.getDomains()).find(
+      (domain) => domain.name === "RL",
+    );
+    await service.updateDomain(renamed!.id, { emoji: "🎯" });
+    expect(
+      (await service.getDomains()).find((domain) => domain.name === "RL")
+        ?.emoji,
+    ).toBe("🎯");
+
+    // 不允许出现同名领域
+    await expect(
+      service.updateDomain(renamed!.id, { name: "控制理论" }),
+    ).rejects.toThrow("已存在同名领域");
   });
 });
 
@@ -262,6 +297,59 @@ describe("travel archive service", () => {
         .count(),
     ).toBe(0);
     await expect(service.deletePlace(place.id)).rejects.toThrow();
+  });
+
+  it("persists travel rating, hotels and parking with cleaning and half-star validation", async () => {
+    const database = await createDatabase();
+    const service = createTravelService(database);
+    const city = await service.createCity({ name: "杭州" });
+    const trip = await service.createTravel({
+      startDate: "2026-12-01",
+      endDate: "2026-12-03",
+      scope: "out-of-town",
+      cityIds: [city.id],
+      rating: 4.5,
+      hotelNames: [" 湖畔酒店 ", "", "湖畔酒店", "山间民宿"],
+      parking: " 酒店地下车库 ",
+      companionText: " 爸爸、妈妈、乐乐一家 ",
+      review: "值得再来",
+    });
+
+    expect(trip).toMatchObject({
+      rating: 4.5,
+      hotelNames: ["湖畔酒店", "山间民宿"],
+      parking: "酒店地下车库",
+      companionText: "爸爸、妈妈、乐乐一家",
+    });
+    await service.updateTravel(trip.id, {
+      rating: 3.5,
+      hotelNames: [" 新酒店 "],
+      parking: " ",
+      companionText: " 乐乐一家 ",
+    });
+    const updated = await service.getTravelDetails(trip.id);
+    expect(updated?.travel.rating).toBe(3.5);
+    expect(updated?.travel.hotelNames).toEqual(["新酒店"]);
+    expect(updated?.travel.parking).toBeUndefined();
+    const cityVisit = (await service.getCityDetail(city.id))?.visits[0];
+    expect(cityVisit).toMatchObject({
+      rating: 3.5,
+      hotelNames: ["新酒店"],
+      companionText: "乐乐一家",
+      review: "值得再来",
+    });
+
+    await expect(
+      service.createTravel({
+        startDate: "2026-12-01",
+        endDate: "2026-12-01",
+        scope: "out-of-town",
+        rating: 4.2,
+      }),
+    ).rejects.toThrow();
+    await expect(
+      service.updateTravel(trip.id, { rating: 5.5 }),
+    ).rejects.toThrow();
   });
 
   it("aggregates city footprints by distinct trip and keeps uniqueCityCount consistent", async () => {

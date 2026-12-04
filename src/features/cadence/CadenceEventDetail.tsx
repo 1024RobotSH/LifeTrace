@@ -32,7 +32,7 @@ type EventDetailProps = {
 /**
  * 屏 19 事件详情（I-04 G2）。
  * 结构：二级页头 → Hero（#8 结构 / 渐变随事件类型）→ 历史记录（#6 + #12/#13）→ 保存按钮（#19）。
- * 自动事件只读：不给「补记」与「今天完成」，改给停用/启用与（旅行事件）家庭成员选择。
+ * 自动事件只读：不给「补记」与「今天完成」，改给停用/启用。
  */
 export function CadenceEventDetail({
   eventId,
@@ -189,30 +189,6 @@ export function CadenceEventDetail({
 
         {isAutomatic ? (
           <>
-            {definition.automaticSource === "last-family-trip" && (
-              <label className="sel-row cadence-companion-select">
-                关联家庭成员
-                <select
-                  value={definition.companionId ?? ""}
-                  onChange={(changeEvent) =>
-                    void cadence.setDefinitionPatch(
-                      definition.id,
-                      { companionId: changeEvent.target.value || undefined },
-                      "关联成员设置已保存。",
-                    )
-                  }
-                >
-                  <option value="">未指定</option>
-                  {cadence.companions
-                    .filter((companion) => companion.relation === "family")
-                    .map((companion) => (
-                      <option key={companion.id} value={companion.id}>
-                        {companion.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-            )}
             <button
               type="button"
               className="secondary-button cadence-auto-toggle"

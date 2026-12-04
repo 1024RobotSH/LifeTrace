@@ -20,7 +20,7 @@ export const automaticLabels: Record<string, string> = {
   "last-movie": "按电影完成日期；缺少完成日期时使用开始日期",
   "last-book-completion": "按书籍行为完成日期",
   "last-knowledge-study": "按知识记录学习日期",
-  "last-family-trip": "按包含指定成员的旅行结束日期",
+  "last-family-trip": "按所有旅行记录的结束日期，无需指定同行人",
 };
 
 /** 图标浅底五档：只为换色，不承载业务语义（DESIGN §7.2 #42 同底同字） */

@@ -26,6 +26,7 @@ export type MediaWorkDraft = Pick<MediaWork, "name" | "type"> &
   Partial<
     Pick<
       MediaWork,
+      | "genre"
       | "authorOrDirector"
       | "year"
       | "coverAttachmentId"
@@ -306,7 +307,7 @@ export function createMediaService(database: LifeTraceDatabase) {
         mediaActivities.getAll(),
       ]);
       const rated = activities.filter(
-        (activity): activity is MediaActivity & { rating: 1 | 2 | 3 | 4 | 5 } =>
+        (activity): activity is MediaActivity & { rating: number } =>
           activity.rating !== undefined,
       );
       const ratingDistribution: MediaStatistics["ratingDistribution"] = {
@@ -318,9 +319,11 @@ export function createMediaService(database: LifeTraceDatabase) {
         unrated: activities.length - rated.length,
       };
       rated.forEach((activity) => {
-        ratingDistribution[
-          String(activity.rating) as "1" | "2" | "3" | "4" | "5"
-        ] += 1;
+        // 半星按就近整数归档展示；平均值仍用原始精度。
+        const bucket = String(
+          Math.min(5, Math.max(1, Math.round(activity.rating))),
+        ) as "1" | "2" | "3" | "4" | "5";
+        ratingDistribution[bucket] += 1;
       });
       const completed = activities.filter(
         (activity) => activity.status === "completed",

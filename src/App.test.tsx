@@ -81,7 +81,7 @@ describe("Phase 0 application shell", () => {
 
     const recentRecord = await screen.findByText("近期学习记录");
     const recentLink = recentRecord.closest("a");
-    expect(recentLink).toHaveTextContent("今天 · 专业知识");
+    expect(recentLink).toHaveTextContent("今天 · 阅读");
     expect(recentLink).toHaveAttribute(
       "href",
       `/archive?tab=knowledge&record=${record.id}`,
@@ -106,7 +106,7 @@ describe("Phase 0 application shell", () => {
       await screen.findByRole("heading", { name: "快捷记录" }),
     ).toBeInTheDocument();
     const shortcuts = document.querySelector(".home-shortcuts") as HTMLElement;
-    expect(within(shortcuts).getByRole("link", { name: /影音/ })).toHaveAttribute(
+    expect(within(shortcuts).getByRole("link", { name: /娱乐/ })).toHaveAttribute(
       "href",
       "/archive?tab=media",
     );
@@ -159,33 +159,21 @@ describe("Phase 0 application shell", () => {
     );
 
     await user.click(
-      await screen.findByRole("button", { name: "影音与阅读" }),
+      await screen.findByRole("button", { name: "娱乐" }),
     );
     await user.click(
-      await screen.findByRole("button", { name: "新增观看行为" }),
+      await screen.findByRole("button", { name: "新增娱乐记录" }),
     );
     await user.click(screen.getByRole("tab", { name: "📖 书籍" }));
     await user.click(
-      screen.getByRole("button", { name: /搜索或新建作品/ }),
+      screen.getByRole("button", { name: /从已有书中选择/ }),
     );
     const picker = await screen.findByRole("dialog", { name: "关联作品" });
     await user.click(
       within(picker).getByRole("button", { name: /UI progress book/ }),
     );
-    await user.click(screen.getByRole("button", { name: "⏳ 进行中" }));
-    await user.type(
-      screen.getByRole("textbox", { name: "阅读进度 📖" }),
-      "100%",
-    );
     await user.click(screen.getByRole("button", { name: "记好啦 ✨" }));
-    // I-09：进度确认改走 §7.2 dialog，点「标为已完成」而非原生 confirm。
-    expect(
-      await screen.findByRole("alertdialog", { name: "进度已达 100%" }),
-    ).toBeInTheDocument();
-    await user.click(
-      screen.getByRole("button", { name: "标为已完成" }),
-    );
-    await screen.findByText("✓ 记好啦！这一刻已收藏 ✨");
+    await screen.findByRole("status", { name: "✓ 记好啦！这一刻已收藏 ✨" });
     expect((await repositories.mediaActivities.getAll())[0]?.status).toBe(
       "completed",
     );
@@ -195,7 +183,7 @@ describe("Phase 0 application shell", () => {
       { timeout: 3000 },
     );
     await user.click(archiveBack);
-    await user.click(screen.getByRole("button", { name: "专业知识" }));
+    await user.click(screen.getByRole("button", { name: "阅读" }));
     expect(screen.getByRole("link", { name: "我的设置" })).toHaveAttribute(
       "href",
       "/profile",
@@ -203,8 +191,9 @@ describe("Phase 0 application shell", () => {
     await user.click(screen.getByRole("button", { name: "返回档案" }));
     await user.click(screen.getByRole("button", { name: "旅行足迹" }));
     expect(
-      screen.getByText("管理可复用的城市、景点和同行人"),
-    ).toBeInTheDocument();
+      screen.queryByText("管理可复用的城市、景点和同行人"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/旅程记录与编辑/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("link", { name: "我的" }));
     expect(
       await screen.findByRole("region", { name: "个人记录概览" }),

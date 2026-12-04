@@ -114,9 +114,9 @@ describe("I-05 年度域纯函数", () => {
     expect(goalHint(progress({ ratio: 1 }))).toBe("目标达成 🎉");
   });
 
-  it("年度统计卡只取完成影音与旅行次数，报告卡取四项", () => {
+  it("年度统计卡只取完成娱乐与旅行次数，报告卡取四项", () => {
     expect(buildAnnualStatCards(stats(2026))).toEqual([
-      { emoji: "🎬", num: 2, label: "完成影音" },
+      { emoji: "🎬", num: 2, label: "完成娱乐" },
       { emoji: "✈️", num: 3, label: "旅行次数" },
     ]);
     expect(buildReportStatCards(stats(2026)).map((card) => card.num)).toEqual([
@@ -131,8 +131,8 @@ describe("I-05 年度域纯函数", () => {
     ]);
     const overviews = buildYearOverviews(2026, map);
     expect(overviews.map((item) => item.year)).toEqual([2025, 2024, 2023]);
-    expect(overviews[0].summary).toBe("2 部影音 · 2 座城市 · 1 个目标");
-    expect(overviews[2].summary).toBe("0 部影音 · 0 座城市 · 0 个目标");
+    expect(overviews[0].summary).toBe("2 部娱乐 · 2 座城市 · 1 个目标");
+    expect(overviews[2].summary).toBe("0 部娱乐 · 0 座城市 · 0 个目标");
   });
 
   it("表单到领域输入：里程碑强制 manual，自动目标不存进度值", () => {
