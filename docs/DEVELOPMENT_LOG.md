@@ -277,3 +277,16 @@
 - **偏差**：D-29 屏 3 底部 `tip` 随 G2 落（「小惊喜」= 屏 10 庆祝，先挂提示是半个假承诺）；D-30 19/18/20 临时载体非设计稿版式；D-31 副标题保留（与计划一致，登记备查）。
 - **回滚**：G1 单独提交，可 `git revert`；禁止 `git checkout --` / `git reset --hard` / `git clean -fd`。
 - **停止点**：停在 **G1 验收点**，未进入 G2。
+
+### G2 · 屏 19 详情与屏 10 庆祝
+
+- **屏 19 重绘**：`.sub-header` → `.event-hero`（`--grad-cool` / `--shadow-cool` / 装饰圆，`lbl` + 38px 大数字 + 左右脚注）→ `.blk`「历史记录 / 共 N 次 ＋ 补记」→ `.timeline`（`.tl-item` + 20×20 `--mint` 圆点 + 编辑/删除）→ `.save-btn`（`--grad-warm-solid` / `--ink-deep` / `--r-md` / `padding:15px`）。自动事件换 `--grad-cover-mint`，省略周期脚注，改为来源口径 + 停用/启用 + 成员关联。
+- **屏 10 落地**：新增 `CelebrationOverlay`（`.celebrate` 径向渐变 / 🏆 / 完成啦！🎉 / 三项统计 / 太棒啦 ✨），2.6s 自动收起；`CelebrationBurst` 复用为落纸层。
+- **修复 F-12**：`CelebrationBurst` 的 5 个彩纸色仍是 I-00 删除的 `--color-*` 旧令牌，实际渲染透明 → 改 `--orange / --mint / --blue / --coral / --lemon`（这是 I-00 遗留、屏 10 才暴露的缺陷）。
+- **F-13 / F-14**：`.save-btn` 文案固定「✅ 今天完成」（忙碌只由 `disabled` 表达）；时间轴所有节点统一 ✓（原先首项 ✓、其余「·」像空节点）。
+- **数据层**：`recordToday` 回读最新 `CadenceEvent` 快照供庆祝层统计，屏 3 与 19 共用 `celebrate()`。
+- **四件套**：typecheck ✅ / lint ✅ / **15 文件 119 项测试** ✅（112 → 119，新增 7 项 Hero/时间轴用例；连跑 3 次全绿）/ build ✅。
+- **视觉验收**：12 张（19 有记录 / 无记录 / 自动事件 / 补记表单 / 庆祝层 × 双模式 + 补记后 + 停用态）；覆盖层与 TabBar 0px、横向溢出 0、庆祝层满屏 `z-index:60`。报告 `.screenshots/I04-G2-受控变化报告.md`。
+- **偏差**：D-32 删除入口迁往 20（G3 前空窗，已登记）；D-33 庆祝层用 `absolute`（`fixed` 会在桌面铺满窗口）；D-34 空态大数字降为 18px；D-35 时间轴同显照片缩略图（19 是照片唯一查看入口）；D-36 屏 3 tip 已落。
+- **回滚**：G2 单独提交，可 `git revert`。
+- **停止点**：停在 **G2 验收点**，未进入 G3。

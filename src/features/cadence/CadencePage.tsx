@@ -1,8 +1,13 @@
+import { useState } from "react";
 import { EmojiBadge } from "../../components/delight/EmojiBadge";
 import { DelightToast } from "../../components/delight/DelightToast";
 import { formatLocalDate } from "../../utils/date";
 import { CadenceEventDetail } from "./CadenceEventDetail";
 import { CadenceEventForm } from "./CadenceEventForm";
+import {
+  CelebrationOverlay,
+  type CelebrationPayload,
+} from "./CelebrationOverlay";
 import {
   buildEventChips,
   buildEventMeta,
@@ -15,12 +20,25 @@ import type { CadenceEvent } from "./cadence-service";
 /**
  * 屏 3 事件（Tab 主屏）。
  * I-04 D2：原「左列表 + 右详情」改为单列列表，详情迁入覆盖层 19；
- * 覆盖层与硬件返回键同步（D1），庆祝反馈在 G2 接入。
+ * 覆盖层与硬件返回键同步（D1），庆祝反馈用组件内状态（D3）。
  */
 export default function CadencePage() {
   const cadence = useCadenceData();
   const nav = useCadenceStack();
+  const [celebration, setCelebration] = useState<CelebrationPayload>();
   const today = formatLocalDate();
+
+  /** 记一次并弹庆祝；失败时不弹（错误由数据层给出） */
+  function celebrate(event: CadenceEvent) {
+    void cadence.recordToday(event).then((updated) => {
+      if (!updated) return;
+      setCelebration({
+        name: event.definition.name,
+        count: updated.occurrenceCount,
+        dueDate: updated.dueDate,
+      });
+    });
+  }
 
   const groups: Array<{
     title: string;
@@ -98,7 +116,7 @@ export default function CadencePage() {
                       onOpen={() =>
                         nav.push({ kind: "detail", id: event.definition.id })
                       }
-                      onDone={() => void cadence.recordToday(event)}
+                      onDone={() => celebrate(event)}
                     />
                   ))
                 ) : (
@@ -106,6 +124,7 @@ export default function CadencePage() {
                 )}
               </section>
             ))}
+            <p className="tip">点按「今天完成」有小惊喜哦 🎉</p>
           </div>
         )}
       </main>
@@ -116,6 +135,13 @@ export default function CadencePage() {
           cadence={cadence}
           onClose={nav.pop}
           onEdit={(id) => nav.push({ kind: "edit", id })}
+          onCelebrated={(updated) =>
+            setCelebration({
+              name: updated.definition.name,
+              count: updated.occurrenceCount,
+              dueDate: updated.dueDate,
+            })
+          }
         />
       )}
       {nav.top?.kind === "create" && (
@@ -131,6 +157,12 @@ export default function CadencePage() {
           definition={editing.definition}
           onClose={nav.pop}
           onSaved={nav.pop}
+        />
+      )}
+      {celebration && (
+        <CelebrationOverlay
+          {...celebration}
+          onDone={() => setCelebration(undefined)}
         />
       )}
     </>

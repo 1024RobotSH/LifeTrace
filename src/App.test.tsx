@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -178,9 +178,21 @@ describe("Phase 0 application shell", () => {
     );
     await user.click(screen.getByRole("button", { name: "保存事件" }));
     await user.click(await screen.findByRole("button", { name: "年度体检" }));
-    await user.click(await screen.findByRole("button", { name: "记录发生" }));
+    await user.click(await screen.findByRole("button", { name: "＋ 补记" }));
     await user.click(screen.getByRole("button", { name: "保存" }));
     expect(await screen.findByText("发生记录已记下。")).toBeInTheDocument();
+
+    // I-04 G2：详情底部「今天完成」→ 屏 10 庆祝层（组件内状态，2.6s 或点 CTA 收起）
+    const saveButton = await screen.findByRole("button", {
+      name: /今天完成/,
+    });
+    // 补记提交后的 reload 仍在进行，等按钮从 disabled 恢复再点
+    await waitFor(() => expect(saveButton).toBeEnabled());
+    await user.click(saveButton);
+    expect(await screen.findByText("完成啦！🎉")).toBeInTheDocument();
+    expect(screen.getByText("共完成")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "太棒啦 ✨" }));
+    expect(screen.queryByText("完成啦！🎉")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("link", { name: "年度" }));
     await user.click(await screen.findByRole("button", { name: "新增目标" }));
@@ -208,6 +220,7 @@ describe("Phase 0 application shell", () => {
     expect(
       await screen.findByText("记好啦 ✨！这一刻已经被好好收藏～"),
     ).toBeInTheDocument();
-    expect(await db.eventOccurrences.count()).toBe(2);
+    // 补记 1 次 + 详情「今天完成」1 次 + 总览「今天完成」1 次 = 3
+    expect(await db.eventOccurrences.count()).toBe(3);
   });
 });

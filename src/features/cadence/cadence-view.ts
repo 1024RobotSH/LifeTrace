@@ -49,6 +49,12 @@ export function iconTone(iconKey: string): IconTone {
   return toneByIcon[iconKey as EmojiKey] ?? "neutral";
 }
 
+/** "2026-11-08" → "2026.11.08"（时间轴日期）；非法/空值返回空串 */
+export function formatDottedDate(date?: string): string {
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return "";
+  return date.replaceAll("-", ".");
+}
+
 /** "2026-11-08" → "11月8日"；非法/空值返回空串 */
 export function formatMonthDay(date?: string): string {
   if (!date) return "";
@@ -110,4 +116,114 @@ export function buildEventChips(event: CadenceEvent): EventChip[] {
     return [{ label: "即将到期", tone: "lemon" }];
   }
   return [];
+}
+
+/** 屏 19 Hero 文案（DESIGN §7.2 #8 结构 / UI 稿屏 19 口径） */
+export type EventHero = {
+  /** 左上标签 */
+  label: string;
+  /** 大数字：「23」/「今天」/「还没有记录」 */
+  value: string;
+  /** 大数字后缀：「天前」；「今天」与空态为空串 */
+  unit: string;
+  /** 左下：「11月8日 · 共 12 次」 */
+  footLeft: string;
+  /** 右下：「每 30 天 · 还有 7 天」；自动事件与无周期事件为空串 */
+  footRight: string;
+  /** 自动事件的数据来源口径；独立事件为空串 */
+  note: string;
+};
+
+/**
+ * 屏 19 Hero：把「上次发生 / 距今天数 / 次数 / 周期 / 提醒」压成一份文案模型。
+ * - 自动事件不给周期文案（周期对自动事件无意义，D-②）
+ * - 逾期与即将到期只在独立事件且设有周期时出现
+ */
+export function buildEventHero(event: CadenceEvent, today: string): EventHero {
+  const note = event.isAutomatic
+    ? (automaticLabels[event.definition.automaticSource ?? ""] ?? "")
+    : "";
+  const last = event.lastOccurredDate;
+  if (!last) {
+    return {
+      label: "📅 上次发生",
+      value: "还没有记录",
+      unit: "",
+      footLeft: "",
+      footRight: "",
+      note,
+    };
+  }
+
+  const days = event.daysSince ?? differenceInLocalDays(last, today);
+  let footRight = "";
+  if (!event.isAutomatic && event.definition.period) {
+    footRight = formatPeriod(event.definition.period);
+    if (event.reminder.kind === "overdue") {
+      footRight += ` · 逾期 ${event.reminder.overdueDays} 天`;
+    } else if (event.reminder.kind === "due-soon") {
+      footRight += ` · 还有 ${event.reminder.daysUntilDue} 天`;
+    }
+  }
+
+  return {
+    label: "📅 上次发生",
+    value: days <= 0 ? "今天" : String(days),
+    unit: days <= 0 ? "" : "天前",
+    footLeft: `${formatMonthDay(last)} · 共 ${event.occurrenceCount} 次`,
+    footRight,
+    note,
+  };
+}
+
+/** 屏 19 时间轴节点文案 */
+export type TimelineItem = {
+  id: string;
+  /** 「2026.11.08 · 洗车」 */
+  title: string;
+  /** 「距今 23 天 · 常规保养 · 同行 小林 · 2 张照片」 */
+  meta: string;
+  /** 需要渲染缩略图的附件 id（空数组表示只有文字） */
+  attachmentIds: string[];
+};
+
+/**
+ * 屏 19 时间轴：只做文案拼装，排序沿用服务层（日期倒序）。
+ * 0 天说「今天」，避免出现「距今 0 天」。
+ */
+export function buildTimeline(
+  occurrences: Array<{
+    id: string;
+    occurrenceDate: string;
+    notes?: string;
+    attachmentIds: string[];
+    companionIds: string[];
+  }>,
+  options: {
+    name: string;
+    today: string;
+    companionNames: Record<string, string>;
+  },
+): TimelineItem[] {
+  return occurrences.map((occurrence) => {
+    const days = Math.max(
+      0,
+      differenceInLocalDays(occurrence.occurrenceDate, options.today),
+    );
+    const parts = [days === 0 ? "今天" : `距今 ${days} 天`];
+    if (occurrence.notes) parts.push(occurrence.notes);
+    const names = occurrence.companionIds
+      .map((id) => options.companionNames[id])
+      .filter((name): name is string => Boolean(name));
+    if (names.length) parts.push(`同行 ${names.join("、")}`);
+    if (occurrence.attachmentIds.length) {
+      parts.push(`${occurrence.attachmentIds.length} 张照片`);
+    }
+    return {
+      id: occurrence.id,
+      title: `${formatDottedDate(occurrence.occurrenceDate)} · ${options.name}`,
+      meta: parts.join(" · "),
+      attachmentIds: occurrence.attachmentIds,
+    };
+  });
 }

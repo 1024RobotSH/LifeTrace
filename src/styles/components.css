@@ -37,3 +37,114 @@
   background: var(--lemon-l);
   color: var(--lemon-ink);
 }
+
+/* §7.2 #19 保存按钮：--grad-warm-solid 底 / --ink-deep 字 / --r-md / padding 15px / fs-14 fw-bold */
+.save-btn {
+  display: block;
+  width: calc(100% - (var(--gutter) * 2));
+  margin: 6px var(--gutter);
+  border: 0;
+  border-radius: var(--r-md);
+  padding: 15px;
+  background: var(--grad-warm-solid);
+  /* §2.1 铁律 1：明快底上文字只能用 --ink-deep */
+  color: var(--ink-deep);
+  box-shadow: var(--shadow-brand);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  text-align: center;
+  cursor: pointer;
+}
+
+.save-btn:active {
+  transform: scale(0.98);
+}
+
+.save-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* §7.2 #14 庆祝页：全屏 flex 居中 + 柠檬径向渐变；奖杯 / 标题 / 说明 / 三项统计 */
+.celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 var(--gutter);
+  background: radial-gradient(
+    circle at 50% 35%,
+    var(--lemon-l),
+    var(--canvas) 70%
+  );
+  text-align: center;
+}
+
+.celebrate .confetti {
+  position: absolute;
+  font-size: var(--fs-18);
+  opacity: 0.9;
+  animation: lifetrace-sparkle var(--dur-celebrate) ease-out both;
+}
+
+.celebrate .trophy {
+  margin-bottom: 12px;
+  font-size: var(--fs-art-2xl);
+  line-height: 1;
+  filter: drop-shadow(var(--shadow-trophy));
+}
+
+.celebrate h3 {
+  margin: 0;
+  color: var(--orange-ink);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-extra);
+}
+
+.celebrate p {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+  line-height: 1.7;
+}
+
+.celebrate .stats {
+  display: flex;
+  gap: 26px;
+  margin-top: 26px;
+}
+
+.celebrate .stats div {
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+}
+
+.celebrate .stats b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+  font-size: var(--fs-21);
+  font-weight: var(--fw-extra);
+}
+
+.celebrate-cta {
+  margin-top: 34px;
+  border: 0;
+  border-radius: var(--r-pill);
+  padding: 12px 30px;
+  background: var(--orange);
+  /* §2.1 铁律 1 */
+  color: var(--ink-deep);
+  box-shadow: var(--shadow-brand);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+
+.celebrate-cta:active {
+  transform: scale(0.96);
+}

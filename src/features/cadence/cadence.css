@@ -184,3 +184,226 @@
 .cadence-overlay .phase3-form {
   margin: 12px var(--gutter);
 }
+
+/* ---------- 屏 19：Hero（结构取 §7.2 #8，渐变与阴影随事件类型） ---------- */
+.event-hero {
+  position: relative;
+  overflow: hidden;
+  margin: 14px var(--gutter) 0;
+  border-radius: var(--r-lg);
+  padding: 18px;
+  background: var(--grad-cool);
+  box-shadow: var(--shadow-cool);
+  /* §2.1 铁律 1：明快底上文字只能用 --ink-deep */
+  color: var(--ink-deep);
+}
+
+.event-hero::after {
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 120px;
+  height: 120px;
+  border-radius: var(--r-circle);
+  background: var(--on-primary-12);
+  content: "";
+}
+
+/* 自动事件换薄荷渐变，来源是档案记录而非手动节奏 */
+.event-hero-auto {
+  background: var(--grad-cover-mint);
+}
+
+.event-hero .lbl {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-13);
+  opacity: 0.92;
+}
+
+.event-hero .pct {
+  position: relative;
+  margin: 6px 0 10px;
+  font-size: var(--fs-38);
+  font-weight: var(--fw-extra);
+  line-height: 1;
+}
+
+.event-hero .pct small {
+  font-size: var(--fs-16);
+  font-weight: var(--fw-semi);
+}
+
+.event-hero .foot {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+  margin: 8px 0 0;
+  font-size: var(--fs-12);
+  opacity: 0.9;
+}
+
+.event-hero .hero-note {
+  position: relative;
+  margin: 6px 0 0;
+  font-size: var(--fs-11);
+  opacity: 0.82;
+}
+
+/* 空态：没有记录时大数字换成一句话，避免 38px 的「还没有记录」撑破卡片 */
+.event-hero-empty .pct {
+  margin: 8px 0 0;
+  font-size: var(--fs-18);
+  font-weight: var(--fw-bold);
+}
+
+/* 屏 19：区块头右侧的「共 N 次 + 补记」 */
+.blk-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: var(--fw-semi);
+}
+
+.blk-actions .blk-more {
+  font-weight: var(--fw-bold);
+}
+
+.blk-actions .blk-more:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 屏 19：补记表单（§7.1 输入框 + §7.2 #20 容器口径） */
+.occurrence-form {
+  margin: 0 var(--gutter) 4px;
+  border-radius: var(--r-md);
+  padding: 14px;
+  background: var(--canvas);
+}
+
+.occurrence-form-title {
+  margin: 0 0 10px;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+}
+
+.occ-field {
+  display: block;
+  margin: 0 0 12px;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+}
+
+.occ-field input[type="date"],
+.occ-field textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: 400;
+}
+
+.occ-companions {
+  border: 0;
+  padding: 0;
+}
+
+.occ-companions legend {
+  padding: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+}
+
+.occ-companion-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-xs) var(--sp-md);
+  margin-top: 6px;
+}
+
+.occ-companion-list label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-size: var(--fs-12);
+  font-weight: 400;
+}
+
+.occ-label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.occ-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-md);
+}
+
+.occ-actions .primary-button {
+  margin-top: 0;
+}
+
+/* 屏 19：时间轴项内动作 */
+.tl-actions {
+  display: flex;
+  gap: var(--sp-md);
+  margin-top: 4px;
+}
+
+.tl-action {
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+}
+
+.tl-action.danger {
+  color: var(--coral-ink);
+}
+
+/* 屏 19：自动事件的成员关联与启停 */
+.cadence-companion-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-md);
+  margin: 14px var(--gutter) 0;
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+}
+
+.cadence-companion-select select {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 9px 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-13);
+}
+
+.cadence-auto-toggle {
+  display: block;
+  width: calc(100% - (var(--gutter) * 2));
+  margin: 14px var(--gutter) 0;
+}

@@ -1,11 +1,11 @@
 import { useEffect, useMemo } from "react";
 
 const CONFETTI_COLORS = [
-  "--color-primary",
-  "--color-mint",
-  "--color-blue",
-  "--color-coral",
-  "--color-lemon",
+  "--orange",
+  "--mint",
+  "--blue",
+  "--coral",
+  "--lemon",
 ] as const;
 
 type CelebrationBurstProps = {

@@ -3,7 +3,10 @@ import type { EventDefinition } from "../../db/models";
 import type { CadenceEvent } from "./cadence-service";
 import {
   buildEventChips,
+  buildEventHero,
   buildEventMeta,
+  buildTimeline,
+  formatDottedDate,
   formatMonthDay,
   formatPeriod,
   iconTone,
@@ -100,5 +103,135 @@ describe("cadence-view：屏 3 文案与状态映射（I-04 §5 G1）", () => {
     expect(iconTone("checkup")).toBe("coral");
     expect(iconTone("maintenance")).toBe("neutral");
     expect(iconTone("unknown-icon")).toBe("neutral");
+  });
+});
+
+describe("cadence-view：屏 19 Hero 与时间轴（I-04 §5 G2）", () => {
+  it("buildEventHero：有记录给「23 天前」+ 日期次数 + 周期提醒", () => {
+    expect(
+      buildEventHero(
+        event({
+          lastOccurredDate: "2026-11-11",
+          occurrenceCount: 12,
+          definition: definition({ period: { unit: "days", value: 30 } }),
+          reminder: { kind: "due-soon", daysUntilDue: 7 },
+        }),
+        "2026-12-04",
+      ),
+    ).toEqual({
+      label: "📅 上次发生",
+      value: "23",
+      unit: "天前",
+      footLeft: "11月11日 · 共 12 次",
+      footRight: "每 30 天 · 还有 7 天",
+      note: "",
+    });
+  });
+
+  it("buildEventHero：今天发生说「今天」，逾期给逾期天数", () => {
+    const hero = buildEventHero(
+      event({
+        lastOccurredDate: "2026-12-04",
+        daysSince: 0,
+        definition: definition({ period: { unit: "days", value: 14 } }),
+        reminder: { kind: "overdue", overdueDays: 3 },
+      }),
+      "2026-12-04",
+    );
+    expect(hero.value).toBe("今天");
+    expect(hero.unit).toBe("");
+    expect(hero.footRight).toBe("每 14 天 · 逾期 3 天");
+  });
+
+  it("buildEventHero：自动事件不给周期文案，只给来源口径", () => {
+    const hero = buildEventHero(
+      event({
+        isAutomatic: true,
+        lastOccurredDate: "2026-11-30",
+        definition: definition({
+          kind: "automatic",
+          automaticSource: "last-movie",
+        }),
+        reminder: { kind: "due-soon", daysUntilDue: 2 },
+      }),
+      "2026-12-04",
+    );
+    expect(hero.footRight).toBe("");
+    expect(hero.note).toBe("按电影完成日期；缺少完成日期时使用开始日期");
+  });
+
+  it("buildEventHero：无记录走空态，不显示日期与周期", () => {
+    const hero = buildEventHero(
+      event({
+        lastOccurredDate: undefined,
+        definition: definition({ period: { unit: "days", value: 30 } }),
+      }),
+      "2026-12-04",
+    );
+    expect(hero.value).toBe("还没有记录");
+    expect(hero.footLeft).toBe("");
+    expect(hero.footRight).toBe("");
+  });
+
+  it("formatDottedDate 只转换合法日期", () => {
+    expect(formatDottedDate("2026-11-08")).toBe("2026.11.08");
+    expect(formatDottedDate("2026-11")).toBe("");
+    expect(formatDottedDate(undefined)).toBe("");
+  });
+
+  it("buildTimeline：标题带日期与事件名，副文案拼备注/同行/照片张数", () => {
+    expect(
+      buildTimeline(
+        [
+          {
+            id: "o1",
+            occurrenceDate: "2026-12-04",
+            notes: "常规保养",
+            attachmentIds: ["a1", "a2"],
+            companionIds: ["c1", "c2"],
+          },
+          {
+            id: "o2",
+            occurrenceDate: "2026-11-08",
+            notes: "",
+            attachmentIds: [],
+            companionIds: [],
+          },
+        ],
+        {
+          name: "洗车",
+          today: "2026-12-04",
+          companionNames: { c1: "小林", c2: "阿岚" },
+        },
+      ),
+    ).toEqual([
+      {
+        id: "o1",
+        title: "2026.12.04 · 洗车",
+        meta: "今天 · 常规保养 · 同行 小林、阿岚 · 2 张照片",
+        attachmentIds: ["a1", "a2"],
+      },
+      {
+        id: "o2",
+        title: "2026.11.08 · 洗车",
+        meta: "距今 26 天",
+        attachmentIds: [],
+      },
+    ]);
+  });
+
+  it("buildTimeline：同行人缺失时丢掉该段，不出现空括号", () => {
+    const [item] = buildTimeline(
+      [
+        {
+          id: "o1",
+          occurrenceDate: "2026-12-01",
+          attachmentIds: [],
+          companionIds: ["missing"],
+        },
+      ],
+      { name: "体检", today: "2026-12-04", companionNames: {} },
+    );
+    expect(item.meta).toBe("距今 3 天");
   });
 });

@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { EmojiBadge } from "../../components/delight/EmojiBadge";
 import type { EventOccurrence } from "../../db/models";
-import { emotionalCopy } from "../../emotion";
 import { formatLocalDate } from "../../utils/date";
 import { createCadenceService, type CadenceEvent } from "./cadence-service";
 import { db } from "../../db/database";
@@ -10,11 +9,7 @@ import {
   AttachmentGallery,
 } from "../attachments/AttachmentField";
 import type { CadenceData } from "./useCadenceData";
-import {
-  automaticLabels,
-  buildEventMeta,
-  formatPeriod,
-} from "./cadence-view";
+import { buildEventHero, buildTimeline } from "./cadence-view";
 
 const service = createCadenceService(db);
 
@@ -23,22 +18,28 @@ type EventDetailProps = {
   cadence: CadenceData;
   onClose: () => void;
   onEdit: (id: string) => void;
+  /** 「今天完成」成功后交给页层弹庆祝（D3：庆祝层用组件内状态） */
+  onCelebrated: (event: CadenceEvent) => void;
 };
 
 /**
- * 屏 19 事件详情（I-04 G1：先承接原侧栏详情，G2 按 DESIGN §7.2 #8/#12 重绘）。
+ * 屏 19 事件详情（I-04 G2）。
+ * 结构：二级页头 → Hero（#8 结构 / 渐变随事件类型）→ 历史记录（#6 + #12/#13）→ 保存按钮（#19）。
+ * 自动事件只读：不给「补记」与「今天完成」，改给停用/启用与（旅行事件）家庭成员选择。
  */
 export function CadenceEventDetail({
   eventId,
   cadence,
   onClose,
   onEdit,
+  onCelebrated,
 }: EventDetailProps) {
   const [event, setEvent] = useState<CadenceEvent>();
   const [occurrences, setOccurrences] = useState<EventOccurrence[]>([]);
   const [editingOccurrence, setEditingOccurrence] = useState<EventOccurrence>();
   const [showOccurrenceForm, setShowOccurrenceForm] = useState(false);
   const [missing, setMissing] = useState(false);
+  const today = formatLocalDate();
 
   const load = useCallback(async () => {
     const detail = await service.getEventDetail(eventId);
@@ -57,13 +58,21 @@ export function CadenceEventDetail({
     // cadence.events 变化（新增/编辑/今天完成）时同步刷新详情
   }, [load, cadence.events]);
 
+  const companionNames = useMemo(
+    () =>
+      Object.fromEntries(
+        cadence.companions.map((companion) => [companion.id, companion.name]),
+      ),
+    [cadence.companions],
+  );
+
   async function submitOccurrence(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault();
     const data = new FormData(formEvent.currentTarget);
     const ok = await cadence.saveOccurrence(
       eventId,
       {
-        occurrenceDate: String(data.get("occurrenceDate") ?? formatLocalDate()),
+        occurrenceDate: String(data.get("occurrenceDate") ?? today),
         notes: String(data.get("notes") ?? ""),
         companionIds: data.getAll("companionIds").map(String),
         attachmentIds: data.getAll("attachmentIds").map(String),
@@ -109,6 +118,12 @@ export function CadenceEventDetail({
 
   const { definition } = event;
   const isAutomatic = event.isAutomatic;
+  const hero = buildEventHero(event, today);
+  const timeline = buildTimeline(occurrences, {
+    name: definition.name,
+    today,
+    companionNames,
+  });
 
   return (
     <div
@@ -134,242 +149,238 @@ export function CadenceEventDetail({
         </button>
       </div>
 
-      <div className="cadence-detail">
-        <p className="phase3-help">
-          {isAutomatic ? "自动关联事件" : "独立事件"} ·{" "}
-          {definition.category || "未分类"}
+      <section
+        className={[
+          "event-hero",
+          isAutomatic ? "event-hero-auto" : "",
+          event.lastOccurredDate ? "" : "event-hero-empty",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        aria-label="上次发生"
+      >
+        <p className="lbl">{hero.label}</p>
+        <p className="pct">
+          {hero.value}
+          {hero.unit && <small>{hero.unit}</small>}
         </p>
-        <p className="phase3-help">
-          {isAutomatic
-            ? (automaticLabels[definition.automaticSource ?? ""] ??
-              "从已有记录自动统计")
-            : buildEventMeta(event, formatLocalDate())}
-        </p>
-        {definition.period && (
-          <p className="phase3-help">周期：{formatPeriod(definition.period)}</p>
-        )}
-
-        {definition.automaticSource === "last-family-trip" && (
-          <label className="phase3-setting-field">
-            关联家庭成员
-            <select
-              value={definition.companionId ?? ""}
-              onChange={(changeEvent) =>
-                void cadence.setDefinitionPatch(
-                  definition.id,
-                  { companionId: changeEvent.target.value || undefined },
-                  "关联成员设置已保存。",
-                )
-              }
-            >
-              <option value="">选择成员</option>
-              {cadence.companions
-                .filter((companion) => companion.relation === "family")
-                .map((companion) => (
-                  <option key={companion.id} value={companion.id}>
-                    {companion.name}
-                  </option>
-                ))}
-            </select>
-          </label>
-        )}
-
-        <div className="cadence-stat-row">
-          <div>
-            <strong>{event.lastOccurredDate ?? "—"}</strong>
-            <span>上次发生</span>
-          </div>
-          <div>
-            <strong>{event.daysSince ?? "—"}</strong>
-            <span>距今（天）</span>
-          </div>
-          <div>
-            <strong>{event.occurrenceCount}</strong>
-            <span>{isAutomatic ? "关联记录数" : "历史次数"}</span>
-          </div>
-        </div>
-        {event.reminder.kind === "due-soon" && (
-          <p className="cadence-reminder due">{emotionalCopy.eventDueSoon}</p>
-        )}
-        {event.reminder.kind === "overdue" && (
-          <p className="cadence-reminder overdue">
-            {emotionalCopy.eventOverdue.replace(
-              "X",
-              String(event.reminder.overdueDays),
-            )}
+        {(hero.footLeft || hero.footRight) && (
+          <p className="foot">
+            <span>{hero.footLeft}</span>
+            <span>{hero.footRight}</span>
           </p>
         )}
-        {event.dueDate && (
-          <p className="phase3-help">下次目标日期：{event.dueDate}</p>
-        )}
+        {hero.note && <p className="hero-note">{hero.note}</p>}
+      </section>
 
-        <div className="phase3-actions">
-          {!isAutomatic && definition.enabled && (
-            <button
-              className="primary-button"
-              type="button"
-              onClick={() => {
-                setEditingOccurrence(undefined);
-                setShowOccurrenceForm((value) => !value);
-              }}
-            >
-              记录发生
-            </button>
-          )}
-          {isAutomatic && (
-            <button
-              className="secondary-button"
-              type="button"
-              disabled={cadence.busy}
-              onClick={() =>
-                void cadence.setDefinitionPatch(
-                  definition.id,
-                  { enabled: !definition.enabled },
-                  definition.enabled ? "自动事件已停用。" : "自动事件已启用。",
-                )
-              }
-            >
-              {definition.enabled ? "停用自动事件" : "启用自动事件"}
-            </button>
-          )}
-          {!isAutomatic && (
-            <button
-              className="text-button danger"
-              type="button"
-              onClick={() => {
-                if (
-                  window.confirm(`删除事件「${definition.name}」及其历史记录？`)
-                ) {
-                  void cadence
-                    .deleteEvent(definition.id)
-                    .then((ok) => ok && onClose());
+      {isAutomatic ? (
+        <>
+          {definition.automaticSource === "last-family-trip" && (
+            <label className="sel-row cadence-companion-select">
+              关联家庭成员
+              <select
+                value={definition.companionId ?? ""}
+                onChange={(changeEvent) =>
+                  void cadence.setDefinitionPatch(
+                    definition.id,
+                    { companionId: changeEvent.target.value || undefined },
+                    "关联成员设置已保存。",
+                  )
                 }
-              }}
-            >
-              删除事件
-            </button>
-          )}
-        </div>
-
-        {showOccurrenceForm && !isAutomatic && (
-          <form
-            className="phase3-form"
-            onSubmit={(formEvent) => void submitOccurrence(formEvent)}
-          >
-            <h3>{editingOccurrence ? "编辑发生记录" : "记录一次发生"}</h3>
-            <label>
-              发生日期
-              <input
-                name="occurrenceDate"
-                type="date"
-                required
-                defaultValue={
-                  editingOccurrence?.occurrenceDate ?? formatLocalDate()
-                }
-              />
-            </label>
-            <label>
-              备注
-              <textarea
-                name="notes"
-                rows={2}
-                defaultValue={editingOccurrence?.notes}
-              />
-            </label>
-            <fieldset>
-              <legend>关联人员（可选）</legend>
-              <div className="phase3-checkbox-list">
-                {cadence.companions.map((companion) => (
-                  <label key={companion.id}>
-                    <input
-                      type="checkbox"
-                      name="companionIds"
-                      value={companion.id}
-                      defaultChecked={editingOccurrence?.companionIds.includes(
-                        companion.id,
-                      )}
-                    />
-                    {companion.name}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <div className="phase3-setting-field">
-              <span>事件照片</span>
-              <AttachmentField
-                key={editingOccurrence?.id ?? "new-occurrence"}
-                initialIds={editingOccurrence?.attachmentIds}
-                purpose="event"
-              />
-            </div>
-            <div className="phase3-actions">
-              <button
-                className="primary-button"
-                type="submit"
-                disabled={cadence.busy}
               >
-                保存
-              </button>
+                <option value="">未指定</option>
+                {cadence.companions
+                  .filter((companion) => companion.relation === "family")
+                  .map((companion) => (
+                    <option key={companion.id} value={companion.id}>
+                      {companion.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
+          <button
+            type="button"
+            className="secondary-button cadence-auto-toggle"
+            disabled={cadence.busy}
+            onClick={() =>
+              void cadence.setDefinitionPatch(
+                definition.id,
+                { enabled: !definition.enabled },
+                definition.enabled ? "自动事件已停用。" : "自动事件已启用。",
+              )
+            }
+          >
+            {definition.enabled ? "停用这个自动事件" : "启用这个自动事件"}
+          </button>
+          <p className="tip">
+            自动事件由档案记录自动统计，不在这里手动补记。
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="blk">
+            <span>历史记录 📜</span>
+            <span className="blk-actions">
+              <span>共 {event.occurrenceCount} 次</span>
               <button
-                className="secondary-button"
                 type="button"
+                className="blk-more"
+                disabled={!definition.enabled}
                 onClick={() => {
-                  setShowOccurrenceForm(false);
                   setEditingOccurrence(undefined);
+                  setShowOccurrenceForm((value) => !value);
                 }}
               >
-                取消
+                ＋ 补记
               </button>
-            </div>
-          </form>
-        )}
+            </span>
+          </div>
 
-        {!isAutomatic && (
-          <section className="occurrence-history">
-            <h3>历史记录</h3>
-            {occurrences.length ? (
-              occurrences.map((occurrence) => (
-                <article key={occurrence.id} className="occurrence-row">
-                  <div>
-                    <strong>{occurrence.occurrenceDate}</strong>
-                    {occurrence.notes && <p>{occurrence.notes}</p>}
-                    <AttachmentGallery ids={occurrence.attachmentIds} />
-                  </div>
-                  <div className="phase3-actions compact">
-                    <button
-                      type="button"
-                      className="text-button"
-                      onClick={() => {
-                        setEditingOccurrence(occurrence);
-                        setShowOccurrenceForm(true);
-                      }}
-                    >
-                      编辑
-                    </button>
-                    <button
-                      type="button"
-                      className="text-button danger"
-                      onClick={() => {
-                        if (window.confirm("删除这条发生记录？")) {
-                          void cadence
-                            .deleteOccurrence(occurrence.id)
-                            .then((ok) => ok && load());
-                        }
-                      }}
-                    >
-                      删除
-                    </button>
-                  </div>
-                </article>
-              ))
-            ) : (
-              <p className="phase3-help">
-                还没有发生记录，想起来时再补记也可以。
+          {showOccurrenceForm && (
+            <form
+              className="occurrence-form"
+              onSubmit={(formEvent) => void submitOccurrence(formEvent)}
+            >
+              <p className="occurrence-form-title">
+                {editingOccurrence ? "编辑发生记录" : "补记一次发生"}
               </p>
-            )}
-          </section>
-        )}
-      </div>
+              <label className="occ-field">
+                发生日期
+                <input
+                  name="occurrenceDate"
+                  type="date"
+                  required
+                  defaultValue={editingOccurrence?.occurrenceDate ?? today}
+                />
+              </label>
+              <label className="occ-field">
+                备注
+                <textarea
+                  name="notes"
+                  rows={2}
+                  placeholder="做了什么、和谁一起"
+                  defaultValue={editingOccurrence?.notes}
+                />
+              </label>
+              {cadence.companions.length > 0 && (
+                <fieldset className="occ-field occ-companions">
+                  <legend>同行（可选）</legend>
+                  <div className="occ-companion-list">
+                    {cadence.companions.map((companion) => (
+                      <label key={companion.id}>
+                        <input
+                          type="checkbox"
+                          name="companionIds"
+                          value={companion.id}
+                          defaultChecked={editingOccurrence?.companionIds.includes(
+                            companion.id,
+                          )}
+                        />
+                        {companion.name}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              <div className="occ-field">
+                <span className="occ-label">照片</span>
+                <AttachmentField
+                  key={editingOccurrence?.id ?? "new-occurrence"}
+                  initialIds={editingOccurrence?.attachmentIds}
+                  purpose="event"
+                />
+              </div>
+              <div className="occ-actions">
+                <button
+                  className="primary-button"
+                  type="submit"
+                  disabled={cadence.busy}
+                >
+                  保存
+                </button>
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={() => {
+                    setShowOccurrenceForm(false);
+                    setEditingOccurrence(undefined);
+                  }}
+                >
+                  取消
+                </button>
+              </div>
+            </form>
+          )}
+
+          {timeline.length ? (
+            <div className="timeline">
+              {timeline.map((item) => (
+                <div className="tl-item" key={item.id}>
+                  <span className="tl-dot" aria-hidden="true">
+                    ✓
+                  </span>
+                  <div className="tl-content">
+                    <p className="tl-title">{item.title}</p>
+                    <p className="tl-meta">{item.meta}</p>
+                    {item.attachmentIds.length > 0 && (
+                      <AttachmentGallery ids={item.attachmentIds} />
+                    )}
+                    <div className="tl-actions">
+                      <button
+                        type="button"
+                        className="tl-action"
+                        onClick={() => {
+                          const target = occurrences.find(
+                            (occurrence) => occurrence.id === item.id,
+                          );
+                          if (!target) return;
+                          setEditingOccurrence(target);
+                          setShowOccurrenceForm(true);
+                        }}
+                      >
+                        编辑
+                      </button>
+                      <button
+                        type="button"
+                        className="tl-action danger"
+                        onClick={() => {
+                          if (window.confirm("删除这条发生记录？")) {
+                            void cadence
+                              .deleteOccurrence(item.id)
+                              .then((ok) => ok && load());
+                          }
+                        }}
+                      >
+                        删除
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="tip">还没有发生记录，想起来时再补记也可以。</p>
+          )}
+
+          {definition.enabled ? (
+            <button
+              type="button"
+              className="save-btn"
+              disabled={cadence.busy}
+              onClick={() =>
+                void cadence.recordToday(event).then((updated) => {
+                  if (updated) onCelebrated(updated);
+                })
+              }
+            >
+              ✅ 今天完成
+            </button>
+          ) : (
+            <p className="tip">事件已停用，启用后可继续记录。</p>
+          )}
+        </>
+      )}
     </div>
   );
 }

@@ -76,16 +76,19 @@ export function useCadenceData() {
     [reload],
   );
 
+  /** 记一次「今天完成」；成功时回读最新事件快照，供庆祝层展示次数与下次提醒 */
   const recordToday = useCallback(
-    (event: CadenceEvent) =>
-      perform(
+    async (event: CadenceEvent): Promise<CadenceEvent | undefined> => {
+      const ok = await perform(
         () =>
           service.createOccurrence({
             eventDefinitionId: event.definition.id,
             occurrenceDate: formatLocalDate(),
           }),
         "发生记录已记下。",
-      ),
+      );
+      return ok ? service.getEvent(event.definition.id) : undefined;
+    },
     [perform],
   );
 
