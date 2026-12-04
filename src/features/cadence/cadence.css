@@ -181,10 +181,6 @@
   margin: 12px var(--gutter);
 }
 
-.cadence-overlay .phase3-form {
-  margin: 12px var(--gutter);
-}
-
 /* ---------- 屏 19：Hero（结构取 §7.2 #8，渐变与阴影随事件类型） ---------- */
 .event-hero {
   position: relative;

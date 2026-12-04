@@ -176,7 +176,7 @@ describe("Phase 0 application shell", () => {
       screen.getByRole("textbox", { name: "事件名称" }),
       "年度体检",
     );
-    await user.click(screen.getByRole("button", { name: "保存事件" }));
+    await user.click(screen.getByRole("button", { name: /保存事件/ }));
     await user.click(await screen.findByRole("button", { name: "年度体检" }));
     await user.click(await screen.findByRole("button", { name: "＋ 补记" }));
     await user.click(screen.getByRole("button", { name: "保存" }));

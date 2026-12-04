@@ -290,3 +290,16 @@
 - **偏差**：D-32 删除入口迁往 20（G3 前空窗，已登记）；D-33 庆祝层用 `absolute`（`fixed` 会在桌面铺满窗口）；D-34 空态大数字降为 18px；D-35 时间轴同显照片缩略图（19 是照片唯一查看入口）；D-36 屏 3 tip 已落。
 - **回滚**：G2 单独提交，可 `git revert`。
 - **停止点**：停在 **G2 验收点**，未进入 G3。
+
+### G3 · 屏 18 新建与屏 20 编辑表单
+
+- **表单重绘**：`CadenceEventForm` 由 `phase3-form` 卡片式改为 §7.2 #39 `.sheet-head` + #20 `.form` + #18 `.field` + #19 `.save-btn`；关闭键 34×34 circle，标题 18px `--fw-extra`，新建态带副标题。
+- **字段**：图标从 `<select>` 换成 9 枚 `.icon-pick`（46×46 / 选中 `--orange` + `--ink-deep`）；周期与阈值用 `.sel-row`；首页展示/启用用 §7.2 #23 `.switch`（44×25）；提示「仅应用内提醒，第一阶段不申请系统通知 🔔」。
+- **双模差异**：20 追加 #16 `.warn-box`「修改周期只影响后续提醒计算，已有历史记录保持不变。」和 #28 `.danger-btn`「🗑️ 删除这个事件」；自动事件全字段只读、不渲染删除入口、保存走 `setDefinitionPatch({enabled})`。
+- **删除入口预埋**：`CadencePage` 从整个栈找 `edit` 视图，`delete` 叠在 20 上时 20 保持可见，为 G4 的 `.dialog` 预留承载；G3 期间点击不删数据（D-32 延续）。
+- **清理**：移除设计稿中不存在的「取消」按钮（原本滚到底才可见），删除 `cadence.css` 已无消费端的 `.cadence-overlay .phase3-form` 规则。
+- **四件套**：typecheck ✅ / lint ✅ / **16 文件 124 项测试** ✅（119 → 124，新增 `CadenceEventForm.test.tsx` 5 项）/ build ✅。
+- **视觉验收**：8 张（18 / 20 / 20 滚到底 / 20 自动事件 × 双模式）；覆盖层与 TabBar 0px、横向溢出 0、滚到底两按钮距 TabBar 54px。报告 `.screenshots/I04-G3-受控变化报告.md`。
+- **偏差**：D-32 延续；D-37 `.warn-box` 复用 archive.css 既有实现；D-38 `.icon-pick` 46×46 取设计稿屏 18。
+- **回滚**：G3 单独提交，可 `git revert`。
+- **停止点**：停在 **G3 验收点**，未进入 G4。

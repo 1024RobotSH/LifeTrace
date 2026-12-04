@@ -57,10 +57,16 @@ export default function CadencePage() {
     },
   ];
 
-  const editId = nav.top?.kind === "edit" ? nav.top.id : undefined;
-  const editing = editId
-    ? cadence.events.find((event) => event.definition.id === editId)
-    : undefined;
+  // 屏 21 叠在 20 之上时，20 仍需留在栈底保持可见（G4 的 dialog 盖在其上）
+  const editView = [...nav.stack].reverse().find((view) => view.kind === "edit");
+  const editing =
+    editView?.kind === "edit"
+      ? cadence.events.find((event) => event.definition.id === editView.id)
+      : undefined;
+  const formVisible =
+    nav.top?.kind === "create" ||
+    nav.top?.kind === "edit" ||
+    (nav.top?.kind === "delete" && Boolean(editing));
 
   return (
     <>
@@ -144,19 +150,19 @@ export default function CadencePage() {
           }
         />
       )}
-      {nav.top?.kind === "create" && (
+      {formVisible && (
         <CadenceEventForm
           cadence={cadence}
+          definition={
+            nav.top?.kind === "create" ? undefined : editing?.definition
+          }
           onClose={nav.pop}
           onSaved={nav.pop}
-        />
-      )}
-      {nav.top?.kind === "edit" && editing && (
-        <CadenceEventForm
-          cadence={cadence}
-          definition={editing.definition}
-          onClose={nav.pop}
-          onSaved={nav.pop}
+          onDelete={
+            editing
+              ? () => nav.push({ kind: "delete", id: editing.definition.id })
+              : undefined
+          }
         />
       )}
       {celebration && (
