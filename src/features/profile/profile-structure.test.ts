@@ -11,6 +11,10 @@ function stripComments(text: string): string {
   return text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
 }
 
+function decl(body: string, prop: string): string | undefined {
+  return body.match(new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`))?.[1].trim();
+}
+
 describe("I-07 我的与系统域结构守卫", () => {
   const css = stripComments(read("src/features/profile/profile.css"));
   const indexCss = read("src/index.css");
@@ -33,6 +37,11 @@ describe("I-07 我的与系统域结构守卫", () => {
   it("设置分组不得在 .page-shell 的 gutter 上二次缩进", () => {
     const group = css.match(/\.setgroup\s*\{([^}]*)\}/)?.[1] ?? "";
     expect(group).not.toContain("padding");
+  });
+
+  it("设置项图标与卡片左边缘必须保留 var(--sp-md) 内边距", () => {
+    const link = css.match(/\.setgroup \.profile-setting-link\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(decl(link, "padding")).toBe("var(--sp-md)");
   });
 
   it("二级页复用 §7.2 #5 .sub-header 与 #41 .kv", () => {

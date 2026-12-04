@@ -20,6 +20,7 @@
   align-items: center;
   gap: 12px;
   margin: 0;
+  padding: var(--sp-md);
   width: 100%;
   min-height: 58px;
   border: 0;
