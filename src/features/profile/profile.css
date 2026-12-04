@@ -1,0 +1,261 @@
+/* I-07 我的与系统域：二级覆盖层与设置项。令牌单源，零硬编码色值。 */
+
+.setgroup {
+  padding: 0 var(--gutter);
+  margin-bottom: var(--sp-section, 18px);
+  display: grid;
+  gap: var(--sp-sm, 9px);
+}
+
+.setgroup > h2 {
+  margin: 0 0 2px;
+  padding: 0 6px;
+  color: var(--ink-3);
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+.setgroup .profile-setting-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  width: 100%;
+  min-height: 58px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.setgroup .profile-setting-link.danger .profile-setting-copy strong {
+  color: var(--coral-ink);
+}
+
+.setgroup .profile-setting-icon.about {
+  background: var(--lemon-l);
+}
+
+.setgroup .profile-setting-icon.clear {
+  background: var(--coral-l);
+}
+
+.profile-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* 让位底部 TabBar（56px + var(--safe-bottom)），底边对齐 TabBar 顶边 */
+  bottom: calc(56px + var(--safe-bottom));
+  z-index: 12;
+  overflow-y: auto;
+  background: var(--canvas);
+}
+
+.profile-sheet {
+  min-height: 100%;
+}
+
+.profile-sheet .sub-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+}
+
+.profile-sheet-body {
+  padding: 12px 0 24px;
+}
+
+.profile-sheet-block {
+  margin: 0 var(--gutter) 12px;
+  padding: var(--sp-md, 14px);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  display: grid;
+  gap: 6px;
+}
+
+.profile-sheet-lead {
+  font-size: var(--fs-16);
+  color: var(--ink);
+}
+
+.profile-sheet-hint {
+  margin: 0 var(--gutter) 12px;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+  line-height: 1.6;
+}
+
+.profile-sheet-block .profile-sheet-hint {
+  margin: 0;
+}
+
+.profile-sheet .kv-list {
+  margin: 0 var(--gutter) 12px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  overflow: hidden;
+}
+
+.profile-sheet .save-btn,
+.profile-sheet > .profile-sheet-body > .secondary-button {
+  display: block;
+  margin-left: var(--gutter);
+  margin-right: var(--gutter);
+  width: calc(100% - 2 * var(--gutter));
+}
+
+.profile-sheet .save-btn {
+  color: var(--ink-deep);
+}
+
+.profile-sheet .warn-box {
+  margin: 0 var(--gutter) 12px;
+}
+
+.backup-progress {
+  margin: 0 var(--gutter) 16px;
+  padding: 20px var(--sp-md, 14px);
+  border-radius: var(--r-lg);
+  background: var(--grad-warm);
+  color: var(--ink-deep);
+  text-align: center;
+}
+
+.backup-progress p {
+  margin: 6px 0 14px;
+  font-size: var(--fs-13);
+}
+
+.backup-progress-pct {
+  font-size: var(--fs-38, 38px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.backup-progress-bar {
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--on-primary-22);
+  overflow: hidden;
+}
+
+.backup-progress-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--orange);
+  transition: width var(--dur-base);
+}
+
+.restore-preview {
+  margin: 0 var(--gutter) 12px;
+  padding: var(--sp-md, 14px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--canvas);
+  display: grid;
+  gap: 10px;
+}
+
+.restore-preview .kv-list {
+  margin: 0;
+}
+
+.attachment-photo-grid {
+  margin-bottom: 12px;
+}
+
+.attachment-photo-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--grad-cool);
+  color: var(--ink-deep);
+  font-size: var(--fs-26, 26px);
+}
+
+.attachment-photo-cell.empty {
+  border: 1.5px dashed var(--line);
+  background: var(--canvas);
+  color: var(--ink-3);
+}
+
+.domain-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 var(--gutter) 12px;
+}
+
+.profile-sheet .domain-chip-list {
+  margin-top: 0;
+}
+
+.profile-sheet .sel-row {
+  margin: 0 var(--gutter) 12px;
+}
+
+.profile-sheet .sel-row > span {
+  display: grid;
+  gap: 2px;
+}
+
+.profile-sheet .sel-row strong {
+  font-size: var(--fs-13);
+  color: var(--ink);
+}
+
+.profile-sheet .sel-row small {
+  font-size: var(--fs-11);
+  color: var(--ink-2);
+}
+
+.profile-sheet-about {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0 var(--gutter);
+  padding: 20px var(--sp-md, 14px);
+  border-radius: var(--r-lg);
+  background: var(--grad-warm);
+  color: var(--ink-deep);
+  text-align: center;
+}
+
+.profile-sheet-about h3,
+.profile-sheet-about p {
+  margin: 0;
+}
+
+.profile-sheet-about h3 {
+  font-size: var(--fs-18);
+  font-weight: 800;
+}
+
+.profile-sheet-about p {
+  font-size: var(--fs-12);
+  line-height: 1.6;
+}
+
+.profile-sheet-about .profile-sheet-hint {
+  margin: 6px 0 0;
+  color: var(--ink-deep);
+}
+
+@media (max-width: 430px) {
+  .profile-overlay {
+    /* 移动全屏模式：Tab Bar 高 56px + --safe-bottom */
+    bottom: calc(56px + var(--safe-bottom));
+  }
+}

@@ -131,31 +131,25 @@ describe("Phase 0 application shell", () => {
     expect(
       await screen.findByRole("region", { name: "个人记录概览" }),
     ).toBeInTheDocument();
-    await user.click(screen.getByText("领域词表"));
     expect(
-      await screen.findByText(
-        "管理学习档案中可选的领域词表。系统默认领域不可删除。",
-      ),
+      screen.getByRole("region", { name: "数据管理" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "数据管理" }),
+      screen.getByRole("region", { name: "系统配置" }),
     ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /领域词表/ }));
     expect(
-      screen.getByRole("heading", { name: "系统配置" }),
+      await screen.findByRole("heading", { name: "领域词表 🏷️" }),
     ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "返回我的" }));
+    await user.click(screen.getByRole("button", { name: /数据备份/ }));
     expect(
-      screen.getByRole("link", { name: /提醒偏好/ }),
-    ).toHaveAttribute("href", "/cadence");
-    expect(screen.getByText("数据备份").closest("details")).not.toHaveAttribute(
-      "open",
-    );
-    await user.click(screen.getByText("数据备份"));
-    expect(
-      screen.getByRole("button", { name: "立即完整备份（ZIP）" }),
+      await screen.findByRole("button", { name: "立即备份" }),
     ).toBeInTheDocument();
-    await user.click(screen.getByText("数据恢复"));
+    await user.click(screen.getByRole("button", { name: "返回我的" }));
+    await user.click(screen.getByRole("button", { name: /数据恢复/ }));
     expect(
-      screen.getByRole("button", { name: "选择 ZIP 恢复" }),
+      await screen.findByRole("button", { name: "选择 ZIP 恢复" }),
     ).toBeInTheDocument();
   });
 

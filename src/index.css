@@ -11,6 +11,7 @@
 @import "./features/phase3/phase3.css";
 @import "./features/report/report.css";
 @import "./features/report/report-overlay.css";
+@import "./features/profile/profile.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

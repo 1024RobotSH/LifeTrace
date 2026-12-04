@@ -258,4 +258,23 @@ Phase 6 验证结果：9 个测试文件、44 项测试通过（新增 TC-56 令
 - **测试总数**：189 → **216 项**（28 文件），新增 `entry-view.test.ts` 10 + `entry-structure.test.ts` 10 + `entry-page.test.tsx` 7，并修复一处城市详情异步渲染偶发失败。
 - **测试环境修复**：本机 Vite 8 + Vitest 5 下 `vitest` 模块实例分裂，全仓用例改用 Vitest 全局 API；`setup.ts` 用 `expect.extend(matchers)` 注册 jest-dom，`tsconfig.app.json` 补 `vitest/globals` 与 `@testing-library/jest-dom/vitest` 类型。业务代码零改动。
 - **TC-56**：`tokens-consistency.test.ts` 12 项不变；`entry.css` 零 `#hex` / `rgba()` / `linear-gradient()`，渐变走 `--grad-*`。
-- **未闭环项**：列表 SubHeader 旧内联新增表单（D-45，I-07 收口）、新建作品作者/年份/封面（D-46）、双 toast 并存（D-47）；`.delight-toast` 定位（I-08）；48 屏全量走查（I-09）。
+- **未闭环项**：列表 SubHeader 旧内联新增表单（D-45）、新建作品作者/年份/封面（D-46）、双 toast 并存（D-47）；`.delight-toast` 定位（I-08）；48 屏全量走查（I-09）。
+
+## 增量轮次 I-07 验收状态（2026-12-04）
+
+> 依据：UI 完整实现专项 §4 的 I-07 行（我的与系统：屏 6 / 29–39）。证据：`docs/增量轮次-I07-我的与系统核对表.md`、`.screenshots/I07-受控变化报告.md`、`.screenshots/i07-after/`、`.tmp-i06/i07-accept.json`。
+
+| 项 | 要求 | 实测 | 结果 |
+|---|---|---|---|
+| 九入口 + 两补屏 | 屏 6 / 29–39 与 §7.2 对齐；屏 37 / 39 从无实体补可达 | 10 屏 × 双模式 20 张截图；屏 37 提醒偏好、屏 39 清空确认均为实体 | ✅ |
+| 覆盖层不遮挡 TabBar | 覆盖层底边 == TabBar 顶边 | 桌面 782 / 移动 762，差值 0px（8 个二级页）；屏 39 dialog 属预期 | ✅ |
+| 横向留白 | 各屏左右 ≥22px、零横向溢出 | 逐屏几何采集，overflow 0；桌面 -15 为滚动条占位 | ✅ |
+| 键值行防挤压（TC-57-3） | `.kv` 用 `padding:11px var(--gutter)` + 长文本省略 | 屏 34 存储明细用 `.kv` 键值行落地，I-02 登记项闭环 | ✅ |
+| 二次确认自定义化 | 恢复/JSON/附件/清空不用 `window.confirm` | 四处均走 `.dialog`；profile 源码零 `window.confirm` | ✅ |
+| 静态结构守卫 | 九入口、结构件、零新路由、零硬编码 | `profile-structure.test.ts` **7 项** | ✅ |
+| 纯函数守卫 | 入口清单 / 标题 / 格式 / 偏好 / 清空文案 | `profile-view.test.ts` **9 项** | ✅ |
+| 行为守卫 | 九入口往返 / JSON 确认 / 提醒保存 / 清空取消 | `profile-page.test.tsx` **5 项** | ✅ |
+
+- **测试总数**：216 → **237 项**（31 文件），新增 profile 三文件 21 项，并更新 `App.test.tsx` 中 profile 入口断言。
+- **TC-56**：`tokens-consistency.test.ts` 12 项不变；新增 `profile.css` 零硬编码色值、零手写渐变、所有 `var()` 指向 §A。
+- **未闭环项**：D-45（列表旧内联表单）、D-46（新建作品作者/年份/封面）、D-47（双 toast 并存）；屏 37 偏好未接入规则层判定（遵循「不改业务规则」）；`.delight-toast` 定位（I-08）；48 屏全量走查（I-09）。

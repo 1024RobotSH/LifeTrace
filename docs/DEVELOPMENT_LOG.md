@@ -354,3 +354,18 @@
 - **文档**：`.screenshots/I06-受控变化报告.md`、`docs/增量轮次-I06-录入域核对表.md`、`TEST_PLAN.md` I-06 覆盖说明。
 - **偏差**：D-45（列表 SubHeader 旧内联表单保留）、D-46（新建作品仅取名称、类型按页签推断）、D-47（业务 toast 与录入 toast 并存）。
 - **停止点**：**I-06 验收点**，未进入 I-07（我的与系统）。
+
+## 增量轮次 I-07：我的与系统域（一轮完成，2026-12-04）
+
+- **计划**：`docs/增量轮次-I07-计划.md` —— 屏 6 / 29–39 九入口、屏 37/39 补 UI、只改 UI 层、不新增路由。
+- **纯函数与数据层**：新增 `profile-view.ts`（九入口清单 / 标题 / 字节与日期格式 / 存储 `.kv` 行 / 提醒偏好归一化 / 清空文案）、`profile-data.ts`（封装备份/恢复/JSON/存储/附件/词表/偏好/清库，复用现有 service 不改其代码）。
+- **覆盖层栈**：新增 `useProfileStack.ts`，state key `profileDepth`，pushState / popstate / Esc / replace，不新增路由。
+- **组件**：`ProfileWorkspace.tsx`（屏 6 主容器 + 九入口 + 分发）、`ProfileSheet.tsx`（§7.2 #5 sub-header）、`ProfileViews.tsx`（29/30/31/33/34/35/36/37/38 各二级页）、`ProfileConfirmDialog.tsx`（§7.2 #38/#45，替换四处 `window.confirm`）、`profile.css`。
+- **接线**：`App.tsx` 的 `ProfilePage` 改为 `ProfileWorkspace`，移除旧 `ProfileOverview` / `StorageBackupPanel` 内联承载；`index.css` 引入 `profile.css`。
+- **屏 37 / 39**：提醒偏好以 `.switch` + `.sel-row` 收集并写 `appSettings`；清空数据真清库（与 `backup-service.restore` 同构的全表 clear），确认后回屏 1 总览空态。
+- **闭环修正**：`.profile-overlay` 初版被 `.page-shell` 的 `padding-bottom` 撑到盖住 TabBar；改为显式 `bottom: calc(56px + var(--safe-bottom))` 并修掉媒体查询覆盖，底边与 TabBar 顶边差值归 0。
+- **测试**：新增 `profile-view.test.ts` 9 + `profile-structure.test.ts` 7 + `profile-page.test.tsx` 5；更新 `App.test.tsx` profile 断言。全仓 **31 文件 237 项**，typecheck / lint / test / build 全绿。TC-56 12 项不变，`profile.css` 零硬编码。
+- **视觉验收**：`.screenshots/i07-after/` 20 张（10 屏 × 双模式）；横向溢出 0、8 个二级覆盖层与 TabBar 差 0px（桌面 782 / 移动 762）、屏 39 dialog 双模式居中。CDP 脚本 `.tmp-i06/cdp-i07.mjs`，几何 `.tmp-i06/i07-accept.json`。
+- **文档**：`.screenshots/I07-受控变化报告.md`、`docs/增量轮次-I07-我的与系统核对表.md`、`TEST_PLAN.md` I-07 覆盖说明。
+- **偏差**：D-45（列表 SubHeader 旧内联表单保留，承载作者/年份与进度确认回归）、D-46（新建作品仅取名称）、D-47（双 toast 并存）；屏 37 偏好仅 UI + 持久化，未改事件域/首页提醒判定（遵循「不改业务规则」）。
+- **停止点**：**I-07 验收点**，未进入 I-08（全局状态与术语复核）。
