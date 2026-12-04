@@ -779,7 +779,10 @@ function TravelList({
               <span className="lrow-main">
                 <span className="lrow-title">
                   {footprint.city.name}
-                  {footprint.city.region ? ` · ${footprint.city.region}` : ""}
+                  {footprint.city.region &&
+                  footprint.city.region !== footprint.city.name
+                    ? ` · ${footprint.city.region}`
+                    : ""}
                 </span>
                 <span className="lrow-meta">
                   到访 {footprint.visitCount} 次 · 最近{" "}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { EmptyState } from "../../components/delight/EmptyState";
+import { AttachmentImage } from "../attachments/AttachmentField";
 import { cityVisual, formatMonthDay } from "./archive-constants";
 import type { ArchiveData } from "./useArchiveData";
 
@@ -164,9 +165,30 @@ export function ArchiveCityDetail({
             </p>
           )}
 
+          {detail.photoIds.length > 0 && (
+            <>
+              <div className="blk">
+                <span>旅途照片</span>
+                <span>{detail.photoCount} 张</span>
+              </div>
+              <div className="photo-grid">
+                {detail.photoIds.map((id, index) => (
+                  <div className="photo-cell photo-cell-photo" key={id}>
+                    <AttachmentImage
+                      id={id}
+                      name={`${detail.city.name} 旅途照片 ${index + 1}`}
+                      className="photo-cell-image"
+                    />
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
           <p className="tip">
             最近一次到访 {formatMonthDay(detail.visits[0]?.visitDate)} · 数据全部保存在本机
           </p>
+
         </>
       )}
     </section>

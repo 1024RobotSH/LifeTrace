@@ -118,9 +118,7 @@ export function useArchiveData() {
       setCityDetail(nextCityDetail);
       setTripDetails(Object.fromEntries(nextDetails));
       setSelectedWorkId((current) =>
-        nextWorks.some((work) => work.id === current)
-          ? current
-          : (nextWorks[0]?.id ?? ""),
+        nextWorks.some((work) => work.id === current) ? current : "",
       );
       setError("");
     } catch (loadError) {
@@ -233,7 +231,10 @@ export function useArchiveData() {
             throw new Error("已取消新增重复作品。");
           }
           await mediaService.createWork(draft, true);
+          return;
         }
+        // 新建后自动展开该作品的记录面板，方便紧接着「＋ 记一次」
+        setSelectedWorkId(result.work.id);
       },
       editingWork ? "作品已更新。" : "作品已保存。",
     );

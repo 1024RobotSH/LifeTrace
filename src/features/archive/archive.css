@@ -1426,6 +1426,7 @@ button.search {
 /* #17 附件九宫格：图片单元格 aspect-ratio 1 */
 .photo-cell.photo-cell-photo {
   aspect-ratio: 1;
+  border-radius: var(--r-sm);
   padding: 0;
   overflow: hidden;
 }
@@ -1475,4 +1476,14 @@ button.feed-row:last-child {
 
 .archive-overlay .mrow .archive-actions.compact .text-button {
   padding: 8px 4px;
+}
+
+/* 搜索聚焦：输入框自身不画描边，改由整条搜索框承载（3px orange / offset 1） */
+.search-field input:focus-visible {
+  outline: none;
+}
+
+.search-field:focus-within {
+  outline: 3px solid var(--orange);
+  outline-offset: 1px;
 }

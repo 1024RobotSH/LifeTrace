@@ -70,6 +70,7 @@ export type CityVisitSummary = {
   placeNames: string[];
   companionNames: string[];
   photoCount: number;
+  photoIds: string[];
 };
 
 export type CityDetail = {
@@ -79,6 +80,8 @@ export type CityDetail = {
   visitCount: number;
   placeCount: number;
   photoCount: number;
+  /** 该城市所有到访照片的附件 id（按到访时间倒序去重），供 17 的照片格渲染 */
+  photoIds: string[];
 };
 
 function unique(values: string[] = []): string[] {
@@ -556,6 +559,7 @@ export function createTravelService(database: LifeTraceDatabase) {
           placeNames: string[];
           placeIds: string[];
           photoCount: number;
+          photoIds: string[];
         }
       >();
 
@@ -576,6 +580,7 @@ export function createTravelService(database: LifeTraceDatabase) {
             placeNames: [],
             placeIds: [],
             photoCount: 0,
+            photoIds: [],
           };
           grouped.set(trip.id, entry);
         }
@@ -589,6 +594,7 @@ export function createTravelService(database: LifeTraceDatabase) {
         if ((visit.visitDate || trip.startDate) > entry.visitDate)
           entry.visitDate = visit.visitDate || trip.startDate;
         entry.photoCount += visit.attachmentIds.length;
+        entry.photoIds.push(...visit.attachmentIds);
       }
 
       const visits = [...grouped.values()]
@@ -605,6 +611,7 @@ export function createTravelService(database: LifeTraceDatabase) {
             return companion ? [companion.name] : [];
           }),
           photoCount: entry.photoCount,
+          photoIds: unique(entry.photoIds),
         }));
 
       const cityPlaces = allPlaces
@@ -622,6 +629,7 @@ export function createTravelService(database: LifeTraceDatabase) {
         visitCount: visits.length,
         placeCount: visitedPlaceIds.size,
         photoCount: visits.reduce((sum, visit) => sum + visit.photoCount, 0),
+        photoIds: unique(visits.flatMap((visit) => visit.photoIds)),
       };
     },
 
