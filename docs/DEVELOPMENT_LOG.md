@@ -303,3 +303,17 @@
 - **偏差**：D-32 延续；D-37 `.warn-box` 复用 archive.css 既有实现；D-38 `.icon-pick` 46×46 取设计稿屏 18。
 - **回滚**：G3 单独提交，可 `git revert`。
 - **停止点**：停在 **G3 验收点**，未进入 G4。
+
+### G4 · 屏 21 删除确认
+
+- **通用弹窗首落地**：`components.css` 新增 §7.2 #38 `.dialog-wrap`（满铺 / flex 居中 / padding 24 / z-index 20）+ #45 `.dialog`（--surface / --r-lg / padding 22 20 / --shadow-device），`.dico` 32px、h3 16px `--fw-extra`、p 12px `--ink-2`、`.btns` gap 10 / margin-top 18。关闭 I-01「弹窗无实体」登记项。
+- **D6 遮罩合成**：`::before{background:var(--ink);opacity:.42}` 等价 `rgba(58,58,68,.42)`，不写 rgba 字面量过 TC-56；双模式实测 computed 为 `rgb(58,58,68)` + `opacity .42`。
+- **按钮配对**（D-39）：`.cancel` `--line`+`--ink-2`、`.ok.danger` `--coral`+`--ink-deep`，取 UI 稿屏 21 与 §2.1/§2.2；实测双按钮等宽 148×42。
+- **屏 21 接线**：`CadenceDeleteDialog`（`role=alertdialog`）从屏 20 `.danger-btn` 推 `delete` 视图叠在表单上；取消 `pop` 回 20（表单仍在），确认 `deleteEvent` 后 `nav.reset()` 逐层回列表 + toast。关闭 D-32。
+- **发生记录删除**：屏 19 时间轴 `.tl-action.danger` 从 `window.confirm` 切到同一 dialog（文案「删除这条发生记录？」），取消无副作用、确认 `deleteOccurrence` 后本层 `load()` 刷新。事件域两处 `window.confirm` 清零（其它 10 处按 D4 不在本轮范围）。
+- **健壮性**（D-41）：`CadenceEventDetail.load()` 加 try/catch，避免卸载/DB 关闭期间读取产生未处理拒绝，129 项测试零 error。
+- **四件套**：typecheck ✅ / lint ✅ / **17 文件 129 项测试** ✅（124 → 129，新增 `CadenceDeleteDialog.test.tsx` 3 项 + App 集成 2 项）/ build ✅。
+- **视觉验收**：4 张（两类删除 × 双模式）；`.dialog-wrap` 满铺、`.dialog` 345×214 / r20、横向溢出 0；取消/确认行为 CDP 实测通过。报告 `.screenshots/I04-G4-受控变化报告.md`。
+- **偏差**：D-39 / D-40（dialog 满铺含 TabBar 是 §7.2 #38 唯一例外）/ D-41。
+- **回滚**：G4 单独提交，可 `git revert`。
+- **停止点**：停在 **G4 验收点**，未进入 G5（守卫与验收收口）。
