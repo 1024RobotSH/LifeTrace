@@ -1,0 +1,60 @@
+{
+  "feedToDetail": "星际穿越",
+  "feedBadges": [
+    "✅ 已完成",
+    "⭐ 5.0",
+    "🏷️ 科幻"
+  ],
+  "feedTimeline": 2,
+  "feedNote": "作品数 1 · 观看 2 次 · 同一作品多次观看不重复建档 🔗",
+  "backToScreen2": true,
+  "list11Buttons": [
+    [
+      "详情",
+      "编辑",
+      "删除"
+    ]
+  ],
+  "list11ToDetail": "星际穿越",
+  "activityFormTitle": "新增行为",
+  "activityFormClosed": true,
+  "timelineBefore": 2,
+  "timelineAfter": 3,
+  "newReviewVisible": true,
+  "editWorkFormTitle": "编辑作品",
+  "editWorkFormClosed": true,
+  "list12Buttons": [
+    [
+      "详情",
+      "编辑",
+      "删除"
+    ]
+  ],
+  "knowledgeDetailTitle": "具身智能：模仿学习",
+  "statNums": [
+    "3.5h",
+    "2"
+  ],
+  "editKnowledgeFormTitle": "编辑学习记录",
+  "attachmentVisible": {
+    "cell": [
+      110,
+      110
+    ],
+    "inside": true
+  },
+  "hitsBefore": 2,
+  "hitTitles": [
+    "星际穿越影音",
+    "星际航行中的控制问题知识"
+  ],
+  "searchMediaGoesTo": "星际穿越",
+  "searchMediaNotList": true,
+  "hitsAfterMediaBack": 2,
+  "queryAfterMediaBack": "星际",
+  "searchKnowledgeGoesTo": "星际航行中的控制问题",
+  "hitsAfterKnowledgeBack": 2,
+  "queryAfterKnowledgeBack": "星际",
+  "escClosesSearch": true,
+  "escBackToScreen2": true
+}

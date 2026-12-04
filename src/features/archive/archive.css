@@ -1243,3 +1243,236 @@ button.search {
 .lrow-icon.tone-canvas {
   background: var(--canvas);
 }
+
+/* ============================================================
+   屏 8 作品详情 / 屏 16 知识详情
+   依据：DESIGN.md §7.2 #13 #17 #22 #25 #30 #31，UI 稿 8 / 16
+   ============================================================ */
+
+/* #30 详情大封面：作品详情用 230px 深色变体；17 城市详情仍为 140px mint */
+.detail-cover.cover-work {
+  position: relative;
+  height: 230px;
+  margin-top: 0;
+  overflow: hidden;
+  background: var(--grad-cover-dark);
+  color: var(--on-primary);
+}
+
+.work-cover-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.work-cover-emoji {
+  font-size: var(--fs-art-xl);
+  filter: drop-shadow(var(--shadow-emoji));
+}
+
+/* #30 返回键 top:56px / left:gutter / 34×34 / --on-primary-22 */
+.detail-cover .bk {
+  position: absolute;
+  top: 56px;
+  left: var(--gutter);
+  z-index: 1;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-circle);
+  background: var(--on-primary-22);
+  /* 白字由父级 .cover-work 的深底规则提供，此处继承而不重复声明 */
+  color: inherit;
+  font-size: var(--fs-18);
+  cursor: pointer;
+}
+
+.detail-body {
+  padding: 18px var(--gutter);
+}
+
+.detail-body h2 {
+  margin: 0;
+  font-size: var(--fs-21);
+  font-weight: var(--fw-extra);
+}
+
+.detail-body .sub {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* #22 徽标：§2.2 同底同字唯一配对 */
+.badge {
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-semi);
+}
+
+.badge-mint {
+  background: var(--mint-l);
+  color: var(--mint-ink);
+}
+
+.badge-lemon {
+  background: var(--lemon-l);
+  color: var(--lemon-ink);
+}
+
+.badge-orange {
+  background: var(--orange-l);
+  color: var(--orange-ink);
+}
+
+.badge-blue {
+  background: var(--blue-l);
+  color: var(--blue-ink);
+}
+
+.badge-coral {
+  background: var(--coral-l);
+  color: var(--coral-ink);
+}
+
+/* 屏 8 的区块标题沿用 .blk，右侧并列两个动作 */
+.sec-h {
+  margin-top: 4px;
+}
+
+.blk-acts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.detail-note {
+  margin: 6px var(--gutter) 16px;
+  border-radius: var(--r-md);
+  padding: 13px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+}
+
+/* 屏 16 标题区 */
+.detail-head {
+  padding: 16px var(--gutter) 4px;
+}
+
+.detail-title {
+  margin: 0;
+  font-size: var(--fs-21);
+  font-weight: var(--fw-extra);
+  line-height: 1.35;
+}
+
+/* #25 报告预览纸基类：margin 8 gutter / --surface / r-md / --shadow /
+   padding 20 / min-height 340 / 1px --line；屏 16 的笔记为 120px 变体 */
+.paper-preview {
+  min-height: 340px;
+  margin: 8px var(--gutter);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.paper-preview.note-paper {
+  min-height: 120px;
+}
+
+.note-section + .note-section {
+  margin-top: 12px;
+}
+
+.note-heading {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+}
+
+.paper-preview p {
+  margin: 8px 0;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+  line-height: 1.9;
+}
+
+.paper-preview .rule {
+  height: 1px;
+  margin: 12px 0;
+  background: var(--line);
+}
+
+.paper-preview p.note-meta {
+  color: var(--ink-3);
+  font-size: var(--fs-11);
+}
+
+/* #17 附件九宫格：图片单元格 aspect-ratio 1 */
+.photo-cell.photo-cell-photo {
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+}
+
+.photo-cell-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 详情内的表单不贴屏幕边缘（§8.1 R1–R6） */
+.archive-detail .archive-form {
+  margin: 12px var(--gutter);
+}
+
+/* 屏 2 最近记录改为可点击行，箭头靠右 */
+button.feed-row {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.feed-row:last-child {
+  border-bottom: 0;
+}
+
+.feed-row .feed-main {
+  flex: 1;
+}
+
+.feed-arrow {
+  flex: 0 0 auto;
+  color: var(--ink-3);
+  font-size: var(--fs-18);
+  line-height: 1;
+}
+
+/* 11 行尾并列三个动作时收紧，避免把副文案挤到过窄 */
+.archive-overlay .mrow .archive-actions.compact {
+  gap: 2px;
+}
+
+.archive-overlay .mrow .archive-actions.compact .text-button {
+  padding: 8px 4px;
+}

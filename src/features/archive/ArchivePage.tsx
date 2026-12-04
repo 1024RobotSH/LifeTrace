@@ -3,6 +3,10 @@ import { DelightToast } from "../../components/delight/DelightToast";
 import type { MediaType } from "../../db/models";
 import { ArchiveList } from "./ArchiveList";
 import { ArchiveCityDetail } from "./ArchiveCityDetail";
+import {
+  ArchiveKnowledgeDetail,
+  ArchiveWorkDetail,
+} from "./ArchiveDetail";
 import { ArchiveSearch } from "./ArchiveSearch";
 import {
   domainVisual,
@@ -14,6 +18,8 @@ import { useArchiveStack } from "./useArchiveStack";
 
 type RecentItem = {
   key: string;
+  id: string;
+  kind: "work" | "knowledge";
   title: string;
   meta: string;
   icon: string;
@@ -37,6 +43,8 @@ export default function ArchivePage() {
       const date = activity?.completionDate ?? activity?.startDate;
       return {
         key: `work-${work.id}`,
+        id: work.id,
+        kind: "work" as const,
         title: work.name,
         meta: `${mediaTypeLabels[work.type]}${date ? ` · ${date}` : ""}`,
         icon: mediaTypeIcons[work.type],
@@ -48,6 +56,8 @@ export default function ArchivePage() {
       const visual = domainVisual(record.domain);
       return {
         key: `knowledge-${record.id}`,
+        id: record.id,
+        kind: "knowledge" as const,
         title: record.title,
         meta: `${record.domain ?? "未分类"} · ${record.studyDate}`,
         icon: visual.icon,
@@ -80,18 +90,26 @@ export default function ArchivePage() {
     nav.push({ kind: "travel" });
   }
 
+  function openWork(id: string) {
+    archive.setForm("");
+    nav.push({ kind: "work", id });
+  }
+
+  function openKnowledgeDetail(id: string) {
+    archive.setForm("");
+    nav.push({ kind: "knowledgeDetail", id });
+  }
+
   function openSearch() {
     archive.setForm("");
     nav.push({ kind: "search", q: "" });
   }
 
-  function openRecordFromSearch(
-    kind: "media" | "knowledge",
-    keyword: string,
-  ) {
-    archive.setQuery(keyword);
+  /** G3 的 D-11：G4 详情落地后，搜索结果直接进 8 / 16，不再绕道列表。 */
+  function openRecordFromSearch(kind: "media" | "knowledge", id: string) {
     archive.setForm("");
-    nav.push(kind === "media" ? { kind: "media" } : { kind: "knowledge" });
+    if (kind === "media") openWork(id);
+    else openKnowledgeDetail(id);
   }
 
   return (
@@ -210,7 +228,17 @@ export default function ArchivePage() {
             <div className="feed">
               {recent.length ? (
                 recent.map((item) => (
-                  <div className="feed-row" key={item.key}>
+                  <button
+                    type="button"
+                    className="feed-row"
+                    key={item.key}
+                    onClick={() =>
+                      item.kind === "work"
+                        ? openWork(item.id)
+                        : openKnowledgeDetail(item.id)
+                    }
+                    aria-label={`查看${item.title}详情`}
+                  >
                     <span
                       className={`feed-icon tone-${item.tone}`}
                       aria-hidden="true"
@@ -221,7 +249,10 @@ export default function ArchivePage() {
                       <span className="feed-title">{item.title}</span>
                       <span className="feed-meta">{item.meta}</span>
                     </span>
-                  </div>
+                    <span className="feed-arrow" aria-hidden="true">
+                      ›
+                    </span>
+                  </button>
                 ))
               ) : (
                 <p className="tip">
@@ -245,7 +276,19 @@ export default function ArchivePage() {
 
       {nav.top && (
         <div className="archive-overlay" role="dialog" aria-modal="true">
-          {nav.top.kind === "city" ? (
+          {nav.top.kind === "work" ? (
+            <ArchiveWorkDetail
+              archive={archive}
+              workId={nav.top.id}
+              onClose={nav.pop}
+            />
+          ) : nav.top.kind === "knowledgeDetail" ? (
+            <ArchiveKnowledgeDetail
+              archive={archive}
+              recordId={nav.top.id}
+              onClose={nav.pop}
+            />
+          ) : nav.top.kind === "city" ? (
             <ArchiveCityDetail
               archive={archive}
               cityId={nav.top.id}
@@ -268,6 +311,8 @@ export default function ArchivePage() {
               archive={archive}
               onClose={nav.pop}
               onOpenCity={(cityId) => nav.push({ kind: "city", id: cityId })}
+              onOpenWork={openWork}
+              onOpenKnowledgeDetail={openKnowledgeDetail}
             />
           ) : null}
         </div>

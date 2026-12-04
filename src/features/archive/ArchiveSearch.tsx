@@ -80,7 +80,7 @@ export function ArchiveSearch({
   onQueryChange: (query: string) => void;
   onClose: () => void;
   onOpenCity: (cityId: string) => void;
-  onOpenRecord: (kind: "media" | "knowledge", keyword: string) => void;
+  onOpenRecord: (kind: "media" | "knowledge", id: string) => void;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [scope, setScope] = useState<SearchScope>("all");
@@ -163,7 +163,7 @@ export function ArchiveSearch({
       onOpenCity(hit.id);
       return;
     }
-    onOpenRecord(hit.kind, hitTitle(hit));
+    onOpenRecord(hit.kind, hit.id);
   }
 
   function focusInput() {

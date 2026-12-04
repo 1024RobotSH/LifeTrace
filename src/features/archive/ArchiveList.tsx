@@ -38,17 +38,31 @@ export function ArchiveList({
   archive,
   onClose,
   onOpenCity,
+  onOpenWork,
+  onOpenKnowledgeDetail,
 }: {
   view: ListView;
   archive: ArchiveData;
   onClose: () => void;
   onOpenCity: (cityId: string) => void;
+  onOpenWork: (workId: string) => void;
+  onOpenKnowledgeDetail: (recordId: string) => void;
 }) {
   return (
     <section className="archive-list" aria-label={`${view.kind} 列表`}>
-      {view.kind === "media" && <MediaList archive={archive} onClose={onClose} />}
+      {view.kind === "media" && (
+        <MediaList
+          archive={archive}
+          onClose={onClose}
+          onOpenWork={onOpenWork}
+        />
+      )}
       {view.kind === "knowledge" && (
-        <KnowledgeList archive={archive} onClose={onClose} />
+        <KnowledgeList
+          archive={archive}
+          onClose={onClose}
+          onOpenKnowledgeDetail={onOpenKnowledgeDetail}
+        />
       )}
       {view.kind === "travel" && (
         <TravelList
@@ -93,9 +107,11 @@ function SubHeader({
 function MediaList({
   archive,
   onClose,
+  onOpenWork,
 }: {
   archive: ArchiveData;
   onClose: () => void;
+  onOpenWork: (workId: string) => void;
 }) {
   const { works, activities } = archive;
 
@@ -244,6 +260,13 @@ function MediaList({
                 {meta.rating ? <StarRating value={meta.rating} /> : null}
               </button>
               <div className="archive-actions compact">
+                <button
+                  className="text-button"
+                  aria-label={`查看${work.name}详情`}
+                  onClick={() => onOpenWork(work.id)}
+                >
+                  详情
+                </button>
                 <button
                   className="text-button"
                   onClick={() => {
@@ -438,9 +461,11 @@ function MediaList({
 function KnowledgeList({
   archive,
   onClose,
+  onOpenKnowledgeDetail,
 }: {
   archive: ArchiveData;
   onClose: () => void;
+  onOpenKnowledgeDetail: (recordId: string) => void;
 }) {
   const { domains, knowledgeStats } = archive;
   const totalHours = formatHours(knowledgeStats?.durationMinutes);
@@ -621,6 +646,13 @@ function KnowledgeList({
                   {formatHours(record.durationMinutes)} · {record.studyDate}
                 </span>
                 <div className="archive-actions compact lrow-actions">
+                  <button
+                    className="text-button"
+                    aria-label={`查看${record.title}详情`}
+                    onClick={() => onOpenKnowledgeDetail(record.id)}
+                  >
+                    详情
+                  </button>
                   <button
                     className="text-button"
                     onClick={() => {

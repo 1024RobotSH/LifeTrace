@@ -221,3 +221,23 @@
 - **偏差（D-11 ~ D-16）**：作品 / 知识结果暂跳「对应列表 + 预置关键词」而非详情（8 / 16 属 G4，避免造不可点入口）；15 页头不放「筛选 ▾」（无枚举规格，改常驻 chip）；热门搜索不做；最近搜索存 8 显 5；48 不保留 blk / chip；屏 2 页头不加 🔍 / ＋ 图标（＋ 归 I-06）。
 - **回滚**：G3 单独提交，可 `git revert`；禁止 `git checkout --` / `git reset --hard` / `git clean -fd`。
 - **停止点**：停在 **G3 验收点**，未进入 G4（详情 8 / 16）。
+
+### G4 · 详情 8 / 16
+
+- **新增 3 文件**：`detail-service.ts`（两个纯聚合函数，徽标 tone 收敛 5 档）、`ArchiveDetail.tsx`（作品/知识两个详情组件 + `DetailMissing` 降级）、`archive-detail.test.ts`（9 项）。
+- **口径**：作品详情 = 作品本体 + 该作品全部行为记录；副标题「类型 · 作者 · 年份」按空值降级；三徽标为状态 / 评分 / 标签（标签名走 `searchService.listTagNames()`，缺名降「未分类」）；时间轴按日期降序、星星用 `⭐` 重复；说明卡「作品数 N · 观看 M 次 · 同一作品多次观看不重复建档」。知识详情 = **同标题归并**：累计时长取组内 `durationMinutes` 之和、学习次数取组内条数（实测 90+120min → `3.5h` / `2` 次）；笔记按 `corePoints` / `personalUnderstanding` / `source` 分段，按 `\n` 拆句；元信息过滤空值。
+- **表单复用**：详情页不重写提交逻辑，复用 `ArchiveForm` / `Field` 与 `archive.submitWork` / `submitActivity` / `submitKnowledge`，用 `archive.form`（`work` / `activity` / `knowledge`）控制展开，`perform()` 成功后自动 `setForm("")` 关闭。实测「＋ 记一次」保存后时间轴 2→3、新点评立即可见。
+- **入口四条链路**：屏 2 最近记录（`.feed-row` 改 button + 右箭头）、11 行尾「详情」、12 行尾「详情」、15 搜索结果（**D-11 兑现**：`onOpenRecord(kind, id)` 直接 push `work` / `knowledgeDetail`，不再绕道列表）。`useArchiveStack` 早已预留这两个视图，本轮零改动。
+- **D-11 关闭后的返回行为**：详情 `‹` → `nav.pop()` 回来源列表或搜索结果；搜索的 `q` 由 `replace()` 存在栈顶，返回后结果条数与关键词原样还原（实测 2 条 + 「星际」）；11 先筛「电影」再进详情返回，仍 1 行且 `aria-pressed` 不变。
+- **结构件**：#30 封面 230px 深色变体（17 城市详情仍是 140px mint，用 `.cover-work` 修饰类隔离，未动 G2 视觉）、#22 徽标 5 档同底同字、#12/#13 时间轴、#31 统计栅格、**#25 `.paper-preview` 基类首次落地**（此前全仓零命中）、#17 图片格 `aspect-ratio:1`。
+- **踩坑与修复**：
+  1. `.paper-preview` 基类此前只在设计稿 HTML 里存在，产品代码零命中 → 首轮截图笔记纸透明无框，补齐 7 项属性后恢复白卡；
+  2. `.detail-cover .bk` 写 `color:var(--on-primary)` 触发 tokens-consistency「白字须配深底」守卫（守卫按同规则块判定，深底在父级）→ 改 `color:inherit`，白字由父级 `.cover-work` 提供，不新增例外、不放宽守卫；
+  3. 11 行尾加第三个按钮后 `.mrow-main` 由 ~167px 挤到 137px → 收紧 `gap:2px` + 按钮 `padding:8px 4px` 回到 173px；
+  4. 注入的封面 SVG 背景色与 `--grad-cover-dark` 同色，误以为「图片没铺满」→ 换浅橙测试图后确认 `393×230 object-fit:cover` 正常。
+- **G2 遗留闭环**：注入 3 个 SVG 附件 blob，封面图铺满、时间轴缩略图、16 附件格 `110×110` 滚动后完整可见，照片渲染验收完成。
+- **全套检查**：typecheck ✅ / lint ✅ / **12 文件 77 项测试** ✅（G3 68 → 77）/ build ✅。
+- **视觉验收**：桌面 1280×1000 + 移动 393×852，7 屏 × 2 + 1 张滚动附件图 = 15 张，`.screenshots/i03-g4/`；报告 `.screenshots/I03-G4-受控变化报告.md`。覆盖层底边 762 == TabBar 上沿 762，7 屏横向溢出全 `false`，移动态无双状态栏。
+- **偏差（D-17 ~ D-23）**：16 第二徽标用状态代替「⭐ 重点」（无 isKey 字段）、时长/次数按同标题归并、8 增「编辑作品」、11/12 用显式「详情」按钮、16 不做「＋」添加位、空时间轴给 tip、paper-preview 基类 340px + 16 用 120px 变体。
+- **回滚**：G4 单独提交，可 `git revert`；禁止 `git checkout --` / `git reset --hard` / `git clean -fd`。
+- **停止点**：停在 **G4 验收点**，未进入 G5（守卫 + 核对表 + 20 张全量截图）。
