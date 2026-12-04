@@ -50,6 +50,7 @@ function decl(body: string, prop: string): string | undefined {
 }
 
 const indexCss = readFile("src/index.css");
+const componentsCss = readFile("src/styles/components.css");
 
 describe("I-02 屏幕骨架（§7.2 #1/#2/#3）", () => {
   it("TC-57-1：.app-shell 为纵向 flex 容器，画布 393×852", () => {
@@ -123,5 +124,14 @@ describe("I-02 全屏模式不重复渲染外框 chrome（§8.0 / TC-57-4）", (
     expect(media).not.toBeNull();
     const body = media![1];
     expect(body).toMatch(/\.statusbar,\s*\.notch\s*\{[^}]*display:\s*none/);
+  });
+});
+
+describe("I-04 图标选择卡（§7.2 #20 field）", () => {
+  it("图标 emoji 必须在卡片内双向居中，且不被 .field label 的块级样式覆盖", () => {
+    const card = block(componentsCss, ".field .icon-pick");
+    expect(decl(card, "display")).toBe("grid");
+    expect(decl(card, "place-items")).toBe("center");
+    expect(decl(card, "margin-bottom")).toBe("0");
   });
 });

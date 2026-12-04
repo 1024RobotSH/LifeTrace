@@ -232,11 +232,13 @@
   gap: 8px;
 }
 
-.icon-pick {
+/* 提高选择器优先级，压过 .field label 的 display:block / margin-bottom */
+.field .icon-pick {
   position: relative;
   display: grid;
   width: 46px;
   height: 46px;
+  margin-bottom: 0;
   place-items: center;
   border-radius: var(--r-sm);
   background: var(--surface);
