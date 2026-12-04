@@ -337,7 +337,9 @@ export function ArchiveSearch({
       {mode === "empty" && (
         <div className="search-empty">
           <EmptyState
+            page
             variant="no-result"
+            size="sm"
             title="没有找到相关记录 🐣"
             description="换个关键词试试看吧～也可以在「我的 → 领域词表」检查分类名称是否一致 🌱"
             actionLabel="🔎 换个关键词"

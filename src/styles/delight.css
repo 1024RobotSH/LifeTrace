@@ -37,25 +37,38 @@
   font-size: var(--fs-16);
 }
 
+/* §7.1 #15 Toast：bottom 110px 水平居中 / 深底白字 / pill / --fs-12 --fw-semi /
+   --shadow-device / z-index 30 / nowrap；成功态 --mint-d + --ink-deep（§2.1 铁律 1）。 */
 .delight-toast {
-  position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  position: absolute;
+  bottom: 110px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 60;
+  z-index: 30;
   display: inline-flex;
   align-items: center;
   gap: var(--sp-sm);
-  max-width: calc(100% - 32px);
-  padding: 10px 18px;
+  max-width: calc(100% - 2 * var(--gutter));
+  padding: 11px 20px;
   border-radius: var(--r-pill);
-  background: var(--mint-l);
-  color: var(--mint-ink);
-  box-shadow: var(--shadow);
-  font-size: var(--fs-13);
-  font-weight: 600;
+  background: var(--grad-cover-dark);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-device);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+  white-space: nowrap;
   animation: lifetrace-toast-in 320ms ease-out;
   pointer-events: none;
+}
+
+.delight-toast .delight-toast-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.delight-toast.is-success {
+  background: var(--mint-d);
+  color: var(--ink-deep);
 }
 
 .star-rating {

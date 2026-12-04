@@ -1,15 +1,19 @@
 import { useEffect, useRef } from "react";
+import {
+  toastClassName,
+  type ToastVariant,
+} from "../../features/feedback/global-state";
 
 type DelightToastProps = {
   message: string;
-  type?: "success" | "info";
+  variant?: ToastVariant;
   durationMs?: number;
   onDone?: () => void;
 };
 
 export function DelightToast({
   message,
-  type = "success",
+  variant = "success",
   durationMs = 2400,
   onDone,
 }: DelightToastProps) {
@@ -27,9 +31,9 @@ export function DelightToast({
 
   if (!message) return null;
   return (
-    <div className="delight-toast" role="status" aria-live="polite">
-      <span aria-hidden="true">{type === "success" ? "✨" : "💡"}</span>
-      <span>{message}</span>
+    <div className={toastClassName(variant)} role="status" aria-live="polite">
+      <span aria-hidden="true">{variant === "success" ? "✨" : "💡"}</span>
+      <span className="delight-toast-text">{message}</span>
     </div>
   );
 }

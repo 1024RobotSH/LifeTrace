@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { EmptyState } from "../../components/delight/EmptyState";
 import { StarRating } from "../../components/delight/StarRating";
+import { EMPTY_PAGE_COPY } from "../feedback/global-state";
 import type { MediaType, TravelRecord } from "../../db/models";
 import { formatLocalDate } from "../../utils/date";
 import {
@@ -40,6 +41,7 @@ export function ArchiveList({
   onOpenCity,
   onOpenWork,
   onOpenKnowledgeDetail,
+  onEntry,
 }: {
   view: ListView;
   archive: ArchiveData;
@@ -47,6 +49,7 @@ export function ArchiveList({
   onOpenCity: (cityId: string) => void;
   onOpenWork: (workId: string) => void;
   onOpenKnowledgeDetail: (recordId: string) => void;
+  onEntry?: () => void;
 }) {
   return (
     <section className="archive-list" aria-label={`${view.kind} 列表`}>
@@ -62,6 +65,7 @@ export function ArchiveList({
           archive={archive}
           onClose={onClose}
           onOpenKnowledgeDetail={onOpenKnowledgeDetail}
+          onEntry={onEntry}
         />
       )}
       {view.kind === "travel" && (
@@ -462,10 +466,12 @@ function KnowledgeList({
   archive,
   onClose,
   onOpenKnowledgeDetail,
+  onEntry,
 }: {
   archive: ArchiveData;
   onClose: () => void;
   onOpenKnowledgeDetail: (recordId: string) => void;
+  onEntry?: () => void;
 }) {
   const { domains, knowledgeStats } = archive;
   const totalHours = formatHours(knowledgeStats?.durationMinutes);
@@ -683,10 +689,13 @@ function KnowledgeList({
         })}
         {!archive.filteredKnowledge.length && (
           <EmptyState
+            page
             variant="empty"
             size="sm"
-            title="还没有学习记录"
-            description="每一次学习都值得留下痕迹。"
+            title={EMPTY_PAGE_COPY.title}
+            description={EMPTY_PAGE_COPY.description}
+            actionLabel={EMPTY_PAGE_COPY.actionLabel}
+            onAction={onEntry}
             className="archive-empty"
           />
         )}

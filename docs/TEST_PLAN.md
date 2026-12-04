@@ -277,4 +277,20 @@ Phase 6 验证结果：9 个测试文件、44 项测试通过（新增 TC-56 令
 
 - **测试总数**：216 → **237 项**（31 文件），新增 profile 三文件 21 项，并更新 `App.test.tsx` 中 profile 入口断言。
 - **TC-56**：`tokens-consistency.test.ts` 12 项不变；新增 `profile.css` 零硬编码色值、零手写渐变、所有 `var()` 指向 §A。
-- **未闭环项**：D-45（列表旧内联表单）、D-46（新建作品作者/年份/封面）、D-47（双 toast 并存）；屏 37 偏好未接入规则层判定（遵循「不改业务规则」）；`.delight-toast` 定位（I-08）；48 屏全量走查（I-09）。
+## I-08 验收：全局状态与降级（屏 9 / 10 / 40 / 41 / 47 / 48）
+
+| 验收项 | 要求 | 实测 | 结果 |
+|---|---|---|---|
+| 屏 9 空状态 | §7.2 #44 全屏居中 / 170×150 插画 / 标题 16 bold / 说明 12 | `EmptyState page` 变体接入专业知识空态，双模式宽度 393px | ✅ |
+| 屏 10 庆祝反馈 | §7.2 #14 奖杯 / 标题 / 统计 / 按钮 | I-04 既有 `CelebrationOverlay`，结构守卫确认，CDP 双模式可见 | ✅ |
+| 屏 40 / 41 异常降级 | 由行内错误改为 dialog，两条恢复路径 | `AttachmentFailureDialog` 复用 #38/#45，弹窗 2 按钮，去备份导航至 `/profile` | ✅ |
+| 屏 47 Toast 定位 | §7.1 #15 `bottom:110px` / `z-index:30` / nowrap | 桌面 106–110px、移动 110px，`z-index:30`，TabBar 不被遮挡 | ✅ |
+| 屏 48 无结果态 | `no-result` 插画 + 换词引导 | `ArchiveSearch` 切 `page` 变体，文案与 UI 稿一致 | ✅ |
+| GAP-03 术语清零 | TC-58-6：Tab 短名 100%，禁用旧写法 0 命中 | `glossary.test.ts` 5 项守卫，排除词表自身与 legacy | ✅ |
+| 静态结构守卫 | toast 令牌、空态规格、dialog 复用、无 60px 回归 | `feedback-structure.test.ts` **9 项** | ✅ |
+| 纯函数 / 行为守卫 | 错误分类、文案、弹窗交互、导航 | `global-state.test.ts` **10 项** + `feedback-page.test.tsx` **5 项** | ✅ |
+
+- **测试总数**：237 → **266 项**（35 文件），新增 feedback 四文件 29 项。
+- **TC-56**：`tokens-consistency.test.ts` 12 项不变；toast 深底白字走 `--grad-cover-dark`，成功态 `--mint-d` + `--ink-deep`，符合 §2.1 两条铁律；新增样式零硬编码色值。
+- **踩坑修复**：多行说明用 `<span>` 会命中档案域 `.archive-empty span` 的 60px 插画字号规则，改 `Fragment` + `<br />` 后重建重采，12 张截图正常。
+- **未闭环项**：D-45（列表旧内联表单）、D-46（新建作品作者/年份/封面）、D-48（屏 41 不承诺「文字已保存」）；屏 37 偏好未接入规则层判定（遵循「不改业务规则」）；48 屏全量走查与 §7.2 45 项逐项核对（I-09）。

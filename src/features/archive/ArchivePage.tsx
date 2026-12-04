@@ -430,6 +430,7 @@ export default function ArchivePage() {
                   onOpenCity={(cityId) => nav.push({ kind: "city", id: cityId })}
                   onOpenWork={openWork}
                   onOpenKnowledgeDetail={openKnowledgeDetail}
+                  onEntry={() => openEntry("knowledge")}
                 />
               );
             }

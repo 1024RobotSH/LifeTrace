@@ -369,3 +369,17 @@
 - **文档**：`.screenshots/I07-受控变化报告.md`、`docs/增量轮次-I07-我的与系统核对表.md`、`TEST_PLAN.md` I-07 覆盖说明。
 - **偏差**：D-45（列表 SubHeader 旧内联表单保留，承载作者/年份与进度确认回归）、D-46（新建作品仅取名称）、D-47（双 toast 并存）；屏 37 偏好仅 UI + 持久化，未改事件域/首页提醒判定（遵循「不改业务规则」）。
 - **停止点**：**I-07 验收点**，未进入 I-08（全局状态与术语复核）。
+
+## 增量轮次 I-08：全局状态与降级（一轮完成，2026-12-04）
+
+- **计划**：`docs/增量轮次-I08-计划.md` —— 屏 9 / 10 / 40 / 41 / 47 / 48 + GAP-03 术语清零；纯状态不新增路由、不改业务规则。
+- **纯函数层**：新增 `global-state.ts`，按 `AttachmentServiceError.code` 分类 decode / quota / other，集中屏 40/41 文案、屏 9 标准文案、toast 变体、Tab 短名与禁用词表。
+- **组件**：新增 `AttachmentFailureDialog.tsx`（屏 40/41 复用 §7.2 #38/#45 dialog，去备份跳 `/profile`）、`feedback.css`（空态 page 变体对齐 §7.2 #44）。
+- **接线**：`AttachmentField` 按错误码分派弹窗，未知错误仍走行内提示；`DelightToast` 改用变体并把 `.delight-toast` 从 `fixed` 顶部浅底重做为 `absolute` + `bottom:110px` + `z-index:30` + nowrap，深底白字 / 成功态深薄荷底深墨字；`EmptyState` 新增 `page` 变体并支持多行说明，接入专业知识列表与搜索无结果态。
+- **闭环修正**：多行说明初版用 `<span>` 包裹，命中档案域 `.archive-empty span` 的 60px 插画字号规则，导致空态文字巨大；改 `Fragment` + `<br />` 后重建重采，双模式 12 张截图正常。
+- **术语清零**：新增 `glossary.test.ts`，扫描现行源码与活跃文档，Tab 短名五项、emoji-map 标签、产品全名、§16.3 实体名全部锁定；词表自身与 legacy 按 §16.6 排除。
+- **测试**：新增 `global-state.test.ts` 10 + `feedback-structure.test.ts` 9 + `feedback-page.test.tsx` 5 + `glossary.test.ts` 5；全仓 **35 文件 266 项**，typecheck / lint / test / build 全绿。
+- **视觉验收**：`.screenshots/i08-after/` 12 张（6 屏 × 双模式）；横向溢出 0、toast 距屏幕底 106–110px 且 z-index 30、失败弹窗 2 按钮；几何 `.tmp-i06/i08-accept.json`，脚本 `.tmp-i06/cdp-i08.mjs`（采集前注销 SW 避免缓存）。
+- **文档**：`.screenshots/I08-受控变化报告.md`、`docs/增量轮次-I08-全局状态核对表.md`、`TEST_PLAN.md` I-08 覆盖说明。
+- **偏差**：D-47 复核闭环（录入 `EntrySaved` 与业务 toast 不同路径）；D-48 屏 41 未照稿写「文字已经保存成功 ✅」（提交时落库，避免虚假承诺）；D-45 / D-46 顺延 I-09。
+- **停止点**：**I-08 验收点**，未进入 I-09（48 屏全量验收）。

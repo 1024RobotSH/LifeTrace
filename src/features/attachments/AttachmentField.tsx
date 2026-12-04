@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { db } from "../../db/database";
 import { emotionalCopy } from "../../emotion";
 import type { Attachment } from "../../db/models";
@@ -6,6 +6,11 @@ import {
   createAttachmentService,
   type AttachmentPurpose,
 } from "./attachment-service";
+import {
+  classifyAttachmentError,
+  type DialogFailure,
+} from "../feedback/global-state";
+import { AttachmentFailureDialog } from "../feedback/AttachmentFailureDialog";
 
 const attachmentService = createAttachmentService(db);
 
@@ -108,6 +113,10 @@ export function AttachmentField({
   const [showLibrary, setShowLibrary] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [dialogFailure, setDialogFailure] = useState<DialogFailure | null>(
+    null,
+  );
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!showLibrary) return;
@@ -142,11 +151,14 @@ export function AttachmentField({
         setLibrary((current) => [...current, attachment]);
       }
     } catch (uploadError) {
-      setError(
-        uploadError instanceof Error
-          ? uploadError.message
-          : emotionalCopy.attachmentSaveRetry,
-      );
+      const failure = classifyAttachmentError(uploadError);
+      if (failure.kind === "decode" || failure.kind === "quota") {
+        setDialogFailure(failure);
+        setError("");
+      } else {
+        setDialogFailure(null);
+        setError(failure.message);
+      }
     } finally {
       setBusy(false);
     }
@@ -204,6 +216,7 @@ export function AttachmentField({
       <label className="attachment-pick">
         <span>{busy ? "正在处理图片…" : "添加图片"}</span>
         <input
+          ref={fileInputRef}
           type="file"
           accept="image/*,.heic,.heif"
           multiple={multiple}
@@ -263,6 +276,16 @@ export function AttachmentField({
         <p className="attachment-error" role="alert">
           {error}
         </p>
+      )}
+      {dialogFailure && (
+        <AttachmentFailureDialog
+          failure={dialogFailure}
+          onCancel={() => setDialogFailure(null)}
+          onRetry={() => {
+            setDialogFailure(null);
+            fileInputRef.current?.click();
+          }}
+        />
       )}
     </div>
   );
