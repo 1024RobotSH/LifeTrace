@@ -87,9 +87,11 @@ describe("cadence-view：屏 3 文案与状态映射（I-04 §5 G1）", () => {
   });
 
   it("buildEventChips：逾期 coral、即将到期 lemon、无提醒为空", () => {
-    expect(
-      buildEventChips(event({ reminder: { kind: "overdue", overdueDays: 5 } })),
-    ).toEqual([{ label: "已逾期 5 天", tone: "coral" }]);
+    const overdue = event({ reminder: { kind: "overdue", overdueDays: 5 } });
+    expect(buildEventChips(overdue)).toEqual([
+      { label: "已逾期 5 天", tone: "coral" },
+    ]);
+    expect(buildEventChips(overdue, { showOverdue: false })).toEqual([]);
     expect(
       buildEventChips(event({ reminder: { kind: "due-soon", daysUntilDue: 3 } })),
     ).toEqual([{ label: "即将到期", tone: "lemon" }]);

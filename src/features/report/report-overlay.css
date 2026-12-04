@@ -87,7 +87,7 @@
   overflow-y: auto;
   padding-bottom: var(--sp-doc);
   background: var(--canvas);
-  animation: report-overlay-in var(--dur-fast) ease-out;
+  animation: report-overlay-in var(--dur-fast) ease;
 }
 
 @keyframes report-overlay-in {
@@ -173,9 +173,9 @@
   margin: 12px var(--gutter) 0;
   border-radius: var(--r-lg);
   background: radial-gradient(
-    circle at 50% 40%,
-    var(--mint-l),
-    var(--canvas) 75%
+    circle at 50% 35%,
+    var(--lemon-l),
+    var(--canvas) 70%
   );
   text-align: center;
 }

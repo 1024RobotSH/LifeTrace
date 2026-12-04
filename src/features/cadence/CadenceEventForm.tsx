@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { EventDefinition, EventPeriodUnit } from "../../db/models";
 import { emojiMap } from "../../emotion";
+import { formatLocalDate } from "../../utils/date";
 import type { EventDefinitionDraft } from "./cadence-service";
 import type { CadenceData } from "./useCadenceData";
 import { iconChoices } from "./cadence-view";
@@ -53,6 +54,7 @@ export function CadenceEventForm({
 
     const periodValue = String(data.get("periodValue") ?? "");
     const companionId = String(data.get("companionId") ?? "");
+    const firstOccurredDate = String(data.get("firstOccurredDate") ?? "");
     const draft: EventDefinitionDraft = {
       name: String(data.get("name") ?? ""),
       category: String(data.get("category") ?? ""),
@@ -60,6 +62,7 @@ export function CadenceEventForm({
         EventDefinitionDraft["iconKey"],
       showOnHome: data.get("showOnHome") === "on",
       enabled: data.get("enabled") === "on",
+      firstOccurredDate: firstOccurredDate || undefined,
       period: periodValue
         ? {
             unit: String(
@@ -68,9 +71,10 @@ export function CadenceEventForm({
             value: Number(periodValue),
           }
         : undefined,
-      reminderThresholdDays: data.get("reminderThresholdDays")
-        ? Number(data.get("reminderThresholdDays"))
-        : undefined,
+      reminderThresholdDays:
+        periodValue && data.get("reminderThresholdDays")
+          ? Number(data.get("reminderThresholdDays"))
+          : undefined,
     };
     if (companionId) draft.companionId = companionId;
     const ok = await cadence.saveDefinition(draft, definition?.id);
@@ -181,7 +185,11 @@ export function CadenceEventForm({
               type="number"
               min="0"
               disabled={isAutomatic}
-              defaultValue={definition?.reminderThresholdDays}
+              defaultValue={
+                definition
+                  ? definition.reminderThresholdDays
+                  : cadence.preferences.leadDays
+              }
               placeholder="提前天数"
             />
             <span>天</span>
@@ -190,6 +198,19 @@ export function CadenceEventForm({
             仅应用内提醒，第一阶段不申请系统通知 🔔
           </p>
         </div>
+
+        {!isAutomatic && (
+          <div className="field">
+            <label htmlFor="cadence-first-occurred">首次发生日期</label>
+            <input
+              id="cadence-first-occurred"
+              name="firstOccurredDate"
+              type="date"
+              required
+              defaultValue={definition?.firstOccurredDate ?? formatLocalDate()}
+            />
+          </div>
+        )}
 
         <label className="sel-row switch-row">
           <span>首页展示</span>

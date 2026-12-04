@@ -2,6 +2,10 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { db } from "../../db/database";
 import { createRepositories } from "../../db/repositories";
+import {
+  defaultPreferences,
+  saveReminderPreferences,
+} from "../profile/profile-data";
 import CadencePage from "./CadencePage";
 
 /**
@@ -58,7 +62,7 @@ describe("I-04 G5 · 屏 3 列表与分组", () => {
     expect(autoGroup).toBeTruthy();
     expect(independentGroup).toBeTruthy();
     // 分组头计数必须等于该组实际行数（自动预设由服务层补齐）
-    for (const group of [autoGroup, independentGroup]) {
+    for (const group of [autoGroup]) {
       const countText = within(group).getByText(/^\d+ 个$/).textContent ?? "";
       const rows = within(group)
         .getAllByRole("button")
@@ -85,6 +89,23 @@ describe("I-04 G5 · 屏 3 列表与分组", () => {
     ).toBeInTheDocument();
   });
 
+  it("独立事件区可进入管理列表并直接编辑事件", async () => {
+    await seed();
+    const user = userEvent.setup();
+    render(<CadencePage />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "管理事件" }),
+    );
+    expect(
+      await screen.findByRole("dialog", { name: "管理事件" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "编辑事件 洗车" }));
+    expect(
+      await screen.findByRole("heading", { name: "编辑事件 ⚙️" }),
+    ).toBeInTheDocument();
+  });
+
   it("点按事件行进屏 19：覆盖层 + Hero + 编辑入口", async () => {
     await seed();
     render(<CadencePage />);
@@ -96,6 +117,35 @@ describe("I-04 G5 · 屏 3 列表与分组", () => {
     await waitFor(() =>
       expect(document.querySelector(".sub-header-act")).not.toBeNull(),
     );
+  });
+});
+
+describe("提醒偏好消费", () => {
+  it("新建事件采用 leadDays，关闭 showOverdue 后列表不显示逾期 chip", async () => {
+    const { repos, independent } = await seed();
+    await repos.eventOccurrences.create({
+      eventDefinitionId: independent.id,
+      occurrenceDate: "2020-01-01",
+      attachmentIds: [],
+      companionIds: [],
+    });
+    await saveReminderPreferences({
+      ...defaultPreferences(),
+      leadDays: 14,
+      showOverdue: false,
+    });
+    const user = userEvent.setup();
+    render(<CadencePage />);
+
+    expect(
+      await screen.findByRole("button", { name: "洗车" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/已逾期/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "新建独立事件" }));
+    expect(
+      screen.getByRole("spinbutton", { name: "提醒阈值" }),
+    ).toHaveValue(14);
   });
 });
 

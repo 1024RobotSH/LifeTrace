@@ -1,9 +1,9 @@
 import type { GoalProgress } from "./goal-service";
+import { emojiMap } from "../../emotion";
 import {
   goalHint,
   goalPercent,
   goalSourceTypeLabels,
-  goalTypeIcons,
   goalTypeLabels,
   goalValueText,
   sourceLabels,
@@ -59,7 +59,7 @@ export default function AnnualGoalDetail({
 
       <div className="goal-hero goal-hero-detail">
         <p className="lbl">
-          {goalTypeIcons[goal.goalType]} {goal.name}
+          {emojiMap[goal.goalType].emoji} {goal.name}
         </p>
         <div className="pct">
           {percent}
@@ -96,7 +96,7 @@ export default function AnnualGoalDetail({
       <div className="kv">
         <span className="k">目标类型</span>
         <span className="v">
-          {goalTypeIcons[goal.goalType]} {goalTypeLabels[goal.goalType]}
+          {emojiMap[goal.goalType].emoji} {goalTypeLabels[goal.goalType]}
         </span>
       </div>
       <div className="kv">

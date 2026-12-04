@@ -51,6 +51,14 @@ export function errorMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
+export async function loadReminderPreferences(): Promise<ReminderPreferences> {
+  const setting = await repositories.appSettings.findBy(
+    "key",
+    REMINDER_PREFERENCES_KEY,
+  );
+  return normalizeReminderPreferences(setting[0]?.value);
+}
+
 export async function loadProfileData(): Promise<ProfileData> {
   const [summary, lastBackupAt, domains, attachments, orphans, setting, counts] =
     await Promise.all([
@@ -107,6 +115,10 @@ export async function deleteOrphan(id: string): Promise<void> {
 
 export async function addDomain(value: string): Promise<string[]> {
   return knowledgeService.addDomain(value);
+}
+
+export async function deleteDomain(value: string): Promise<string[]> {
+  return knowledgeService.removeDomain(value);
 }
 
 export async function saveReminderPreferences(

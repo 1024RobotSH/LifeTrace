@@ -111,9 +111,19 @@ export default function CadencePage() {
                     <span aria-hidden="true">{group.icon}</span>
                     {group.title}
                   </span>
-                  <span className="evt-head-more">
-                    {group.events.length} 个
-                  </span>
+                  {group.title === "独立事件" ? (
+                    <button
+                      type="button"
+                      className="evt-head-more evt-manage"
+                      onClick={() => nav.push({ kind: "manage" })}
+                    >
+                      管理事件
+                    </button>
+                  ) : (
+                    <span className="evt-head-more">
+                      {group.events.length} 个
+                    </span>
+                  )}
                 </div>
                 {group.events.length ? (
                   group.events.map((event) => (
@@ -122,6 +132,7 @@ export default function CadencePage() {
                       event={event}
                       today={today}
                       busy={cadence.busy}
+                      showOverdue={cadence.preferences.showOverdue}
                       onOpen={() =>
                         nav.push({ kind: "detail", id: event.definition.id })
                       }
@@ -137,6 +148,61 @@ export default function CadencePage() {
           </div>
         )}
       </main>
+
+      {nav.top?.kind === "manage" && (
+        <section
+          className="cadence-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="管理事件"
+        >
+          <div className="sub-header">
+            <button
+              type="button"
+              className="bk"
+              aria-label="返回事件"
+              onClick={nav.pop}
+            >
+              ‹
+            </button>
+            <h2>管理事件</h2>
+          </div>
+          <div className="cadence-manage-list">
+            {cadence.events.filter((event) => !event.isAutomatic).length ? (
+              cadence.events
+                .filter((event) => !event.isAutomatic)
+                .map((event) => (
+                  <article className="evt" key={event.definition.id}>
+                    <button
+                      type="button"
+                      className="evt-open"
+                      aria-label={`编辑事件 ${event.definition.name}`}
+                      onClick={() =>
+                        nav.push({ kind: "edit", id: event.definition.id })
+                      }
+                    >
+                      <span
+                        className={`evt-icon tone-${iconTone(event.definition.iconKey)}`}
+                        aria-hidden="true"
+                      >
+                        <EmojiBadge name={event.definition.iconKey} decorative />
+                      </span>
+                      <span className="evt-info">
+                        <span className="evt-title">{event.definition.name}</span>
+                        <span className="evt-meta">
+                          {buildEventMeta(event, today)}
+                        </span>
+                      </span>
+                      <span className="evt-head-more">编辑 ›</span>
+                    </button>
+                  </article>
+                ))
+            ) : (
+              <p className="evt-empty">还没有独立事件。</p>
+            )}
+          </div>
+        </section>
+      )}
 
       {nav.top?.kind === "detail" && (
         <CadenceEventDetail
@@ -198,13 +264,21 @@ type EventRowProps = {
   event: CadenceEvent;
   today: string;
   busy: boolean;
+  showOverdue: boolean;
   onOpen: () => void;
   onDone: () => void;
 };
 
-function EventRow({ event, today, busy, onOpen, onDone }: EventRowProps) {
+function EventRow({
+  event,
+  today,
+  busy,
+  showOverdue,
+  onOpen,
+  onDone,
+}: EventRowProps) {
   const { definition } = event;
-  const chips = buildEventChips(event);
+  const chips = buildEventChips(event, { showOverdue });
   return (
     <article className={`evt${definition.enabled ? "" : " is-off"}`}>
       <button

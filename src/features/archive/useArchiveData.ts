@@ -17,6 +17,8 @@ import type {
   TravelRecord,
 } from "../../db/models";
 import { formatLocalDate } from "../../utils/date";
+import { db } from "../../db/database";
+import { createRepositories } from "../../db/repositories";
 import {
   mediaService,
   knowledgeService,
@@ -30,6 +32,8 @@ import type {
   CityFootprintSort,
 } from "./travel-service";
 import { askConfirm } from "./confirm-gate";
+
+const repositories = createRepositories(db);
 
 export function useArchiveData() {
   const [works, setWorks] = useState<MediaWork[]>([]);
@@ -252,6 +256,10 @@ export function useArchiveData() {
       data.get("status") ?? "in-progress",
     ) as MediaActivity["status"];
     const progress = String(data.get("progress") ?? "") || undefined;
+    const tagNames = String(data.get("tags") ?? "")
+      .split(/[,，]/)
+      .map((name) => name.trim())
+      .filter(Boolean);
     const completionDate =
       String(data.get("completionDate") ?? "") || undefined;
     const work = works.find((item) => item.id === workId);
@@ -282,8 +290,22 @@ export function useArchiveData() {
           : undefined,
         progress,
         review: String(data.get("review") ?? "") || undefined,
+        timeSpentMinutes: data.get("timeSpentMinutes")
+          ? Number(data.get("timeSpentMinutes"))
+          : undefined,
         attachmentIds: data.getAll("attachmentIds").map(String),
       });
+      if (work && tagNames.length) {
+        const existingTags = await repositories.tags.getAll();
+        const tagIds = [...work.tagIds];
+        for (const name of tagNames) {
+          const tag =
+            existingTags.find((item) => item.name === name) ??
+            (await repositories.tags.create({ name }));
+          if (!tagIds.includes(tag.id)) tagIds.push(tag.id);
+        }
+        await mediaService.updateWork(workId, { tagIds });
+      }
     }, "行为记录已保存。");
   }
 

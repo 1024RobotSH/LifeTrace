@@ -1,6 +1,7 @@
 import type { MediaType } from "../../db/models";
 import type { MediaWork } from "../../db/models";
-import { mediaTypeIcons, mediaTypeLabels } from "./archive-constants";
+import { emojiMap } from "../../emotion";
+import { mediaTypeLabels } from "./archive-constants";
 
 /** 屏 7 / 42–44 四类录入页签。 */
 export type EntryKind = "media" | "book" | "knowledge" | "travel";
@@ -71,5 +72,5 @@ export function visitTypeClass(type: "city" | "place", current: "city" | "place"
 
 /** 作品可选图标（屏 45 行首）。 */
 export function workIcon(type: MediaType): string {
-  return mediaTypeIcons[type];
+  return emojiMap[type].emoji;
 }

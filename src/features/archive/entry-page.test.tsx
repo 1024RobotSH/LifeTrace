@@ -97,6 +97,29 @@ describe("屏 7 / 42–44 · 四类录入覆盖层", () => {
     expect(screen.getByText("🏙️ 城市")).toBeInTheDocument();
     expect(screen.getByText("📍 景点")).toBeInTheDocument();
   });
+
+  it("影音与知识列表的＋分别进入屏 7 与屏 43", async () => {
+    await seed();
+    const user = userEvent.setup();
+    renderArchive();
+
+    await user.click(await screen.findByRole("button", { name: "影音与阅读" }));
+    await user.click(await screen.findByRole("button", { name: "新增观看行为" }));
+    expect(screen.getByRole("tab", { name: "🎬 影音" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await user.click(screen.getByRole("button", { name: "关闭" }));
+    await user.click(screen.getByRole("button", { name: "返回档案" }));
+
+    await user.click(screen.getByRole("button", { name: "专业知识" }));
+    await user.click(await screen.findByRole("button", { name: "新增学习记录" }));
+    expect(screen.getByRole("tab", { name: "🧠 知识" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByLabelText("知识点标题")).toBeInTheDocument();
+  });
 });
 
 describe("屏 45 / 47 · 关联作品与保存反馈", () => {
@@ -143,6 +166,47 @@ describe("屏 45 / 47 · 关联作品与保存反馈", () => {
     expect(screen.getByRole("button", { name: /🔍　星际穿越/ })).toBeInTheDocument();
     const repo = createRepositories(db);
     expect((await repo.mediaWorks.getAll()).filter((item) => item.name === work.name)).toHaveLength(2);
+  });
+
+  it("书籍进度与更多字段会保存到行为和作品标签", async () => {
+    const { work } = await seed();
+    const repo = createRepositories(db);
+    const book = await repo.mediaWorks.create({
+      name: "深度学习",
+      type: "book",
+      tagIds: [],
+    });
+    const user = userEvent.setup();
+    renderArchive();
+
+    await user.click(await screen.findByRole("button", { name: "记一笔" }));
+    await user.click(screen.getByRole("tab", { name: "📖 书籍" }));
+    await user.click(screen.getByRole("button", { name: /搜索或新建作品/ }));
+    const picker = await screen.findByRole("dialog", { name: "关联作品" });
+    await user.click(within(picker).getByRole("button", { name: /深度学习/ }));
+
+    const progress = screen.getByRole("textbox", { name: "阅读进度 📖" });
+    await user.type(progress, "已读 20 / 共 200 页");
+    expect(progress).toHaveValue("已读 20 / 共 200 页");
+    await user.click(screen.getByRole("button", { name: /更多（花费时间、图片、标签）/ }));
+    await user.type(screen.getByRole("spinbutton", { name: "花费时间（分钟）⏱️" }), "45");
+    expect(screen.getByText("图片 🖼️")).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "标签 🏷️" }), "技术，经典");
+    await user.click(screen.getByRole("button", { name: "记好啦 ✨" }));
+
+    await screen.findByText("✓ 记好啦！这一刻已收藏 ✨");
+    const activity = (await repo.mediaActivities.getAll()).find(
+      (item) => item.workId === book.id,
+    );
+    expect(activity).toMatchObject({
+      progress: "已读 20 / 共 200 页",
+      timeSpentMinutes: 45,
+    });
+    const savedBook = await repo.mediaWorks.getById(book.id);
+    const tags = await repo.tags.getAll();
+    expect(tags.map((tag) => tag.name)).toEqual(expect.arrayContaining(["技术", "经典"]));
+    expect(savedBook?.tagIds).toHaveLength(2);
+    expect((await repo.mediaWorks.getById(work.id))?.tagIds).toHaveLength(0);
   });
 
   it("屏 47：保存成功后替换为反馈层，1.8 秒内不再显示录入表单", async () => {

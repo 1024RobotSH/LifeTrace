@@ -22,6 +22,7 @@ export type EventDefinitionDraft = Pick<EventDefinition, "name" | "iconKey"> &
       | "category"
       | "showOnHome"
       | "enabled"
+      | "firstOccurredDate"
       | "companionId"
       | "period"
       | "reminderThresholdDays"
@@ -266,9 +267,10 @@ export function createCadenceService(
       "eventDefinitionId",
       definition.id,
     );
-    const latest = chooseLatest(
-      occurrences.map((occurrence) => occurrence.occurrenceDate),
-    );
+    const latest = chooseLatest([
+      definition.firstOccurredDate ?? "",
+      ...occurrences.map((occurrence) => occurrence.occurrenceDate),
+    ]);
     return {
       definition,
       lastOccurredDate: latest,
@@ -303,6 +305,9 @@ export function createCadenceService(
       if (!(draft.iconKey in emojiMap))
         throw new Error("请选择应用内置的事件图标。");
       validatePeriod(draft.period, draft.reminderThresholdDays);
+      if (draft.firstOccurredDate) {
+        validateLocalDate(draft.firstOccurredDate, "firstOccurredDate");
+      }
       if (draft.companionId && !(await companions.getById(draft.companionId))) {
         throw new Error("关联成员不存在或已删除。");
       }
@@ -313,6 +318,7 @@ export function createCadenceService(
         category: draft.category?.trim() || undefined,
         showOnHome: draft.showOnHome ?? true,
         enabled: draft.enabled ?? true,
+        firstOccurredDate: draft.firstOccurredDate,
         companionId: draft.companionId,
         period: draft.period,
         reminderThresholdDays: draft.reminderThresholdDays,
@@ -340,6 +346,9 @@ export function createCadenceService(
           ? current.reminderThresholdDays
           : changes.reminderThresholdDays;
       validatePeriod(period, threshold);
+      if (changes.firstOccurredDate) {
+        validateLocalDate(changes.firstOccurredDate, "firstOccurredDate");
+      }
       if (
         changes.companionId &&
         !(await companions.getById(changes.companionId))

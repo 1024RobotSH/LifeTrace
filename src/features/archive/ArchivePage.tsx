@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { DelightToast } from "../../components/delight/DelightToast";
 import type { MediaType, MediaWork } from "../../db/models";
+import { emojiMap } from "../../emotion";
 import { ArchiveList } from "./ArchiveList";
 import { ArchiveCityDetail } from "./ArchiveCityDetail";
 import {
@@ -11,7 +13,6 @@ import { ArchiveSearch } from "./ArchiveSearch";
 import {
   domainVisual,
   mediaService,
-  mediaTypeIcons,
   mediaTypeLabels,
 } from "./archive-constants";
 import { ActivityForm } from "./ActivityForm";
@@ -48,6 +49,8 @@ type ConfirmState =
 export default function ArchivePage() {
   const archive = useArchiveData();
   const nav = useArchiveStack();
+  const [searchParams] = useSearchParams();
+  const deepLinkHandledRef = useRef(false);
   // 录入表单与关联选择之间共享的「关联作品」id/name。
   const [entryWorkId, setEntryWorkId] = useState("");
   const [entryWorkName, setEntryWorkName] = useState("");
@@ -67,6 +70,37 @@ export default function ArchivePage() {
     );
     return () => setConfirmHandler(null);
   }, []);
+
+  useEffect(() => {
+    if (deepLinkHandledRef.current) return;
+    deepLinkHandledRef.current = true;
+    const workId = searchParams.get("work");
+    const recordId = searchParams.get("record");
+    const tab = searchParams.get("tab");
+    archive.setQuery("");
+    archive.setForm("");
+    if (workId) {
+      archive.setMediaTypeFilter("");
+      nav.push({ kind: "media" });
+      nav.push({ kind: "work", id: workId });
+      return;
+    }
+    if (recordId) {
+      archive.setKnowledgeDomainFilter("");
+      nav.push({ kind: "knowledge" });
+      nav.push({ kind: "knowledgeDetail", id: recordId });
+      return;
+    }
+    if (tab === "media") {
+      archive.setMediaTypeFilter("");
+      nav.push({ kind: "media" });
+    } else if (tab === "knowledge") {
+      archive.setKnowledgeDomainFilter("");
+      nav.push({ kind: "knowledge" });
+    } else if (tab === "travel") {
+      nav.push({ kind: "travel" });
+    }
+  }, [archive, nav, searchParams]);
 
   const closeGate = useCallback(
     (ok: boolean) => {
@@ -94,7 +128,7 @@ export default function ArchivePage() {
         kind: "work" as const,
         title: work.name,
         meta: `${mediaTypeLabels[work.type]}${date ? ` · ${date}` : ""}`,
-        icon: mediaTypeIcons[work.type],
+        icon: emojiMap[work.type].emoji,
         tone: "orange",
         updatedAt: work.updatedAt,
       };
@@ -341,7 +375,7 @@ export default function ArchivePage() {
                   key={type}
                   onClick={() => openMedia(type)}
                 >
-                  {mediaTypeIcons[type]} {mediaTypeLabels[type]}
+                  {emojiMap[type].emoji} {mediaTypeLabels[type]}
                 </button>
               ))}
             </div>
@@ -459,7 +493,7 @@ export default function ArchivePage() {
                   onOpenCity={(cityId) => nav.push({ kind: "city", id: cityId })}
                   onOpenWork={openWork}
                   onOpenKnowledgeDetail={openKnowledgeDetail}
-                  onEntry={() => openEntry("knowledge")}
+                  onEntry={openEntry}
                 />
               );
             }

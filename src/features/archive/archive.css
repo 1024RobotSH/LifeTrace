@@ -29,6 +29,7 @@
 }
 
 .icon-button {
+  position: relative;
   display: grid;
   width: 38px;
   height: 38px;
@@ -41,6 +42,12 @@
   color: var(--ink);
   font-size: var(--fs-18);
   cursor: pointer;
+}
+
+.icon-button::after {
+  position: absolute;
+  inset: -3px;
+  content: "";
 }
 
 .icon-button:active {
@@ -56,6 +63,7 @@
 }
 
 .sub-header .bk {
+  position: relative;
   display: grid;
   width: 34px;
   height: 34px;
@@ -68,6 +76,12 @@
   color: var(--ink);
   font-size: var(--fs-18);
   cursor: pointer;
+}
+
+.sub-header .bk::after {
+  position: absolute;
+  inset: -5px;
+  content: "";
 }
 
 .sub-header h2 {
@@ -109,6 +123,15 @@
   font-size: var(--fs-12);
 }
 
+.search-hot {
+  margin: 0 var(--gutter);
+}
+
+.search-hot .tag-del {
+  border: 0;
+  font-family: var(--font-family);
+}
+
 .tip {
   margin: 12px var(--gutter) 0;
   color: var(--ink-3);
@@ -124,7 +147,7 @@
   overflow-y: auto;
   padding-bottom: var(--sp-doc);
   background: var(--canvas);
-  animation: archive-overlay-in var(--dur-fast) ease-out;
+  animation: archive-overlay-in var(--dur-fast) ease;
 }
 
 @keyframes archive-overlay-in {
@@ -184,7 +207,7 @@
 .mrow-title {
   color: var(--ink);
   font-size: var(--fs-14);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   overflow-wrap: anywhere;
 }
 
@@ -225,7 +248,7 @@
 .lrow-title {
   color: var(--ink);
   font-size: var(--fs-13);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   overflow-wrap: anywhere;
 }
 
@@ -370,7 +393,7 @@
 .cat-title {
   color: var(--ink);
   font-size: var(--fs-14);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 
 .cat-desc {
@@ -454,7 +477,7 @@
   background: var(--surface);
   color: var(--orange-ink);
   font-size: var(--fs-13);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   box-shadow: var(--shadow-s);
   cursor: pointer;
 }
@@ -548,7 +571,7 @@
   background: transparent;
   color: var(--orange-ink);
   font-size: var(--fs-12);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 
@@ -600,7 +623,7 @@ button.archive-card-main {
 .archive-card-title {
   color: var(--ink);
   font-size: var(--fs-14);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   line-height: 1.4;
 }
 
@@ -766,7 +789,7 @@ button.archive-card-main {
   flex: 1 0 100%;
   color: var(--ink-2);
   font-size: var(--fs-12);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 
 .archive-inline-form > input,
@@ -788,7 +811,7 @@ button.archive-card-main {
   min-height: 32px;
   color: var(--orange-ink);
   font-size: var(--fs-13);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 
@@ -1287,6 +1310,12 @@ button.search {
   color: inherit;
   font-size: var(--fs-18);
   cursor: pointer;
+}
+
+.detail-cover .bk::after {
+  position: absolute;
+  inset: -5px;
+  content: "";
 }
 
 .detail-body {

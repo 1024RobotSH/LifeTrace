@@ -4,6 +4,10 @@ import { db } from "../../db/database";
 import { emotionalCopy } from "../../emotion";
 import { formatLocalDate } from "../../utils/date";
 import {
+  defaultPreferences,
+  loadReminderPreferences,
+} from "../profile/profile-data";
+import {
   createCadenceService,
   type CadenceEvent,
   type EventDefinitionDraft,
@@ -33,16 +37,19 @@ export function useCadenceData() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [preferences, setPreferences] = useState(defaultPreferences);
 
   const reload = useCallback(async () => {
     setLoading(true);
     try {
-      const [nextEvents, nextCompanions] = await Promise.all([
+      const [nextEvents, nextCompanions, nextPreferences] = await Promise.all([
         service.listEvents({ includeDisabled: true }),
         service.listCompanions(),
+        loadReminderPreferences(),
       ]);
       setEvents(nextEvents);
       setCompanions(nextCompanions);
+      setPreferences(nextPreferences);
       setError("");
     } catch (loadError) {
       setError(message(loadError));
@@ -147,6 +154,7 @@ export function useCadenceData() {
   return {
     events,
     companions,
+    preferences,
     loading,
     busy,
     error,

@@ -2,6 +2,7 @@ import Dexie from "dexie";
 import { cleanupExpiredSoftDeletes } from "./maintenance";
 import { LifeTraceDatabase } from "./database";
 import { createRepositories } from "./repositories";
+import { currentSchema } from "./schema";
 
 const openDatabases: LifeTraceDatabase[] = [];
 
@@ -135,6 +136,52 @@ describe("database schema and repositories", () => {
         "appSettings",
       ]),
     );
+  });
+
+  it("upgrades event definitions with their first occurrence and preserves history", async () => {
+    const name = `LifeTrace-Event-Migration-${crypto.randomUUID()}`;
+    const legacyDatabase = new Dexie(name);
+    legacyDatabase.version(2).stores(currentSchema);
+    await legacyDatabase.open();
+    await legacyDatabase.table("eventDefinitions").add({
+      id: "legacy-event",
+      name: "洗车",
+      iconKey: "carWash",
+      showOnHome: true,
+      enabled: true,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+    });
+    await legacyDatabase.table("eventOccurrences").bulkAdd([
+      {
+        id: "later",
+        eventDefinitionId: "legacy-event",
+        occurrenceDate: "2026-02-01",
+        createdAt: 2,
+        updatedAt: 2,
+        deletedAt: null,
+      },
+      {
+        id: "first",
+        eventDefinitionId: "legacy-event",
+        occurrenceDate: "2026-01-01",
+        createdAt: 1,
+        updatedAt: 1,
+        deletedAt: null,
+      },
+    ]);
+    legacyDatabase.close();
+
+    const upgradedDatabase = new LifeTraceDatabase(name);
+    await upgradedDatabase.open();
+    openDatabases.push(upgradedDatabase);
+
+    expect(upgradedDatabase.verno).toBe(3);
+    expect(await upgradedDatabase.eventDefinitions.get("legacy-event")).toMatchObject({
+      firstOccurredDate: "2026-01-01",
+    });
+    expect(await upgradedDatabase.eventOccurrences.count()).toBe(2);
   });
 
   it("keeps records after closing and reopening the database", async () => {

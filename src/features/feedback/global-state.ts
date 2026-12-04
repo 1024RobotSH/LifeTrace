@@ -43,7 +43,7 @@ export type FailureDialogCopy = {
   confirmAction: "retry" | "backup";
 };
 
-/** §7.2 #45 弹窗文案；与 UI 稿屏 40 / 41 对齐，配额文案不承诺「文字已存」（I-08 D-48）。 */
+/** §7.2 #45 弹窗文案；与 UI 稿屏 40 / 41 对齐。 */
 export const FAILURE_DIALOG_COPY: Record<
   DialogFailure["kind"],
   FailureDialogCopy
@@ -63,7 +63,7 @@ export const FAILURE_DIALOG_COPY: Record<
     icon: "⚠️",
     title: "图片暂时存不下了",
     lines: [
-      "文字记录不受影响，仍可照常保存 ✅",
+      "文字记录已经保存成功 ✅",
       "但设备存储空间不足，图片上传已暂停。",
       "建议清理空间或先做一次备份。",
     ],

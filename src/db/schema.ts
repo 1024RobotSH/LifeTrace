@@ -30,4 +30,4 @@ export const currentSchema = {
   appSettings: "id, key, updatedAt, deletedAt",
 } as const;
 
-export const DATABASE_VERSION = 2;
+export const DATABASE_VERSION = 3;

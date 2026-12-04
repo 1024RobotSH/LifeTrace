@@ -326,13 +326,13 @@
 .goal-overview-label {
   color: var(--ink-deep);
   font-size: var(--fs-13);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 
 .goal-progress-number {
   color: var(--ink-deep);
   font-size: var(--fs-38);
-  font-weight: 800;
+  font-weight: var(--fw-extra);
 }
 
 .goal-progress-track {
@@ -348,7 +348,7 @@
   height: 100%;
   border-radius: inherit;
   background: var(--on-primary);
-  transition: width 300ms ease;
+  transition: width var(--dur-base) ease;
 }
 
 .goal-overview > p {
@@ -360,7 +360,7 @@
 
 .goal-celebration {
   color: var(--ink-deep) !important;
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 
 .goal-empty {
@@ -386,7 +386,7 @@
 .goal-empty a {
   color: var(--orange-ink);
   font-size: var(--fs-13);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 
 .goal-list {
@@ -455,7 +455,7 @@
   margin: 0;
   color: var(--mint-d);
   font-size: var(--fs-12);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 
 .milestone-row {
@@ -506,12 +506,12 @@
 .home-greeting h1 {
   margin: 0;
   font-size: var(--fs-24);
-  font-weight: 800;
+  font-weight: var(--fw-extra);
   line-height: 1.25;
 }
 
 .home-greeting h1 span {
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 
 .home-greeting p {
@@ -618,7 +618,7 @@
 .home-section-heading > a {
   color: var(--orange-ink);
   font-size: var(--fs-12);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   text-decoration: none;
 }
 
@@ -802,6 +802,8 @@
   gap: 12px;
   padding: 11px 0;
   border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
 }
 
 .home-recent-item:last-child {
@@ -835,12 +837,12 @@
 .home-recent-copy strong {
   color: var(--ink);
   font-size: var(--fs-13);
-  font-weight: 600;
+  font-weight: var(--fw-semi);
 }
 
 .home-recent-copy span {
   margin-top: 2px;
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-size: var(--fs-11);
 }
 
@@ -876,6 +878,10 @@
 }
 
 @media (max-width: 360px) {
+  .home-goal-progress strong {
+    font-size: var(--fs-32);
+  }
+
   .phase3-form-grid,
   .goal-filters {
     grid-template-columns: 1fr;

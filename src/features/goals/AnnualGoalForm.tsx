@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { emojiMap } from "../../emotion";
 import type { AnnualGoal, GoalDataSource, GoalType } from "../../db/models";
 import { goalTone, goalTypeLabels, sourceLabels, statusLabels } from "./annual-view";
 
@@ -86,9 +87,7 @@ export default function AnnualGoalForm({
                   }}
                 />
                 <span>
-                  {{ quantity: "🔢", time: "⏱️", milestone: "🏁", habit: "🔄" }[
-                    type
-                  ]}{" "}
+                  {emojiMap[type].emoji}{" "}
                   {goalTypeLabels[type].replace("型", "")}
                 </span>
               </label>

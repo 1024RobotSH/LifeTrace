@@ -122,6 +122,7 @@ type EventDefinitionFields = {
   iconKey: EmojiKey;
   showOnHome: boolean;
   enabled: boolean;
+  firstOccurredDate?: string;
   companionId?: string;
   period?: {
     unit: EventPeriodUnit;

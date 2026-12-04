@@ -192,6 +192,11 @@ describe("cadence service", () => {
       iconKey: "maintenance",
       period: { unit: "days", value: 30 },
       reminderThresholdDays: 7,
+      firstOccurredDate: "2025-12-15",
+    });
+    expect(await service.getEvent(independent.id, "2025-12-20")).toMatchObject({
+      lastOccurredDate: "2025-12-15",
+      occurrenceCount: 0,
     });
     const occurrence = await service.createOccurrence({
       eventDefinitionId: independent.id,

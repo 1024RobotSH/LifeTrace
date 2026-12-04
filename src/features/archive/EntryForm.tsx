@@ -4,7 +4,6 @@ import { formatLocalDate } from "../../utils/date";
 import { AttachmentField } from "../attachments/AttachmentField";
 import { domainVisual } from "./archive-constants";
 import {
-  bookProgress,
   entryCaption,
   entryTabs,
   entryTitle,
@@ -196,12 +195,12 @@ export function EntryForm({
             </div>
             {isBook && (
               <div className="field">
-                <label>阅读进度 📖</label>
-                <div className="sel-row">
-                  <span>{bookProgress()}</span>
-                  <span className="v">改 ▾</span>
-                </div>
-                <input name="progress" type="hidden" />
+                <label htmlFor="entry-book-progress">阅读进度 📖</label>
+                <input
+                  id="entry-book-progress"
+                  name="progress"
+                  placeholder="已读 20 / 共 200 页"
+                />
               </div>
             )}
             <div className="field">
@@ -268,10 +267,30 @@ export function EntryForm({
               {more ? "▴ 收起" : "▾ 更多（花费时间、图片、标签）"}
             </button>
             {more && (
-              <div className="field">
-                <label>图片 🖼️</label>
-                <AttachmentField purpose="event" inputName="attachmentIds" />
-              </div>
+              <>
+                <div className="field">
+                  <label htmlFor="entry-time-spent">花费时间（分钟）⏱️</label>
+                  <input
+                    id="entry-time-spent"
+                    name="timeSpentMinutes"
+                    type="number"
+                    min="0"
+                    placeholder="120"
+                  />
+                </div>
+                <div className="field">
+                  <label>图片 🖼️</label>
+                  <AttachmentField purpose="event" inputName="attachmentIds" />
+                </div>
+                <div className="field">
+                  <label htmlFor="entry-tags">标签 🏷️</label>
+                  <input
+                    id="entry-tags"
+                    name="tags"
+                    placeholder="科幻，经典（用逗号分隔）"
+                  />
+                </div>
+              </>
             )}
             <input name="type" type="hidden" value={isBook ? "book" : "movie"} />
           </>

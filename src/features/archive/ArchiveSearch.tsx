@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "../../components/delight/EmptyState";
+import { emojiMap } from "../../emotion";
 import {
   cityVisual,
   domainVisual,
   formatHours,
   formatMonthDay,
-  mediaTypeIcons,
   mediaTypeLabels,
   searchHistory,
   searchService,
@@ -31,13 +31,15 @@ const HIT_TYPE_LABELS: Record<SearchHit["kind"], string> = {
   travel: "旅行",
 };
 
+const HOT_SEARCHES = ["星际穿越", "模仿学习", "苏州", "洗车"];
+
 function dotDate(localDate: string): string {
   return localDate.replaceAll("-", ".");
 }
 
 function hitVisual(hit: SearchHit) {
   if (hit.kind === "media")
-    return { icon: mediaTypeIcons[hit.work.type], tone: "orange" };
+    return { icon: emojiMap[hit.work.type].emoji, tone: "orange" };
   if (hit.kind === "knowledge") return domainVisual(hit.record.domain);
   return cityVisual(hit.city.name);
 }
@@ -268,6 +270,21 @@ export function ArchiveSearch({
               </div>
             </>
           )}
+          <div className="blk">
+            <span>热门搜索 🔥</span>
+          </div>
+          <div className="search-hot tag-row" role="group" aria-label="热门搜索">
+            {HOT_SEARCHES.map((keyword) => (
+              <button
+                key={keyword}
+                type="button"
+                className="tag-del"
+                onClick={() => applyQuery(keyword)}
+              >
+                {keyword}
+              </button>
+            ))}
+          </div>
           <p className="tip">
             搜索覆盖：作品名 / 城市 / 知识点 / 标签 / 点评全文 🔎
           </p>

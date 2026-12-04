@@ -13,7 +13,7 @@
   margin: 0 0 2px;
   color: var(--ink-2);
   font-size: var(--fs-13);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .profile-setting-card {
@@ -21,7 +21,7 @@
   min-width: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 15px;
+  border-radius: var(--r-md);
   background: var(--surface);
   box-shadow: var(--shadow-s);
   color: var(--ink);
@@ -53,8 +53,8 @@
   height: 34px;
   flex: 0 0 34px;
   place-items: center;
-  border-radius: 12px;
-  font-size: 18px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-18);
 }
 
 .profile-setting-icon.save {
@@ -91,7 +91,7 @@
 
 .profile-setting-copy strong {
   font-size: var(--fs-14);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 
 .profile-setting-copy small {
@@ -208,7 +208,7 @@
 .storage-stat-list dd {
   margin: 0;
   font-size: var(--fs-14);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 
 .profile-setting-content .storage-stat-list {
@@ -240,10 +240,10 @@
   border: 0;
   border-radius: var(--r-pill);
   padding: 10px 18px;
-  background: var(--orange-ink);
-  color: var(--on-primary);
+  background: var(--orange-l);
+  color: var(--orange-ink);
   font-size: var(--fs-13);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 
@@ -360,7 +360,7 @@
   background: var(--surface);
   color: var(--orange-ink);
   font-size: var(--fs-12);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   text-decoration: none;
 }
 

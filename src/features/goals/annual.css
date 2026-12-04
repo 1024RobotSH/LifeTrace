@@ -319,7 +319,7 @@
   overflow-y: auto;
   padding-bottom: var(--sp-doc);
   background: var(--canvas);
-  animation: annual-overlay-in var(--dur-fast) ease-out;
+  animation: annual-overlay-in var(--dur-fast) ease;
 }
 
 @keyframes annual-overlay-in {
@@ -437,4 +437,10 @@
   padding: 7px 0;
   color: var(--ink);
   font-size: var(--fs-12);
+}
+
+@media (max-width: 360px) {
+  .goal-hero .pct {
+    font-size: var(--fs-32);
+  }
 }

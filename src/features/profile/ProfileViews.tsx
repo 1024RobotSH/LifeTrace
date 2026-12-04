@@ -5,6 +5,7 @@ import { ProfileSheet, SheetNotice } from "./ProfileSheet";
 import {
   addDomain,
   defaultDomains,
+  deleteDomain,
   errorMessage,
   prepareRestore,
   requestPersistentStorage,
@@ -347,15 +348,37 @@ export function AttachmentView({
   data,
   onBack,
   onClean,
-}: ViewProps & { onClean: (id: string, name: string) => void }) {
+  busy,
+}: ViewProps & { onClean: (ids: string[]) => void }) {
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const orphanCount = data.orphanIds.size;
+  const allSelected = orphanCount > 0 && selectedIds.size === orphanCount;
+
+  function toggle(id: string) {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
   return (
     <ProfileSheet
       title={PROFILE_SCREEN_TITLES.attachments}
       onBack={onBack}
       action={
-        <button className="sub-header-act" type="button" onClick={onBack}>
-          返回
+        <button
+          className="sub-header-act"
+          type="button"
+          disabled={busy || orphanCount === 0}
+          onClick={() =>
+            setSelectedIds(
+              allSelected ? new Set() : new Set(data.orphanIds),
+            )
+          }
+        >
+          {allSelected ? "取消全选" : "全选"}
         </button>
       }
     >
@@ -368,6 +391,7 @@ export function AttachmentView({
       )}
       <div className="blk">
         <span>孤立附件 · {orphanCount} 张</span>
+        {selectedIds.size > 0 ? <span>已选 {selectedIds.size} 张</span> : null}
       </div>
       <div className="photo-grid attachment-photo-grid">
         {data.attachments
@@ -376,11 +400,13 @@ export function AttachmentView({
             <button
               key={item.id}
               type="button"
-              className="attachment-photo-cell"
-              aria-label={`清理图片 ${item.fileName}`}
-              onClick={() => onClean(item.id, item.fileName)}
+              className={`attachment-photo-cell${selectedIds.has(item.id) ? " is-selected" : ""}`}
+              aria-label={`选择图片 ${item.fileName}`}
+              aria-pressed={selectedIds.has(item.id)}
+              disabled={busy}
+              onClick={() => toggle(item.id)}
             >
-              🖼️
+              {selectedIds.has(item.id) ? "✓" : "🖼️"}
             </button>
           ))}
         {orphanCount === 0 ? (
@@ -401,6 +427,14 @@ export function AttachmentView({
             </span>
           ))}
       </div>
+      <button
+        className="save-btn attachment-clean-button"
+        type="button"
+        disabled={busy || selectedIds.size === 0}
+        onClick={() => onClean([...selectedIds])}
+      >
+        🧹 清理孤立附件{selectedIds.size ? ` · ${selectedIds.size} 张` : ""}
+      </button>
       <p className="profile-sheet-hint">
         删除前会全量扫描引用，确认无其他记录使用才真正移除 🔗
       </p>
@@ -439,6 +473,20 @@ export function DomainView({
     }
   }
 
+  async function remove(domain: string) {
+    setBusy(true);
+    onError("");
+    try {
+      await deleteDomain(domain);
+      onNotice(`自定义领域「${domain}」已删除。`);
+      await reload();
+    } catch (error) {
+      onError(errorMessage(error, "这个领域没能删除呢，再试一次吧～"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <ProfileSheet title={PROFILE_SCREEN_TITLES.domains} onBack={onBack}>
       <div className="blk">
@@ -457,9 +505,16 @@ export function DomainView({
       <div className="domain-chip-list">
         {custom.length ? (
           custom.map((domain) => (
-            <span key={domain} className="tag-del">
-              {domain}
-            </span>
+            <button
+              key={domain}
+              type="button"
+              className="tag-del"
+              aria-label={`删除自定义领域 ${domain}`}
+              disabled={busy}
+              onClick={() => void remove(domain)}
+            >
+              {domain} <span aria-hidden="true">✕</span>
+            </button>
           ))
         ) : (
           <span className="profile-sheet-hint">还没有自定义领域。</span>

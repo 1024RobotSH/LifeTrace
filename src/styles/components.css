@@ -5,6 +5,7 @@
 
 /* §7.1 成功按钮：--mint 底 / --ink-deep 字 / fs-14 / fw-semi / r-md / padding 8px 12px */
 .success-button {
+  min-height: 44px;
   flex: 0 0 auto;
   border: 0;
   border-radius: var(--r-md);
@@ -88,7 +89,7 @@
   position: absolute;
   font-size: var(--fs-18);
   opacity: 0.9;
-  animation: lifetrace-sparkle var(--dur-celebrate) ease-out both;
+  animation: lifetrace-sparkle var(--dur-celebrate) ease both;
 }
 
 .celebrate .trophy {
@@ -183,6 +184,12 @@
   color: var(--ink-2);
   font-size: var(--fs-16);
   cursor: pointer;
+}
+
+.sheet-x::after {
+  position: absolute;
+  inset: -5px;
+  content: "";
 }
 
 /* §7.2 #20 表单容器 / #18 字段 */
@@ -386,9 +393,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 var(--gutter);
   border-bottom: 1px solid var(--line);
-  padding: 11px 0;
+  padding: 11px var(--gutter);
   font-size: var(--fs-12);
 }
 
@@ -422,7 +428,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  animation: dialog-fade-in var(--dur-base) ease-out;
+  animation: dialog-fade-in var(--dur-base) ease;
 }
 
 .dialog-wrap::before {

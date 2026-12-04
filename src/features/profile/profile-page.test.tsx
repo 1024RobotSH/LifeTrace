@@ -7,6 +7,34 @@ import { createRepositories } from "../../db/repositories";
 import { REMINDER_PREFERENCES_KEY } from "./profile-data";
 
 const repositories = createRepositories(db);
+const createObjectURLDescriptor = Object.getOwnPropertyDescriptor(
+  URL,
+  "createObjectURL",
+);
+const revokeObjectURLDescriptor = Object.getOwnPropertyDescriptor(
+  URL,
+  "revokeObjectURL",
+);
+
+beforeEach(() => {
+  window.history.replaceState(null, "", "/");
+});
+
+afterEach(async () => {
+  vi.restoreAllMocks();
+  if (createObjectURLDescriptor) {
+    Object.defineProperty(URL, "createObjectURL", createObjectURLDescriptor);
+  } else {
+    Reflect.deleteProperty(URL, "createObjectURL");
+  }
+  if (revokeObjectURLDescriptor) {
+    Object.defineProperty(URL, "revokeObjectURL", revokeObjectURLDescriptor);
+  } else {
+    Reflect.deleteProperty(URL, "revokeObjectURL");
+  }
+  db.close();
+  await db.delete();
+});
 
 async function openProfile() {
   const user = userEvent.setup();
@@ -17,10 +45,20 @@ async function openProfile() {
   );
   await screen.findByRole("region", { name: "数据管理" });
   await screen.findByRole("region", { name: "系统配置" });
+  await screen.findByRole("region", { name: "关于" });
   return user;
 }
 
 describe("I-07 我的与系统域页面行为", () => {
+  it("屏 6 使用三组结构、天陪伴与页底标语", async () => {
+    await db.open();
+    await openProfile();
+    expect(screen.getByText("天陪伴")).toBeInTheDocument();
+    expect(
+      screen.getByText("记录生活的点滴，留下时间的轨迹 🌈"),
+    ).toBeInTheDocument();
+  });
+
   it("九个入口全部可达，各二级页可打开并返回", async () => {
     await db.open();
     const user = await openProfile();
@@ -101,5 +139,102 @@ describe("I-07 我的与系统域页面行为", () => {
     expect(dialog).toHaveTextContent("永久删除");
     await user.click(within(dialog).getByRole("button", { name: "我再想想" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  });
+
+  it("屏 35 支持全选并批量清理孤立附件", async () => {
+    await db.open();
+    const timestamp = Date.now();
+    await db.attachments.bulkAdd([
+      {
+        id: "orphan-1",
+        fileName: "one.webp",
+        mimeType: "image/webp",
+        size: 10,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+        deletedAt: null,
+      },
+      {
+        id: "orphan-2",
+        fileName: "two.webp",
+        mimeType: "image/webp",
+        size: 20,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+        deletedAt: null,
+      },
+    ]);
+    await db.attachmentBlobs.bulkAdd([
+      { attachmentId: "orphan-1", blob: new Blob(["one"]) },
+      { attachmentId: "orphan-2", blob: new Blob(["two"]) },
+    ]);
+    const user = await openProfile();
+    await user.click(screen.getByRole("button", { name: /附件管理/ }));
+    await user.click(await screen.findByRole("button", { name: "全选" }));
+    await user.click(
+      screen.getByRole("button", { name: /清理孤立附件 · 2 张/ }),
+    );
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "清理选中的 2 张图片？",
+    });
+    await user.click(within(dialog).getByRole("button", { name: "确认清理" }));
+
+    await waitFor(async () => {
+      expect(await db.attachments.count()).toBe(0);
+      expect(await db.attachmentBlobs.count()).toBe(0);
+    });
+    expect(await screen.findByText("没有待清理的孤立图片 ✨")).toBeInTheDocument();
+  });
+
+  it("屏 36 自定义领域可删除并持久化，默认领域保留", async () => {
+    await db.open();
+    await repositories.appSettings.create({
+      key: "knowledge-domains",
+      value: ["数学"],
+    });
+    const user = await openProfile();
+    await user.click(screen.getByRole("button", { name: /领域词表/ }));
+    await user.click(
+      await screen.findByRole("button", { name: "删除自定义领域 数学" }),
+    );
+
+    await waitFor(async () => {
+      const saved = await repositories.appSettings.findBy(
+        "key",
+        "knowledge-domains",
+      );
+      expect(saved[0]?.value).toEqual([]);
+    });
+    expect(screen.getByText("机器人")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "删除自定义领域 数学" }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("屏 30 备份完成自动回到我的并显示成功反馈", async () => {
+    await db.open();
+    Object.defineProperty(URL, "createObjectURL", {
+      configurable: true,
+      value: vi.fn(() => "blob:backup"),
+    });
+    Object.defineProperty(URL, "revokeObjectURL", {
+      configurable: true,
+      value: vi.fn(),
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const user = await openProfile();
+    await user.click(screen.getByRole("button", { name: /数据备份/ }));
+    await user.click(await screen.findByRole("button", { name: "立即备份" }));
+
+    expect(
+      await screen.findByText("备份完成！文件已保存 ✅"),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole("heading", { name: "正在备份 ⏳" })).toBeNull();
+      expect(screen.queryByRole("heading", { name: "备份完成 ✅" })).toBeNull();
+    });
+    expect(screen.getByRole("region", { name: "数据管理" })).toBeInTheDocument();
   });
 });

@@ -1,5 +1,7 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { EmptyState } from "../../components/delight/EmptyState";
+import { emojiMap } from "../../emotion";
 import { StarRating } from "../../components/delight/StarRating";
 import { EMPTY_PAGE_COPY } from "../feedback/global-state";
 import type { MediaType, TravelRecord } from "../../db/models";
@@ -21,13 +23,13 @@ import {
   knowledgeStatusLabels,
   mediaCoverGradients,
   mediaStatusLabels,
-  mediaTypeIcons,
   mediaTypeLabels,
   mediaService,
   knowledgeService,
   travelService,
 } from "./archive-constants";
 import type { CityFootprintSort } from "./travel-service";
+import type { EntryKind } from "./entry-view";
 import type { ArchiveData } from "./useArchiveData";
 import type { ArchiveView } from "./useArchiveStack";
 import { canTransitionMediaStatus } from "./media-service";
@@ -50,7 +52,7 @@ export function ArchiveList({
   onOpenCity: (cityId: string) => void;
   onOpenWork: (workId: string) => void;
   onOpenKnowledgeDetail: (recordId: string) => void;
-  onEntry?: () => void;
+  onEntry?: (kind: EntryKind) => void;
 }) {
   return (
     <section className="archive-list" aria-label={`${view.kind} 列表`}>
@@ -59,6 +61,7 @@ export function ArchiveList({
           archive={archive}
           onClose={onClose}
           onOpenWork={onOpenWork}
+          onEntry={onEntry}
         />
       )}
       {view.kind === "knowledge" && (
@@ -113,10 +116,12 @@ function MediaList({
   archive,
   onClose,
   onOpenWork,
+  onEntry,
 }: {
   archive: ArchiveData;
   onClose: () => void;
   onOpenWork: (workId: string) => void;
+  onEntry?: (kind: EntryKind) => void;
 }) {
   const { works, activities } = archive;
 
@@ -141,8 +146,12 @@ function MediaList({
       <SubHeader
         title="影音与阅读"
         onClose={onClose}
-        actionLabel="新增作品"
+        actionLabel="新增观看行为"
         onAction={() => {
+          if (onEntry) {
+            onEntry("media");
+            return;
+          }
           archive.setEditingWork(undefined);
           archive.setForm("work");
         }}
@@ -170,7 +179,7 @@ function MediaList({
             className={archive.mediaTypeFilter === type ? "active" : ""}
             onClick={() => archive.setMediaTypeFilter(type)}
           >
-            {mediaTypeIcons[type]} {mediaTypeLabels[type]}
+            {emojiMap[type].emoji} {mediaTypeLabels[type]}
           </button>
         ))}
       </div>
@@ -248,13 +257,13 @@ function MediaList({
                     className="mrow-cover-image"
                   />
                 ) : (
-                  mediaTypeIcons[work.type]
+                  emojiMap[work.type].emoji
                 )}
               </span>
               <button
                 type="button"
                 className="mrow-main"
-                onClick={() => archive.setSelectedWorkId(work.id)}
+                onClick={() => onOpenWork(work.id)}
               >
                 <span className="mrow-title">{work.name}</span>
                 <span className="mrow-meta">
@@ -479,7 +488,7 @@ function KnowledgeList({
   archive: ArchiveData;
   onClose: () => void;
   onOpenKnowledgeDetail: (recordId: string) => void;
-  onEntry?: () => void;
+  onEntry?: (kind: EntryKind) => void;
 }) {
   const { domains, knowledgeStats } = archive;
   const totalHours = formatHours(knowledgeStats?.durationMinutes);
@@ -491,6 +500,10 @@ function KnowledgeList({
         onClose={onClose}
         actionLabel="新增学习记录"
         onAction={() => {
+          if (onEntry) {
+            onEntry("knowledge");
+            return;
+          }
           archive.setEditingKnowledge(undefined);
           archive.setForm("knowledge");
         }}
@@ -703,7 +716,7 @@ function KnowledgeList({
             title={EMPTY_PAGE_COPY.title}
             description={EMPTY_PAGE_COPY.description}
             actionLabel={EMPTY_PAGE_COPY.actionLabel}
-            onAction={onEntry}
+            onAction={onEntry ? () => onEntry("knowledge") : undefined}
             className="archive-empty"
           />
         )}
@@ -728,10 +741,12 @@ function TravelList({
 }) {
   const tripCount = archive.travelStats?.tripCount ?? 0;
   const cityCount = archive.travelStats?.uniqueCityCount ?? 0;
+  const travelManagerRef = useRef<HTMLDetailsElement>(null);
 
-  function toggleTravelForm(trip?: TravelRecord) {
+  function openTravelForm(trip?: TravelRecord) {
     archive.setEditingTrip(trip);
-    archive.setForm(archive.form === "travel" && !trip ? "" : "travel");
+    archive.setForm("travel");
+    if (travelManagerRef.current) travelManagerRef.current.open = true;
   }
 
   return (
@@ -740,7 +755,7 @@ function TravelList({
         title="旅行足迹 ✈️"
         onClose={onClose}
         actionLabel="新增旅程"
-        onAction={() => toggleTravelForm()}
+        onAction={() => openTravelForm()}
       />
 
       <div className="statgrid">
@@ -827,7 +842,7 @@ function TravelList({
         城市与景点可复用，统计「去过的城市数」按城市级到访去重 🗺️
       </p>
 
-      <details className="archive-reference-manager">
+      <details ref={travelManagerRef} className="archive-reference-manager">
         <summary>旅程记录与编辑（{tripCount}）</summary>
 
         <div className="archive-toolbar">
@@ -842,7 +857,7 @@ function TravelList({
           </select>
           <button
             className="primary-button"
-            onClick={() => toggleTravelForm()}
+            onClick={() => openTravelForm()}
           >
             新增旅程
           </button>
@@ -1022,7 +1037,7 @@ function TravelList({
                 <div className="archive-actions compact">
                   <button
                     className="text-button"
-                    onClick={() => toggleTravelForm(trip)}
+                    onClick={() => openTravelForm(trip)}
                   >
                     编辑
                   </button>

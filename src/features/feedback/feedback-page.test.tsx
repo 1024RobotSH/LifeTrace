@@ -62,7 +62,7 @@ describe("屏 40 · HEIC 转换失败提示", () => {
 });
 
 describe("屏 41 · 存储配额不足降级", () => {
-  it("说明文字不承诺文字已存，点「去备份」进入我的页", async () => {
+  it("说明文字明确文字已存，点「去备份」进入我的页", async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={["/archive"]}>
@@ -82,8 +82,8 @@ describe("屏 41 · 存储配额不足降级", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/仍可照常保存/)).toBeInTheDocument();
-    expect(screen.queryByText(/已经保存成功/)).not.toBeInTheDocument();
+    expect(screen.getByText(/文字记录已经保存成功/)).toBeInTheDocument();
+    expect(screen.queryByText(/仍可照常保存/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /去备份/ }));
     expect(await screen.findByText("备份入口探针")).toBeInTheDocument();
   });

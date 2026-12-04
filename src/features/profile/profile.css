@@ -2,9 +2,9 @@
 
 /* .page-shell 已提供 var(--gutter)，这里不得二次缩进 */
 .setgroup {
-  margin-bottom: var(--sp-section, 18px);
+  margin-bottom: var(--sp-section);
   display: grid;
-  gap: var(--sp-sm, 9px);
+  gap: var(--sp-sm);
 }
 
 .setgroup > h2 {
@@ -12,7 +12,7 @@
   padding: 0 6px;
   color: var(--ink-3);
   font-size: var(--fs-12);
-  font-weight: 600;
+  font-weight: var(--fw-semi);
 }
 
 .setgroup .profile-setting-link {
@@ -45,6 +45,13 @@
   background: var(--coral-l);
 }
 
+.profile-tagline {
+  margin: 2px 0 0;
+  color: var(--ink-3);
+  font-size: var(--fs-11);
+  text-align: center;
+}
+
 .profile-overlay {
   position: absolute;
   top: 0;
@@ -74,7 +81,7 @@
 
 .profile-sheet-block {
   margin: 0 var(--gutter) 12px;
-  padding: var(--sp-md, 14px);
+  padding: var(--sp-md);
   border-radius: var(--r-md);
   background: var(--surface);
   box-shadow: var(--shadow-s);
@@ -124,7 +131,7 @@
 
 .backup-progress {
   margin: 0 var(--gutter) 16px;
-  padding: 20px var(--sp-md, 14px);
+  padding: 20px var(--sp-md);
   border-radius: var(--r-lg);
   background: var(--grad-warm);
   color: var(--ink-deep);
@@ -137,8 +144,8 @@
 }
 
 .backup-progress-pct {
-  font-size: var(--fs-38, 38px);
-  font-weight: 800;
+  font-size: var(--fs-38);
+  font-weight: var(--fw-extra);
   line-height: 1;
 }
 
@@ -159,7 +166,7 @@
 
 .restore-preview {
   margin: 0 var(--gutter) 12px;
-  padding: var(--sp-md, 14px);
+  padding: var(--sp-md);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--canvas);
@@ -183,13 +190,23 @@
   border-radius: var(--r-sm);
   background: var(--grad-cool);
   color: var(--ink-deep);
-  font-size: var(--fs-26, 26px);
+  font-size: var(--fs-26);
 }
 
 .attachment-photo-cell.empty {
   border: 1.5px dashed var(--line);
   background: var(--canvas);
   color: var(--ink-3);
+}
+
+.attachment-photo-cell.is-selected {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.profile-sheet .attachment-clean-button {
+  margin-top: 16px;
+  background: var(--grad-cover-warm);
 }
 
 .domain-chip-list {
@@ -201,6 +218,11 @@
 
 .profile-sheet .domain-chip-list {
   margin-top: 0;
+}
+
+.domain-chip-list button.tag-del {
+  border: 0;
+  font-family: var(--font-family);
 }
 
 .profile-sheet .sel-row {
@@ -227,7 +249,7 @@
   justify-items: center;
   gap: 8px;
   margin: 0 var(--gutter);
-  padding: 20px var(--sp-md, 14px);
+  padding: 20px var(--sp-md);
   border-radius: var(--r-lg);
   background: var(--grad-warm);
   color: var(--ink-deep);
@@ -241,7 +263,7 @@
 
 .profile-sheet-about h3 {
   font-size: var(--fs-18);
-  font-weight: 800;
+  font-weight: var(--fw-extra);
 }
 
 .profile-sheet-about p {

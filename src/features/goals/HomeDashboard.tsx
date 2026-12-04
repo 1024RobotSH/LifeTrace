@@ -14,20 +14,26 @@ import {
   createCadenceService,
   type CadenceEvent,
 } from "../cadence/cadence-service";
+import {
+  CelebrationOverlay,
+  type CelebrationPayload,
+} from "../cadence/CelebrationOverlay";
 import { createBackupService } from "../backup/backup-service";
+import { loadReminderPreferences } from "../profile/profile-data";
 import { createGoalService, type AnnualGoalSummary } from "./goal-service";
 
 const repositories = createRepositories(db);
 const cadenceService = createCadenceService(db);
 const backupService = createBackupService(db);
 const goalService = createGoalService(db);
-const BACKUP_REMINDER_AGE = 30 * 24 * 60 * 60 * 1000;
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 type RecentActivity = {
   id: string;
   title: string;
   category: string;
   date: string;
+  href: string;
   icon: EmojiKey;
   iconTone: "orange" | "mint" | "blue" | "lemon";
 };
@@ -70,6 +76,9 @@ async function loadRecentActivities(): Promise<RecentActivity[]> {
       title: work?.name ?? "影音记录",
       category: work ? mediaLabels[work.type] : "影音",
       date,
+      href: work
+        ? `/archive?tab=media&work=${encodeURIComponent(work.id)}`
+        : "/archive?tab=media",
       icon: work?.type === "book" ? "book" : "movie",
       iconTone: "orange",
     });
@@ -81,6 +90,7 @@ async function loadRecentActivities(): Promise<RecentActivity[]> {
       title: record.title,
       category: "专业知识",
       date: record.studyDate,
+      href: `/archive?tab=knowledge&record=${encodeURIComponent(record.id)}`,
       icon: "knowledge",
       iconTone: "mint",
     });
@@ -92,6 +102,7 @@ async function loadRecentActivities(): Promise<RecentActivity[]> {
       title: trip.name || "旅行足迹",
       category: "旅行",
       date: trip.startDate,
+      href: "/archive?tab=travel",
       icon: "travel",
       iconTone: "blue",
     });
@@ -104,6 +115,7 @@ async function loadRecentActivities(): Promise<RecentActivity[]> {
       title: definition?.name ?? "关键事件",
       category: "关键事件",
       date: occurrence.occurrenceDate,
+      href: "/cadence",
       icon: definition?.iconKey ?? "cadence",
       iconTone: "lemon",
     });
@@ -132,25 +144,33 @@ export default function HomeDashboard() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [celebrate, setCelebrate] = useState(false);
+  const [celebration, setCelebration] = useState<CelebrationPayload>();
   const prevProgressRef = useRef<number | null>(null);
   const year = new Date().getFullYear();
 
   const reload = useCallback(async () => {
     setLoading(true);
     try {
-      const [nextEvents, nextSummary, nextBackupAt, nextRecentActivities] =
-        await Promise.all([
-          cadenceService.listEvents({ homeOnly: true }),
-          goalService.getSummary(year),
-          backupService.getLastBackupAt(),
-          loadRecentActivities(),
-        ]);
+      const [
+        nextEvents,
+        nextSummary,
+        nextBackupAt,
+        nextRecentActivities,
+        nextPreferences,
+      ] = await Promise.all([
+        cadenceService.listEvents({ homeOnly: true }),
+        goalService.getSummary(year),
+        backupService.getLastBackupAt(),
+        loadRecentActivities(),
+        loadReminderPreferences(),
+      ]);
       setEvents(nextEvents);
       setSummary(nextSummary);
       setRecentActivities(nextRecentActivities);
       setBackupReminder(
         nextBackupAt === null ||
-          Date.now() - nextBackupAt > BACKUP_REMINDER_AGE,
+          Date.now() - nextBackupAt >
+            nextPreferences.backupIntervalDays * DAY_IN_MS,
       );
       setError("");
     } catch (loadError) {
@@ -203,6 +223,14 @@ export default function HomeDashboard() {
         eventDefinitionId: event.definition.id,
         occurrenceDate: formatLocalDate(),
       });
+      const updated = await cadenceService.getEvent(event.definition.id);
+      if (updated) {
+        setCelebration({
+          name: event.definition.name,
+          count: updated.occurrenceCount,
+          dueDate: updated.dueDate,
+        });
+      }
       setNotice(emotionalCopy.saveSuccess);
       await reload();
     } catch (saveError) {
@@ -228,6 +256,12 @@ export default function HomeDashboard() {
         </p>
       )}
       <DelightToast message={notice} onDone={() => setNotice("")} />
+      {celebration && (
+        <CelebrationOverlay
+          {...celebration}
+          onDone={() => setCelebration(undefined)}
+        />
+      )}
       {loading ? (
         <p role="status">正在整理你的生活轨迹…</p>
       ) : (
@@ -282,17 +316,17 @@ export default function HomeDashboard() {
           </section>
 
           <section className="home-shortcuts">
-            <h2>快速记录</h2>
+            <h2>快捷记录</h2>
             <div>
-              <Link to="/archive">
+              <Link to="/archive?tab=media">
                 <span className="home-shortcut-icon orange">🎬</span>
                 <span>影音</span>
               </Link>
-              <Link to="/archive">
+              <Link to="/archive?tab=knowledge">
                 <span className="home-shortcut-icon mint">🧠</span>
                 <span>知识</span>
               </Link>
-              <Link to="/archive">
+              <Link to="/archive?tab=travel">
                 <span className="home-shortcut-icon blue">✈️</span>
                 <span>旅行</span>
               </Link>
@@ -382,7 +416,12 @@ export default function HomeDashboard() {
             {recentActivities.length ? (
               <div className="home-recent-list">
                 {recentActivities.map((activity) => (
-                  <article className="home-recent-item" key={activity.id}>
+                  <Link
+                    className="home-recent-item"
+                    key={activity.id}
+                    to={activity.href}
+                    aria-label={`查看${activity.title}详情`}
+                  >
                     <EmojiBadge
                       name={activity.icon}
                       decorative
@@ -394,7 +433,7 @@ export default function HomeDashboard() {
                         {formatRecentDate(activity.date)} · {activity.category}
                       </span>
                     </div>
-                  </article>
+                  </Link>
                 ))}
               </div>
             ) : (

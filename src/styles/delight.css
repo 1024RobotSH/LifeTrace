@@ -22,14 +22,14 @@
 }
 
 .illustration-float {
-  animation: lifetrace-float 3s ease-in-out infinite;
+  animation: lifetrace-float var(--dur-slow) ease infinite;
 }
 
 .empty-state .empty-illustration {
   width: 120px;
   height: 120px;
   margin-bottom: var(--sp-sm);
-  animation: lifetrace-float 3s ease-in-out infinite;
+  animation: lifetrace-float var(--dur-slow) ease infinite;
 }
 
 .empty-state h2 {
@@ -57,7 +57,7 @@
   font-size: var(--fs-12);
   font-weight: var(--fw-semi);
   white-space: nowrap;
-  animation: lifetrace-toast-in 320ms ease-out;
+  animation: lifetrace-toast-in var(--dur-base) ease;
   pointer-events: none;
 }
 
@@ -80,12 +80,12 @@
   font-size: var(--fs-18);
   line-height: 1;
   color: var(--line);
-  transition: transform 150ms ease, color 150ms ease;
+  transition: transform var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
 .star-rating .star.is-active {
   color: var(--lemon-d);
-  animation: lifetrace-sparkle 500ms ease-out both;
+  animation: lifetrace-sparkle var(--dur-celebrate) ease both;
 }
 
 .celebration {
@@ -104,19 +104,19 @@
   top: -12px;
   width: 8px;
   height: 14px;
-  border-radius: 2px;
-  animation: lifetrace-confetti-fall 1400ms ease-in forwards;
+  border-radius: var(--r-xs);
+  animation: lifetrace-confetti-fall var(--dur-slow) ease forwards;
 }
 
 .celebration-star {
   position: absolute;
   top: 8%;
   font-size: var(--fs-24);
-  animation: lifetrace-sparkle 700ms ease-out both;
+  animation: lifetrace-sparkle var(--dur-slow) ease both;
 }
 
 .completion-sparkle {
   margin-left: 6px;
   font-size: var(--fs-18);
-  animation: lifetrace-sparkle 600ms ease-out both;
+  animation: lifetrace-sparkle var(--dur-slow) ease both;
 }

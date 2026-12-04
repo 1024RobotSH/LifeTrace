@@ -25,8 +25,8 @@ function EmptyIllustration(): ReactNode {
         width="60"
         height="34"
         rx="6"
-        fill="var(--surface)"
-        stroke="var(--blue)"
+        fill="var(--art-page-rule)"
+        stroke="var(--art-page-line)"
         strokeWidth="3"
       />
       <line
@@ -34,7 +34,7 @@ function EmptyIllustration(): ReactNode {
         y1="64"
         x2="60"
         y2="98"
-        stroke="var(--blue)"
+        stroke="var(--art-page-line)"
         strokeWidth="2"
       />
       <ellipse
@@ -42,29 +42,29 @@ function EmptyIllustration(): ReactNode {
         cy="46"
         rx="26"
         ry="24"
-        fill="var(--lemon-l)"
-        stroke="var(--lemon)"
+        fill="var(--art-page-rule)"
+        stroke="var(--art-page-line)"
         strokeWidth="3"
       />
       <path
         d="M40 50 q-8 6 -2 14"
-        stroke="var(--lemon)"
+        stroke="var(--art-page-line)"
         strokeWidth="3"
         fill="none"
         strokeLinecap="round"
       />
       <path
         d="M80 50 q8 6 2 14"
-        stroke="var(--lemon)"
+        stroke="var(--art-page-line)"
         strokeWidth="3"
         fill="none"
         strokeLinecap="round"
       />
-      <circle cx="51" cy="42" r="2.5" fill="var(--ink)" />
-      <circle cx="69" cy="42" r="2.5" fill="var(--ink)" />
-      <path d="M57 48 l3 4 3 -4 z" fill="var(--orange)" />
-      <circle cx="45" cy="50" r="3" fill="var(--coral)" opacity="0.5" />
-      <circle cx="75" cy="50" r="3" fill="var(--coral)" opacity="0.5" />
+      <circle cx="51" cy="42" r="2.5" fill="var(--art-eye)" />
+      <circle cx="69" cy="42" r="2.5" fill="var(--art-eye)" />
+      <path d="M57 48 l3 4 3 -4 z" fill="var(--art-mouth)" />
+      <circle cx="45" cy="50" r="3" fill="var(--art-cheek)" opacity="0.5" />
+      <circle cx="75" cy="50" r="3" fill="var(--art-cheek)" opacity="0.5" />
     </svg>
   );
 }

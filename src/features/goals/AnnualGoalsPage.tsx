@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { EmptyState } from "../../components/delight/EmptyState";
 import { CelebrationBurst } from "../../components/delight/CelebrationBurst";
 import { DelightToast } from "../../components/delight/DelightToast";
-import { emotionalCopy } from "../../emotion";
+import { emojiMap, emotionalCopy } from "../../emotion";
 import { db } from "../../db/database";
 import {
   createStatisticsService,
@@ -20,7 +20,6 @@ import {
   goalMetaText,
   goalPercent,
   goalTone,
-  goalTypeIcons,
   goalValueText,
   type YearOverview,
 } from "./annual-view";
@@ -51,6 +50,7 @@ export default function AnnualGoalsPage() {
   const [notice, setNotice] = useState("");
   const [celebrate, setCelebrate] = useState(false);
   const prevProgressRef = useRef<number | null>(overallProgress);
+  const prevGoalProgressRef = useRef(new Map<string, number>());
   const nav = useAnnualStack();
 
   const reload = useCallback(async () => {
@@ -106,6 +106,27 @@ export default function AnnualGoalsPage() {
     }
     prevProgressRef.current = overallProgress;
   }, [overallProgress]);
+
+  useEffect(() => {
+    const previous = prevGoalProgressRef.current;
+    if (
+      previous.size > 0 &&
+      items.some((item) => {
+        const percent = goalPercent(item);
+        const previousPercent = previous.get(item.goal.id);
+        return (
+          previousPercent !== undefined &&
+          previousPercent < 100 &&
+          percent >= 100
+        );
+      })
+    ) {
+      setCelebrate(true);
+    }
+    prevGoalProgressRef.current = new Map(
+      items.map((item) => [item.goal.id, goalPercent(item)]),
+    );
+  }, [items]);
 
   const editView = [...nav.stack]
     .reverse()
@@ -254,7 +275,7 @@ export default function AnnualGoalsPage() {
                     className={`ic tone-${goalTone(item.goal.goalType)}`}
                     aria-hidden="true"
                   >
-                    {goalTypeIcons[item.goal.goalType]}
+                    {emojiMap[item.goal.goalType].emoji}
                   </span>
                   <span className="nm">
                     <h2>{item.goal.name}</h2>

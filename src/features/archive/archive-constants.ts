@@ -25,14 +25,6 @@ export const mediaTypeLabels: Record<MediaType, string> = {
   book: "书籍",
 };
 
-export const mediaTypeIcons: Record<MediaType, string> = {
-  movie: "🎬",
-  series: "📺",
-  variety: "🎤",
-  documentary: "🎥",
-  book: "📖",
-};
-
 export const mediaStatusLabels: Record<MediaActivity["status"], string> = {
   planned: "计划中",
   "in-progress": "进行中",

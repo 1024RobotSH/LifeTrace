@@ -68,9 +68,9 @@ async function seed() {
   return { work, city };
 }
 
-function renderArchive() {
+function renderArchive(entry = "/archive") {
   return render(
-    <MemoryRouter initialEntries={["/archive"]}>
+    <MemoryRouter initialEntries={[entry]}>
       <App />
     </MemoryRouter>,
   );
@@ -130,7 +130,19 @@ describe("屏 14 / 15 / 48 · 搜索三态", () => {
     await user.click(await screen.findByRole("button", { name: /搜索作品、城市、知识点/ }));
     expect(screen.getByRole("heading", { name: /搜索 🔍/ })).toBeInTheDocument();
     expect(document.querySelector(".search-recent")).toBeNull();
+    expect(screen.getByRole("group", { name: "热门搜索" })).toBeInTheDocument();
     expect(searchInput()).toHaveValue("");
+  });
+
+  it("点击热门搜索词会填入关键词并展示结果", async () => {
+    await seed();
+    const user = userEvent.setup();
+    renderArchive();
+
+    await user.click(searchEntry());
+    await user.click(screen.getByRole("button", { name: "星际穿越" }));
+    expect(searchInput()).toHaveValue("星际穿越");
+    expect(document.querySelectorAll(".search-hit")).toHaveLength(1);
   });
 
   it("有命中进入结果态，类型 chip 计数与命中行一致", async () => {
@@ -230,6 +242,26 @@ describe("详情层 · 8 / 16 / 17 与来源还原", () => {
     expect(screen.getByRole("heading", { name: /专业知识/ })).toBeInTheDocument();
   });
 
+  it("旅行页点新增会展开旅程面板并显示表单", async () => {
+    await seed();
+    const user = userEvent.setup();
+    renderArchive();
+
+    await user.click(await screen.findByRole("button", { name: "旅行足迹" }));
+    const manager = document.querySelector<HTMLDetailsElement>(
+      ".archive-reference-manager",
+    );
+    expect(manager?.open).toBe(false);
+
+    const header = document.querySelector(".archive-list .sub-header") as HTMLElement;
+    await user.click(within(header).getByRole("button", { name: "新增旅程" }));
+    expect(manager?.open).toBe(true);
+    expect(
+      screen.getByRole("heading", { name: "记录一段旅程" }),
+    ).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "旅程名称" })).toBeVisible();
+  });
+
   it("旅行足迹 13 → 17 城市详情 → 返回 13", async () => {
     await seed();
     const user = userEvent.setup();
@@ -246,16 +278,25 @@ describe("详情层 · 8 / 16 / 17 与来源还原", () => {
     expect(screen.getByRole("heading", { name: /旅行足迹/ })).toBeInTheDocument();
   });
 
-  it("屏 11 默认不展开「观看记录」面板，点行才展开", async () => {
+  it("屏 11 点击作品行直接进入屏 8 详情", async () => {
     await seed();
     const user = userEvent.setup();
     renderArchive();
 
     await user.click(await screen.findByRole("button", { name: "影音与阅读" }));
-    expect(document.querySelectorAll(".archive-activity")).toHaveLength(0);
-
     await user.click(document.querySelector(".archive-list .mrow-main") as HTMLElement);
-    expect(document.querySelectorAll(".archive-activity")).toHaveLength(1);
+
+    const detail = await screen.findByRole("region", { name: "作品详情" });
+    expect(within(detail).getByRole("heading", { name: "星际穿越" })).toBeInTheDocument();
+    expect(detail.querySelector(".timeline .tl-item")).not.toBeNull();
+  });
+
+  it("支持从总览深链打开指定作品详情", async () => {
+    const { work } = await seed();
+    renderArchive(`/archive?tab=media&work=${work.id}`);
+
+    const detail = await screen.findByRole("region", { name: "作品详情" });
+    expect(within(detail).getByRole("heading", { name: "星际穿越" })).toBeInTheDocument();
   });
 
   it("列表筛选状态在进出详情后保持", async () => {

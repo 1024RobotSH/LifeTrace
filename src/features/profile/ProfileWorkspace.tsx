@@ -18,7 +18,11 @@ import {
   type ProfileData,
 } from "./profile-data";
 import { ProfileConfirmDialog } from "./ProfileConfirmDialog";
-import { PROFILE_SETTING_GROUPS, type ProfileSettingKey } from "./profile-view";
+import {
+  companionshipDays,
+  PROFILE_SETTING_GROUPS,
+  type ProfileSettingKey,
+} from "./profile-view";
 import {
   AboutView,
   AttachmentView,
@@ -36,17 +40,10 @@ import { useProfileStack } from "./useProfileStack";
 const FALLBACK = "这一步好像没成功呢，再试一次吧～";
 const repositories = createRepositories(db);
 
-function localDateKey(timestamp: number): string {
-  const date = new Date(timestamp);
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-}
+type ProfileStats = { records: number; cities: number; days: number };
 
-type ProfileStats = { records: number; cities: number; activeDays: number };
-
-/** 屏 6 概览统计：口径与 I-02 的 ProfileOverview 一致，不在本轮改业务规则。 */
-function ProfileOverview() {
+/** 屏 6 概览统计：记录数、城市数与累计陪伴天数。 */
+function ProfileOverview({ refreshKey }: { refreshKey: number }) {
   const [stats, setStats] = useState<ProfileStats>();
 
   useEffect(() => {
@@ -97,19 +94,17 @@ function ProfileOverview() {
           setStats({
             records: records.length,
             cities: cityIds.size,
-            activeDays: new Set(
-              records.map((record) => localDateKey(record.createdAt)),
-            ).size,
+            days: companionshipDays(records),
           });
         },
       )
       .catch(() => {
-        if (active) setStats({ records: 0, cities: 0, activeDays: 0 });
+        if (active) setStats({ records: 0, cities: 0, days: 0 });
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshKey]);
 
   return (
     <>
@@ -132,8 +127,8 @@ function ProfileOverview() {
           <span>座城市</span>
         </div>
         <div>
-          <strong>{stats?.activeDays ?? "—"}</strong>
-          <span>记录天数</span>
+          <strong>{stats?.days ?? "—"}</strong>
+          <span>天陪伴</span>
         </div>
       </section>
     </>
@@ -149,6 +144,7 @@ export default function ProfileWorkspace() {
   const [busy, setBusy] = useState(false);
   const [restorePreview, setRestorePreview] = useState<RestorePreview>();
   const [progress, setProgress] = useState(0);
+  const [overviewRevision, setOverviewRevision] = useState(0);
 
   const reload = useCallback(async () => {
     try {
@@ -190,7 +186,9 @@ export default function ProfileWorkspace() {
       window.clearInterval(timer);
       setProgress(100);
       await reload();
-      nav.replace({ kind: "backup-done" });
+      setOverviewRevision((value) => value + 1);
+      setNotice("备份完成！文件已保存 ✅");
+      nav.reset();
     } catch (backupError) {
       window.clearInterval(timer);
       setError(errorMessage(backupError, FALLBACK));
@@ -229,12 +227,12 @@ export default function ProfileWorkspace() {
     }
   }
 
-  async function confirmCleanOrphan(id: string) {
+  async function confirmCleanOrphans(ids: string[]) {
     setBusy(true);
     setError("");
     try {
-      await deleteOrphan(id);
-      setNotice("未被引用的图片已清理。");
+      for (const id of ids) await deleteOrphan(id);
+      setNotice(`${ids.length} 张未被引用的图片已清理。`);
       await reload();
       nav.pop();
     } catch (cleanError) {
@@ -286,7 +284,7 @@ export default function ProfileWorkspace() {
         <EmojiBadge name="profile" className="page-emoji" />
         <h1>我的</h1>
       </header>
-      <ProfileOverview />
+      <ProfileOverview refreshKey={overviewRevision} />
       {error && (
         <p className="profile-overview-error" role="alert">
           {error}
@@ -325,6 +323,8 @@ export default function ProfileWorkspace() {
           ))}
         </section>
       ))}
+
+      <p className="profile-tagline">记录生活的点滴，留下时间的轨迹 🌈</p>
 
       {top?.kind === "settings" && currentSetting === "backup" && (
         <div className="profile-overlay">
@@ -365,9 +365,7 @@ export default function ProfileWorkspace() {
         <div className="profile-overlay">
           <AttachmentView
             {...viewProps}
-            onClean={(id, name) =>
-              nav.push({ kind: "attachment-clean", id, name })
-            }
+            onClean={(ids) => nav.push({ kind: "attachment-clean", ids })}
           />
         </div>
       )}
@@ -389,13 +387,13 @@ export default function ProfileWorkspace() {
           <AboutView onBack={nav.pop} version={__APP_VERSION__} />
         </div>
       )}
-      {(top?.kind === "backup-progress" || top?.kind === "backup-done") && (
+      {top?.kind === "backup-progress" && (
         <div className="profile-overlay">
           <BackupProgressView
             percent={progress}
             recordCount={data?.recordCount ?? 0}
             attachmentCount={data?.summary?.attachmentCount ?? 0}
-            done={top.kind === "backup-done"}
+            done={false}
             onBack={nav.reset}
           />
         </div>
@@ -429,15 +427,15 @@ export default function ProfileWorkspace() {
       )}
       {top?.kind === "attachment-clean" && (
         <ProfileConfirmDialog
-          title="清理这张图片？"
+          title={`清理选中的 ${top.ids.length} 张图片？`}
           cancelLabel="再想想"
           confirmLabel="确认清理"
           danger
           busy={busy}
           onCancel={nav.pop}
-          onConfirm={() => void confirmCleanOrphan(top.id)}
+          onConfirm={() => void confirmCleanOrphans(top.ids)}
         >
-          {`清理未被档案引用的图片「${top.name}」？此操作无法撤销。`}
+          仅清理已确认未被档案引用的选中图片，此操作无法撤销。
         </ProfileConfirmDialog>
       )}
       {top?.kind === "clear-confirm" && (

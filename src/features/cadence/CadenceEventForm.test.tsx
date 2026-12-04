@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { EventDefinition } from "../../db/models";
+import { DEFAULT_REMINDER_PREFERENCES } from "../profile/profile-view";
 import { CadenceEventForm } from "./CadenceEventForm";
 import type { CadenceData } from "./useCadenceData";
 
@@ -22,6 +23,7 @@ function fakeCadence() {
   return {
     busy: false,
     error: "",
+    preferences: { ...DEFAULT_REMINDER_PREFERENCES },
     saveDefinition: vi.fn(async () => true),
     setDefinitionPatch: vi.fn(async () => true),
   } as unknown as CadenceData & {
@@ -42,6 +44,7 @@ describe("CadenceEventForm：屏 18 / 20 表单（I-04 §5 G3）", () => {
     expect(screen.getByRole("heading", { name: "新建事件 ⏰" })).toBeInTheDocument();
     expect(screen.getByText("给重要的事设置一个节奏")).toBeInTheDocument();
     expect(screen.getAllByRole("radio")).toHaveLength(9);
+    expect(screen.getByLabelText("首次发生日期")).toBeRequired();
     expect(screen.getByRole("button", { name: "保存事件 ✨" })).toBeInTheDocument();
     expect(screen.queryByText(/修改周期只影响/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /删除这个事件/ })).not.toBeInTheDocument();
@@ -75,8 +78,12 @@ describe("CadenceEventForm：屏 18 / 20 表单（I-04 §5 G3）", () => {
     );
     await user.type(screen.getByRole("textbox", { name: "事件名称" }), "年度体检");
     await user.type(screen.getByRole("textbox", { name: "分类（可选）" }), "健康");
+    fireEvent.change(screen.getByLabelText("首次发生日期"), {
+      target: { value: "2026-11-08" },
+    });
     await user.type(screen.getByRole("spinbutton", { name: "周期数值" }), "90");
     await user.selectOptions(screen.getByRole("combobox", { name: "周期单位" }), "days");
+    await user.clear(screen.getByRole("spinbutton", { name: "提醒阈值" }));
     await user.type(screen.getByRole("spinbutton", { name: "提醒阈值" }), "7");
     await user.click(screen.getByRole("radio", { name: "🏥 体检" }));
     await user.click(screen.getByRole("button", { name: "保存事件 ✨" }));
@@ -84,6 +91,7 @@ describe("CadenceEventForm：屏 18 / 20 表单（I-04 §5 G3）", () => {
       expect.objectContaining({
         name: "年度体检",
         category: "健康",
+        firstOccurredDate: "2026-11-08",
         iconKey: "checkup",
         period: { unit: "days", value: 90 },
         reminderThresholdDays: 7,

@@ -9,10 +9,9 @@ import type { ProfileSettingKey } from "./profile-view";
 export type ProfileView =
   | { kind: "settings"; key: ProfileSettingKey }
   | { kind: "backup-progress" }
-  | { kind: "backup-done" }
   | { kind: "json-confirm" }
   | { kind: "restore-confirm" }
-  | { kind: "attachment-clean"; id: string; name: string }
+  | { kind: "attachment-clean"; ids: string[] }
   | { kind: "clear-confirm" };
 
 type HistoryState = { profileDepth?: number } | null;

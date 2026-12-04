@@ -1,4 +1,5 @@
 import type { AnnualStatistics } from "../report/statistics-service";
+import { emojiMap } from "../../emotion";
 import {
   buildAnnualStatCards,
   buildGoalInput,
@@ -8,7 +9,6 @@ import {
   goalMetaText,
   goalPercent,
   goalTone,
-  goalTypeIcons,
   goalValueText,
   sourceLabels,
 } from "./annual-view";
@@ -96,7 +96,7 @@ describe("I-05 年度域纯函数", () => {
     expect(goalTone("time")).toBe("mint");
     expect(goalTone("milestone")).toBe("blue");
     expect(goalTone("habit")).toBe("lemon");
-    expect(goalTypeIcons.habit).toBe("🔄");
+    expect(emojiMap.habit.emoji).toBe("🔄");
     expect(sourceLabels.hybrid).toBe("自动 + 手动");
   });
 

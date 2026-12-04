@@ -54,11 +54,11 @@ describe("I-08 屏 40 / 41 / 9 / 47 文案与变体", () => {
     expect(copy.confirmAction).toBe("retry");
   });
 
-  it("屏 41 弹窗不承诺文字已保存，并引导去备份", () => {
+  it("屏 41 弹窗明确文字已保存，并引导去备份", () => {
     const copy = FAILURE_DIALOG_COPY.quota;
     expect(copy.title).toBe("图片暂时存不下了");
-    expect(copy.lines.join("")).not.toContain("已经保存成功");
-    expect(copy.lines.join("")).toContain("仍可照常保存");
+    expect(copy.lines.join("")).toContain("文字记录已经保存成功");
+    expect(copy.lines.join("")).not.toContain("仍可照常保存");
     expect(copy.cancelLabel).toBe("稍后再传");
     expect(copy.confirmLabel).toContain("去备份");
     expect(copy.confirmAction).toBe("backup");

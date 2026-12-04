@@ -149,6 +149,17 @@ describe("knowledge archive service", () => {
       domainDistribution: { 机器人: 1 },
     });
   });
+
+  it("removes only custom domains from the persisted vocabulary", async () => {
+    const database = await createDatabase();
+    const service = createKnowledgeService(database);
+    await service.addDomain("计算机视觉");
+    await service.removeDomain("计算机视觉");
+    expect(await service.getDomains()).not.toContain("计算机视觉");
+    await expect(service.removeDomain("机器人")).rejects.toThrow(
+      "默认领域不可删除",
+    );
+  });
 });
 
 describe("travel archive service", () => {

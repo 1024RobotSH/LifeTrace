@@ -1,6 +1,7 @@
 import {
   backupProgressText,
   clearDataConfirmText,
+  companionshipDays,
   DEFAULT_REMINDER_PREFERENCES,
   formatBytes,
   formatFullDate,
@@ -44,7 +45,25 @@ describe("I-07 profile-view 纯函数", () => {
         "clear",
       ]),
     );
-    expect(PROFILE_SETTING_GROUPS[1].items.find((item) => item.key === "clear")?.dangerous).toBe(true);
+    expect(PROFILE_SETTING_GROUPS.map((group) => group.title)).toEqual([
+      "数据管理",
+      "系统配置",
+      "关于",
+    ]);
+    expect(PROFILE_SETTING_GROUPS[2].items.find((item) => item.key === "clear")?.dangerous).toBe(true);
+  });
+
+  it("屏 6 天陪伴按最早记录累计自然日而非记录日去重", () => {
+    const first = new Date(2026, 0, 1, 12).getTime();
+    const now = new Date(2026, 0, 3, 9).getTime();
+    expect(companionshipDays([], now)).toBe(0);
+    expect(
+      companionshipDays(
+        [{ createdAt: first }, { createdAt: first + 60_000 }],
+        now,
+      ),
+    ).toBe(3);
+    expect(companionshipDays([{ createdAt: now }], now)).toBe(1);
   });
 
   it("九屏标题映射齐全", () => {

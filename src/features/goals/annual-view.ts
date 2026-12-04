@@ -1,3 +1,4 @@
+import { emojiMap } from "../../emotion";
 import type {
   AnnualGoal,
   GoalDataSource,
@@ -14,13 +15,6 @@ export const goalTypeLabels: Record<GoalType, string> = {
   time: "时间型",
   milestone: "里程碑型",
   habit: "习惯型",
-};
-
-export const goalTypeIcons: Record<GoalType, string> = {
-  quantity: "🔢",
-  time: "⏱️",
-  milestone: "🏁",
-  habit: "🔄",
 };
 
 export const sourceLabels: Record<GoalDataSource, string> = {
@@ -78,9 +72,9 @@ export function goalMetaText(item: GoalProgress): string {
     const period = { week: "本周", month: "本月", quarter: "本季度" }[
       goal.statisticPeriod
     ];
-    return `${goalTypeIcons[goal.goalType]} ${goalTypeLabels[goal.goalType]} · ${period}`;
+    return `${emojiMap[goal.goalType].emoji} ${goalTypeLabels[goal.goalType]} · ${period}`;
   }
-  return `${goalTypeIcons[goal.goalType]} ${goalTypeLabels[goal.goalType]} · ${sourceLabels[goal.dataSource]}`;
+  return `${emojiMap[goal.goalType].emoji} ${goalTypeLabels[goal.goalType]} · ${sourceLabels[goal.dataSource]}`;
 }
 
 /** 屏 24 Hero 脚注：达标给庆祝文案，未达标给剩余量 */

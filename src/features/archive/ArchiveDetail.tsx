@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { MediaType } from "../../db/models";
 import { formatLocalDate } from "../../utils/date";
+import { emojiMap } from "../../emotion";
 import {
   AttachmentField,
   AttachmentGallery,
@@ -10,7 +11,6 @@ import { ArchiveForm, Field } from "./ArchiveForm";
 import {
   knowledgeStatusLabels,
   mediaStatusLabels,
-  mediaTypeIcons,
   mediaTypeLabels,
   searchService,
 } from "./archive-constants";
@@ -94,7 +94,7 @@ export function ArchiveWorkDetail({
           />
         ) : (
           <span className="work-cover-emoji" aria-hidden="true">
-            {mediaTypeIcons[work.type]}
+            {emojiMap[work.type].emoji}
           </span>
         )}
       </div>

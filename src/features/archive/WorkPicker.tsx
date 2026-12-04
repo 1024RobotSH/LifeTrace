@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import type { MediaType } from "../../db/models";
-import { mediaTypeIcons } from "./archive-constants";
 import {
   workIcon,
   workPickerGroupTitle,
@@ -83,7 +82,7 @@ export function WorkPicker({
             onClick={() => onPick(work.id, work.name)}
           >
             <span className="lrow-icon" style={{ background: "var(--grad-cover-dark)", color: "var(--on-primary)" }}>
-              {workIcon(work.type) || mediaTypeIcons[work.type]}
+              {workIcon(work.type)}
             </span>
             <span className="lrow-main">
               <span className="lrow-title">{work.name}</span>

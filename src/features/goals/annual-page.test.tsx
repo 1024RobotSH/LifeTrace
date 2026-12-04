@@ -135,4 +135,42 @@ describe("I-05 · 屏 4 / 22 / 23 / 24 行为闭环", () => {
     });
     expect(screen.queryByRole("heading", { name: "看 30 部电影" })).not.toBeInTheDocument();
   });
+
+  it("单个目标从不足 100% 到达成时触发庆祝，无需全部目标完成", async () => {
+    const repos = await seed();
+    await repos.annualGoals.create({
+      name: "读完五本书",
+      year: 2026,
+      goalType: "quantity",
+      targetValue: 5,
+      unit: "本",
+      weight: 1,
+      dataSource: "manual",
+      currentValue: 0,
+      dataFilter: { dataTypes: [], filters: {} },
+      status: "in-progress",
+    });
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <AnnualGoalsPage />
+      </MemoryRouter>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "看 30 部电影" }));
+    expect(screen.queryByRole("dialog", { name: "目标达成" })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "编辑" }));
+    const current = await screen.findByRole("spinbutton", { name: "当前进度" });
+    await user.clear(current);
+    await user.type(current, "30");
+    await user.click(screen.getByRole("button", { name: "保存目标" }));
+
+    expect(
+      await screen.findByRole("dialog", { name: "目标达成" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "年度整体进度" })).toHaveAttribute(
+      "aria-valuenow",
+      "50",
+    );
+  });
 });

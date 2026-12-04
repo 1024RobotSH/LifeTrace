@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * 只在栈非空时 pushState，popstate 只处理带 `cadenceDepth` 的 state。
  */
 export type CadenceView =
+  | { kind: "manage" }
   | { kind: "detail"; id: string }
   | { kind: "create" }
   | { kind: "edit"; id: string }

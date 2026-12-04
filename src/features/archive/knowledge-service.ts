@@ -100,6 +100,15 @@ export function createKnowledgeService(database: LifeTraceDatabase) {
       return getDomains();
     },
 
+    async removeDomain(value: string): Promise<string[]> {
+      if (DEFAULT_KNOWLEDGE_DOMAINS.includes(value as (typeof DEFAULT_KNOWLEDGE_DOMAINS)[number])) {
+        throw new Error("默认领域不可删除。");
+      }
+      const saved = await getSavedDomains();
+      await saveCustomDomains(saved.filter((domain) => domain !== value));
+      return getDomains();
+    },
+
     async list(filters: KnowledgeFilters = {}): Promise<KnowledgeRecord[]> {
       const query = filters.query?.trim().toLocaleLowerCase();
       return (await knowledgeRecords.getAll())

@@ -108,9 +108,14 @@ export function buildEventMeta(event: CadenceEvent, today: string): string {
 export type EventChip = { label: string; tone: "coral" | "lemon" };
 
 /** 状态 chip：逾期 → coral，即将到期 → lemon（DESIGN §2.2 唯一配对） */
-export function buildEventChips(event: CadenceEvent): EventChip[] {
+export function buildEventChips(
+  event: CadenceEvent,
+  { showOverdue = true }: { showOverdue?: boolean } = {},
+): EventChip[] {
   if (event.reminder.kind === "overdue") {
-    return [{ label: `已逾期 ${event.reminder.overdueDays} 天`, tone: "coral" }];
+    return showOverdue
+      ? [{ label: `已逾期 ${event.reminder.overdueDays} 天`, tone: "coral" }]
+      : [];
   }
   if (event.reminder.kind === "due-soon") {
     return [{ label: "即将到期", tone: "lemon" }];

@@ -129,7 +129,7 @@
 .more-toggle {
   border: 0;
   background: none;
-  color: var(--orange);
+  color: var(--orange-ink);
   font-size: var(--fs-12);
   font-family: var(--font-family);
   margin-bottom: 12px;

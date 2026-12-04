@@ -1,4 +1,6 @@
 import type { AttachmentStorageSummary } from "../attachments/attachment-service";
+import type { EntityBase } from "../../db/models";
+import { differenceInLocalDays, formatLocalDate } from "../../utils/date";
 
 /** I-07 屏 6 的九个设置入口。 */
 export type ProfileSettingKey =
@@ -82,6 +84,11 @@ export const PROFILE_SETTING_GROUPS: ProfileSettingGroup[] = [
         title: "提醒偏好",
         hint: "阈值与展示方式（仅应用内）",
       },
+    ],
+  },
+  {
+    title: "关于",
+    items: [
       {
         key: "about",
         icon: "💛",
@@ -100,6 +107,20 @@ export const PROFILE_SETTING_GROUPS: ProfileSettingGroup[] = [
     ],
   },
 ];
+
+/** 屏 6「天陪伴」：从最早记录所在自然日至今天，首日计一天。 */
+export function companionshipDays(
+  records: Array<Pick<EntityBase, "createdAt">>,
+  now: number = Date.now(),
+): number {
+  if (!records.length) return 0;
+  const firstRecordAt = Math.min(...records.map((record) => record.createdAt));
+  const elapsed = differenceInLocalDays(
+    formatLocalDate(new Date(firstRecordAt)),
+    formatLocalDate(new Date(now)),
+  );
+  return Math.max(1, elapsed + 1);
+}
 
 export const PROFILE_SCREEN_TITLES: Record<ProfileSettingKey, string> = {
   backup: "数据备份 💾",

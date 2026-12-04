@@ -12,6 +12,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  Reflect.deleteProperty(navigator, "clipboard");
   db.close();
   await db.delete();
 });
@@ -63,6 +64,13 @@ describe("I-05 · 屏 5 / 25 / 26 / 27 / 28 行为闭环", () => {
   it("屏 26 → 28：预览与复制/MD/打印三路径均可达", async () => {
     await db.open();
     const user = userEvent.setup();
+    const writeText = vi.fn((text: string) =>
+      Promise.resolve(text).then(() => undefined),
+    );
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
     render(
       <MemoryRouter>
         <ReportPage />
@@ -80,8 +88,38 @@ describe("I-05 · 屏 5 / 25 / 26 / 27 / 28 行为闭环", () => {
     for (const label of ["复制全文", "导出 Markdown 文件", "打印 / 存为 PDF"]) {
       expect(screen.getByRole("button", { name: new RegExp(label) })).toBeInTheDocument();
     }
+    await user.click(screen.getByRole("button", { name: /复制全文/ }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledOnce());
+    const copied = writeText.mock.calls[0]?.[0] as string;
+    expect(copied).toContain(`# ${new Date().getFullYear()} 年度生活报告`);
+    expect(copied).toContain("\n## 🎬 娱乐");
+    expect(await screen.findByText("已复制 Markdown 到剪贴板。")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "返回报告预览" }));
     expect(screen.getByRole("dialog", { name: "报告预览" })).toBeInTheDocument();
+  });
+
+  it("历史快照可从报告主页再次进入，无需重新保存", async () => {
+    await db.open();
+    const service = createReportService(db);
+    const year = new Date().getFullYear();
+    await service.createSnapshot(year);
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <ReportPage />
+      </MemoryRouter>,
+    );
+
+    await user.click(
+      await screen.findByRole("button", { name: "历史快照" }),
+    );
+    const snapshots = await screen.findByRole("dialog", { name: "历史快照" });
+    expect(snapshots.querySelectorAll(".snapshot-row")).toHaveLength(1);
+    expect(screen.queryByText("快照保存好啦！")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "查看" }));
+    expect(
+      await screen.findByRole("dialog", { name: "只读快照" }),
+    ).toBeInTheDocument();
   });
 
   it("屏 27：保存快照给成功反馈，查看/删除确认闭环", async () => {

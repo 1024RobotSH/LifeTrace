@@ -19,7 +19,6 @@ import {
   buildReportMarkdown,
   createReportService,
   REFLECTION_FIELD_META,
-  stripMarkdown,
   type ReflectionFields,
 } from "./report-service";
 import { buildSnapshotFileName, formatSnapshotDateTime } from "./report-view";
@@ -127,13 +126,13 @@ export default function ReportPage() {
     }
   }
 
-  async function copyPlainText() {
+  async function copyMarkdown() {
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      await navigator.clipboard.writeText(stripMarkdown(previewMarkdown));
-      setNotice("已复制纯文本到剪贴板。");
+      await navigator.clipboard.writeText(previewMarkdown);
+      setNotice("已复制 Markdown 到剪贴板。");
     } catch (actionError) {
       setError(getError(actionError));
     } finally {
@@ -252,6 +251,13 @@ export default function ReportPage() {
                 )}
               </select>
             </label>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => nav.push({ kind: "snapshots" })}
+            >
+              历史快照
+            </button>
           </div>
 
           {loading ? (
@@ -391,7 +397,7 @@ export default function ReportPage() {
           fileName={buildSnapshotFileName(year)}
           busy={busy}
           onClose={nav.pop}
-          onCopy={() => void copyPlainText()}
+          onCopy={() => void copyMarkdown()}
           onMarkdown={exportMarkdown}
           onPrint={printReport}
         />

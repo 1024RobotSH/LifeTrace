@@ -128,7 +128,7 @@ a {
   margin: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 14px var(--gutter) calc(100px + env(safe-area-inset-bottom));
+  padding: calc(14px + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
   scrollbar-width: none;
   overscroll-behavior-y: contain;
 }
@@ -148,6 +148,7 @@ a {
 .page-header h1 {
   margin: 0;
   font-size: var(--fs-26);
+  font-weight: var(--fw-extra);
   line-height: 1.2;
 }
 
@@ -194,7 +195,7 @@ a {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: start;
-  padding: 8px var(--sp-sm) env(safe-area-inset-bottom);
+  padding: 8px max(var(--sp-sm), env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--sp-sm), env(safe-area-inset-left));
   background: var(--scrim);
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--line);
@@ -221,7 +222,7 @@ a {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: var(--sp-xs);
   /* §7.1 Tab Bar：非激活文字 --ink-3 */
   color: var(--ink-3);
   text-decoration: none;
@@ -236,7 +237,7 @@ a {
 }
 
 .tab-item.active .tab-emoji {
-  animation: lifetrace-bounce 300ms ease-out;
+  animation: lifetrace-bounce var(--dur-base) ease;
 }
 
 .tab-emoji {
@@ -260,7 +261,7 @@ a {
 .empty-illustration {
   font-size: var(--fs-art-xl);
   margin-bottom: var(--sp-sm);
-  animation: lifetrace-bounce 450ms ease-in-out 2;
+  animation: lifetrace-bounce var(--dur-celebrate) ease 2;
 }
 
 .primary-button {
@@ -345,7 +346,7 @@ a {
 
 .profile-hero strong {
   font-size: var(--fs-16);
-  font-weight: 800;
+  font-weight: var(--fw-extra);
 }
 
 .profile-hero p {
@@ -377,7 +378,7 @@ a {
 
 .profile-stats strong {
   font-size: var(--fs-18);
-  font-weight: 800;
+  font-weight: var(--fw-extra);
   line-height: 1.1;
 }
 
@@ -392,7 +393,7 @@ a {
   border-radius: var(--r-sm);
   padding: var(--sp-sm) var(--sp-md);
   background: var(--coral-l);
-  color: var(--orange-ink);
+  color: var(--coral-ink);
   font-size: var(--fs-12);
 }
 

@@ -4,6 +4,11 @@ import { MemoryRouter } from "react-router-dom";
 import App from "./App";
 import { db } from "./db/database";
 import { createRepositories } from "./db/repositories";
+import { LAST_BACKUP_SETTING_KEY } from "./features/backup/backup-service";
+import {
+  defaultPreferences,
+  saveReminderPreferences,
+} from "./features/profile/profile-data";
 import { formatLocalDate } from "./utils/date";
 
 afterEach(async () => {
@@ -59,12 +64,72 @@ describe("Phase 0 application shell", () => {
   it("shows a recent local knowledge record on the dashboard", async () => {
     await db.open();
     const repositories = createRepositories(db);
-    await repositories.knowledgeRecords.create({
+    const record = await repositories.knowledgeRecords.create({
       title: "近期学习记录",
       studyDate: formatLocalDate(),
       status: "in-progress",
       tagIds: [],
       attachmentIds: [],
+    });
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    );
+
+    const recentRecord = await screen.findByText("近期学习记录");
+    const recentLink = recentRecord.closest("a");
+    expect(recentLink).toHaveTextContent("今天 · 专业知识");
+    expect(recentLink).toHaveAttribute(
+      "href",
+      `/archive?tab=knowledge&record=${record.id}`,
+    );
+    await user.click(
+      screen.getByRole("link", { name: "查看近期学习记录详情" }),
+    );
+    expect(
+      await screen.findByRole("region", { name: "知识详情" }),
+    ).toBeInTheDocument();
+  });
+
+  it("deep-links dashboard shortcuts to archive categories", async () => {
+    await db.open();
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "快捷记录" }),
+    ).toBeInTheDocument();
+    const shortcuts = document.querySelector(".home-shortcuts") as HTMLElement;
+    expect(within(shortcuts).getByRole("link", { name: /影音/ })).toHaveAttribute(
+      "href",
+      "/archive?tab=media",
+    );
+    expect(within(shortcuts).getByRole("link", { name: /知识/ })).toHaveAttribute(
+      "href",
+      "/archive?tab=knowledge",
+    );
+    expect(within(shortcuts).getByRole("link", { name: /旅行/ })).toHaveAttribute(
+      "href",
+      "/archive?tab=travel",
+    );
+  });
+
+  it("uses the configured backup reminder interval on the dashboard", async () => {
+    await db.open();
+    const repositories = createRepositories(db);
+    await repositories.appSettings.create({
+      key: LAST_BACKUP_SETTING_KEY,
+      value: Date.now() - 20 * 24 * 60 * 60 * 1000,
+    });
+    await saveReminderPreferences({
+      ...defaultPreferences(),
+      backupIntervalDays: 7,
     });
 
     render(
@@ -73,14 +138,19 @@ describe("Phase 0 application shell", () => {
       </MemoryRouter>,
     );
 
-    const recentRecord = await screen.findByText("近期学习记录");
-    expect(recentRecord.closest("article")).toHaveTextContent(
-      "今天 · 专业知识",
-    );
+    expect(
+      await screen.findByText(/已经一段时间没有备份啦/),
+    ).toBeInTheDocument();
   });
 
   it("opens the archive overlays and profile domain settings", async () => {
     await db.open();
+    const repositories = createRepositories(db);
+    await repositories.mediaWorks.create({
+      name: "UI progress book",
+      type: "book",
+      tagIds: [],
+    });
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={["/archive"]}>
@@ -91,22 +161,23 @@ describe("Phase 0 application shell", () => {
     await user.click(
       await screen.findByRole("button", { name: "影音与阅读" }),
     );
-    expect(
-      await screen.findByRole("button", { name: "新增作品" }),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "新增作品" }));
+    await user.click(
+      await screen.findByRole("button", { name: "新增观看行为" }),
+    );
+    await user.click(screen.getByRole("tab", { name: "📖 书籍" }));
+    await user.click(
+      screen.getByRole("button", { name: /搜索或新建作品/ }),
+    );
+    const picker = await screen.findByRole("dialog", { name: "关联作品" });
+    await user.click(
+      within(picker).getByRole("button", { name: /UI progress book/ }),
+    );
+    await user.click(screen.getByRole("button", { name: "⏳ 进行中" }));
     await user.type(
-      screen.getByRole("textbox", { name: "作品名称" }),
-      "UI progress series",
+      screen.getByRole("textbox", { name: "阅读进度 📖" }),
+      "100%",
     );
-    await user.selectOptions(
-      screen.getByRole("combobox", { name: "类型" }),
-      "series",
-    );
-    await user.click(screen.getByRole("button", { name: "保存" }));
-    await user.click(await screen.findByRole("button", { name: "＋ 记一次" }));
-    await user.type(screen.getByRole("textbox", { name: "进度" }), "100%");
-    await user.click(screen.getByRole("button", { name: "保存" }));
+    await user.click(screen.getByRole("button", { name: "记好啦 ✨" }));
     // I-09：进度确认改走 §7.2 dialog，点「标为已完成」而非原生 confirm。
     expect(
       await screen.findByRole("alertdialog", { name: "进度已达 100%" }),
@@ -114,11 +185,16 @@ describe("Phase 0 application shell", () => {
     await user.click(
       screen.getByRole("button", { name: "标为已完成" }),
     );
-    expect(
-      await screen.findByText("已完成", { selector: ".status-chip" }),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "返回档案" }));
+    await screen.findByText("✓ 记好啦！这一刻已收藏 ✨");
+    expect((await repositories.mediaActivities.getAll())[0]?.status).toBe(
+      "completed",
+    );
+    const archiveBack = await screen.findByRole(
+      "button",
+      { name: "返回档案" },
+      { timeout: 3000 },
+    );
+    await user.click(archiveBack);
     await user.click(screen.getByRole("button", { name: "专业知识" }));
     expect(screen.getByRole("link", { name: "我的设置" })).toHaveAttribute(
       "href",
@@ -215,6 +291,8 @@ describe("Phase 0 application shell", () => {
     expect(
       await screen.findByText("记好啦 ✨！这一刻已经被好好收藏～"),
     ).toBeInTheDocument();
+    expect(await screen.findByText("完成啦！🎉")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "太棒啦 ✨" }));
     // 补记 1 次 + 详情「今天完成」1 次 + 总览「今天完成」1 次 = 3
     expect(await db.eventOccurrences.count()).toBe(3);
   });

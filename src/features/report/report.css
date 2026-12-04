@@ -10,14 +10,15 @@
   padding: 8px 14px;
   border-radius: var(--r-pill);
   background: var(--orange);
-  color: var(--ink);
+  color: var(--ink-deep);
   text-decoration: none;
   font-size: var(--fs-13);
-  font-weight: 600;
+  font-weight: var(--fw-semi);
   box-shadow: var(--shadow-s);
 }
 
 .page-back-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -29,6 +30,12 @@
   color: var(--ink);
   text-decoration: none;
   font-size: var(--fs-18);
+}
+
+.page-back-link::after {
+  position: absolute;
+  inset: -3px;
+  content: "";
 }
 
 .report-year-toolbar {
@@ -78,7 +85,7 @@
 .report-cover h2 {
   margin: 0;
   font-size: var(--fs-32);
-  font-weight: 800;
+  font-weight: var(--fw-extra);
   letter-spacing: 2px;
 }
 
@@ -162,7 +169,7 @@
 
 .report-field-label {
   font-size: var(--fs-14);
-  font-weight: 600;
+  font-weight: var(--fw-semi);
   color: var(--ink);
 }
 
@@ -271,6 +278,7 @@
 }
 
 @media print {
+  /* pt 仅用于打印介质的物理字号，不属于屏幕令牌体系。 */
   /* 隐藏导航栏与所有屏幕交互元素，仅保留打印内容 */
   .no-print,
   .tab-bar {

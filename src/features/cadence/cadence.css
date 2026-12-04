@@ -43,6 +43,18 @@
   font-size: var(--fs-12);
 }
 
+.evt-manage {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--font-family);
+  cursor: pointer;
+}
+
+.cadence-manage-list {
+  padding: 12px var(--gutter);
+}
+
 /* §7.1 小卡/列表项：--surface / --r-md / --shadow-s */
 .evt {
   display: flex;
@@ -163,7 +175,7 @@
   overflow-y: auto;
   padding-bottom: var(--sp-doc);
   background: var(--canvas);
-  animation: cadence-overlay-in var(--dur-fast) ease-out;
+  animation: cadence-overlay-in var(--dur-fast) ease;
 }
 
 @keyframes cadence-overlay-in {
@@ -309,7 +321,7 @@
   color: var(--ink);
   font: inherit;
   font-size: var(--fs-13);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
 }
 
 .occ-companions {
@@ -337,7 +349,7 @@
   gap: 5px;
   color: var(--ink);
   font-size: var(--fs-12);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
 }
 
 .occ-label {
