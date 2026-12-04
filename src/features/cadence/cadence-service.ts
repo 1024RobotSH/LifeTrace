@@ -15,7 +15,7 @@ import {
   validateLocalDate,
 } from "../../utils/validation";
 
-type EventDefinitionDraft = Pick<EventDefinition, "name" | "iconKey"> &
+export type EventDefinitionDraft = Pick<EventDefinition, "name" | "iconKey"> &
   Partial<
     Pick<
       EventDefinition,
@@ -450,6 +450,35 @@ export function createCadenceService(
       return Promise.all(
         selected.map((definition) => toCadenceEvent(definition, options.date)),
       );
+    },
+
+    /** 详情页一次取全：定义 + 发生记录 + 同行人姓名索引（I-04 §4.3） */
+    async getEventDetail(id: string): Promise<
+      | {
+          event: CadenceEvent;
+          occurrences: EventOccurrence[];
+          companionNames: Record<string, string>;
+        }
+      | undefined
+    > {
+      const definition = await eventDefinitions.getById(id);
+      if (!definition) return undefined;
+      const [event, occurrenceRows, allCompanions] = await Promise.all([
+        toCadenceEvent(definition),
+        eventOccurrences.findBy("eventDefinitionId", id),
+        companions.getAll(),
+      ]);
+      return {
+        event,
+        occurrences: occurrenceRows.sort(
+          (a, b) =>
+            b.occurrenceDate.localeCompare(a.occurrenceDate) ||
+            b.updatedAt - a.updatedAt,
+        ),
+        companionNames: Object.fromEntries(
+          allCompanions.map((companion) => [companion.id, companion.name]),
+        ),
+      };
     },
 
     async listOccurrences(definitionId: string): Promise<EventOccurrence[]> {

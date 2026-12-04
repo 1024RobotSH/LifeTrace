@@ -346,7 +346,7 @@ export default function HomeDashboard() {
                     </div>
                     {!event.isAutomatic && (
                       <button
-                        className="home-quick-button"
+                        className="success-button"
                         disabled={busyEventId === event.definition.id}
                         onClick={() => void recordToday(event)}
                       >

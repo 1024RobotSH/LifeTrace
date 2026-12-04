@@ -260,3 +260,20 @@
 - **全套检查**：typecheck ✅ / lint ✅ / **14 文件 104 项测试** ✅（G4 77 → 104，+27）/ build ✅。
 - **回滚**：G5 单独提交，可 `git revert`；禁止 `git checkout --` / `git reset --hard` / `git clean -fd`。
 - **停止点**：停在 **I-03 验收点**，未进入 I-04。
+
+## 增量轮次 I-04（事件域 · 6 屏）
+
+> 计划与执行记录：`docs/增量轮次-I04-计划.md`（§2 裁决 D1–D6、§11 执行记录）。范围：屏 3 / 10 / 18 / 19 / 20 / 21。
+
+### G1 · 覆盖层骨架 + 屏 3
+
+- **单文件拆分**：`CadencePage.tsx` 691 → 193 行，抽出 `cadence-view.ts`（纯函数 113）/ `useCadenceStack.ts`（覆盖层栈 79）/ `useCadenceData.ts`（数据装配 163）/ `CadenceEventDetail.tsx`（375）/ `CadenceEventForm.tsx`（200）；新增 `cadence.css` 186 行与 `src/styles/components.css` 39 行。
+- **屏 3 重做为纯列表**（D2）：`h1`「关键事件」→「事件」（§16.4 短名）；页头右缘 §7.1 图标按钮「＋」38×38 / `--r-sm` / `--surface` / `--shadow-s`；两个分组头 `🤖 自动关联` / `📌 独立事件` `--fs-16 --fw-bold` + 右侧计数（不造「管理事件」死入口，总览页那条 `Link → /cadence` 是实链，保留）；`.evt` 行 349×74 / `--r-md` / `padding:14px` / `gap:13px` / `--shadow-s`；图标 46×46 按 `iconKey` 映射 5 档浅底；状态 chip 按 §2.2 配对（逾期 `--coral-l`+`--coral-ink`、即将到期 `--lemon-l`+`--lemon-ink`）；停用事件整行 `opacity:.6` 且不渲染「今天完成」。
+- **§7 通用件首落地**：`.success-button`（`--mint` / `--ink-deep` / `--fs-14` / `--fw-semi` / `--r-md` / `padding:8px 12px`）、`.chip-coral` / `.chip-lemon`。总览页「今天完成」由 `.home-quick-button`（`--fs-11 / 700 / --r-pill`）改为复用 `.success-button`，旧样式块删除 —— 关闭 I-02 登记的「成功按钮无实体」。
+- **覆盖层骨架**（D1）：`.cadence-overlay` `inset:0 0 calc(56px + var(--safe-bottom)) 0` / `z-index:12`；`CadenceView` 落地 `detail` / `create` / `edit` 三支（`delete` 留 G4）；`Esc` 与硬件返回逐层关闭，关闭后 URL 仍 `/LifeTrace/cadence`。
+- **功能保全**：G1 的 19 / 18 / 20 是「不丢链路」的临时载体——19 仍显示统计、历史增删改、「记录发生」；18/20 复用 `phase3-form`。G2 / G3 再按设计稿重做（D-30）。
+- **四件套**：typecheck ✅ / lint ✅ / **15 文件 112 项测试** ✅（104 → 112，新增 `cadence-view.test.ts` 8 项）/ build ✅。
+- **视觉验收**：桌面 1280×1000 + 移动 393×852 共 7 张（`.screenshots/i04-g1/`）；`overflowX` 双模式全 0；`.evt` 349×74、左右 22；覆盖层底边与 TabBar 差值 **0px**（桌面 782 / 移动 762）；滚到底末行 742 vs 762，留 20px。报告 `.screenshots/I04-G1-受控变化报告.md`。
+- **偏差**：D-29 屏 3 底部 `tip` 随 G2 落（「小惊喜」= 屏 10 庆祝，先挂提示是半个假承诺）；D-30 19/18/20 临时载体非设计稿版式；D-31 副标题保留（与计划一致，登记备查）。
+- **回滚**：G1 单独提交，可 `git revert`；禁止 `git checkout --` / `git reset --hard` / `git clean -fd`。
+- **停止点**：停在 **G1 验收点**，未进入 G2。

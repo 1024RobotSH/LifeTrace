@@ -1,0 +1,186 @@
+/* =============================================================
+   事件域（I-04）· 屏 3 列表 + 覆盖层骨架
+   依据：DESIGN.md §7.2 #5 #6 #42，UI 稿屏 3；通用件复用 archive.css
+   ============================================================= */
+
+.cadence-page .page-header {
+  margin-bottom: 0;
+}
+
+/* §7.1 图标按钮：38×38 / --r-sm / --surface / --shadow-s；靠右占位 */
+.cadence-add {
+  margin-left: auto;
+}
+
+.cadence-groups {
+  display: flex;
+  flex-direction: column;
+}
+
+/* §7.2 #6 区块标题（屏 3 分组头）：标题 --fs-16 --fw-bold，右侧计数 --fs-12 --ink-3 */
+.evt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+  margin: 4px 0 10px;
+}
+
+.evt-group + .evt-group .evt-head {
+  margin-top: 18px;
+}
+
+.evt-head-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-bold);
+}
+
+.evt-head-more {
+  color: var(--ink-3);
+  font-size: var(--fs-12);
+}
+
+/* §7.1 小卡/列表项：--surface / --r-md / --shadow-s */
+.evt {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 10px;
+  border-radius: var(--r-md);
+  padding: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+}
+
+.evt.is-off {
+  opacity: 0.6;
+}
+
+/* 行主体是按钮，清除 button 默认外观，保持整行可点 */
+.evt-open {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 13px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.evt-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  border-radius: var(--r-md);
+  font-size: var(--fs-24);
+}
+
+.evt-icon.tone-orange {
+  background: var(--orange-l);
+}
+
+.evt-icon.tone-mint {
+  background: var(--mint-l);
+}
+
+.evt-icon.tone-blue {
+  background: var(--blue-l);
+}
+
+.evt-icon.tone-lemon {
+  background: var(--lemon-l);
+}
+
+.evt-icon.tone-coral {
+  background: var(--coral-l);
+}
+
+.evt-icon.tone-neutral {
+  background: var(--neutral-l);
+}
+
+.evt-info {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.evt-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+}
+
+.evt-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.evt-name .chip {
+  flex: 0 0 auto;
+}
+
+.evt-meta {
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+}
+
+.evt-auto {
+  flex: 0 0 auto;
+  color: var(--ink-3);
+  font-size: var(--fs-11);
+}
+
+.evt-empty {
+  margin: 0;
+  padding: var(--sp-md) 0;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+  text-align: center;
+}
+
+/* ---------- 覆盖层骨架（D1：与 archive 同构，让位 TabBar） ---------- */
+.cadence-overlay {
+  position: absolute;
+  inset: 0 0 calc(56px + var(--safe-bottom)) 0;
+  z-index: 12;
+  overflow-y: auto;
+  padding-bottom: var(--sp-doc);
+  background: var(--canvas);
+  animation: cadence-overlay-in var(--dur-fast) ease-out;
+}
+
+@keyframes cadence-overlay-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cadence-overlay .cadence-detail {
+  margin: 12px var(--gutter);
+}
+
+.cadence-overlay .phase3-form {
+  margin: 12px var(--gutter);
+}

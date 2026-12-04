@@ -170,12 +170,15 @@ describe("Phase 0 application shell", () => {
     );
 
     await user.click(
-      await screen.findByRole("button", { name: "新增独立事件" }),
+      await screen.findByRole("button", { name: "新建独立事件" }),
     );
-    await user.type(screen.getByRole("textbox", { name: "名称" }), "年度体检");
-    await user.click(screen.getByRole("button", { name: "保存" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "事件名称" }),
+      "年度体检",
+    );
+    await user.click(screen.getByRole("button", { name: "保存事件" }));
     await user.click(await screen.findByRole("button", { name: "年度体检" }));
-    await user.click(screen.getByRole("button", { name: "记录发生" }));
+    await user.click(await screen.findByRole("button", { name: "记录发生" }));
     await user.click(screen.getByRole("button", { name: "保存" }));
     expect(await screen.findByText("发生记录已记下。")).toBeInTheDocument();
 

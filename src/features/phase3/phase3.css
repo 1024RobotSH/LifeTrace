@@ -199,183 +199,7 @@
   line-height: 1.5;
 }
 
-.cadence-layout {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-md);
-}
-
-.cadence-overview {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.cadence-event-group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.cadence-event-group-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-sm);
-  margin: 0;
-}
-
-.cadence-event-group-heading h2 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: var(--fs-16);
-}
-
-.cadence-event-group-heading > span {
-  color: var(--ink-3);
-  font-size: var(--fs-11);
-}
-
-.cadence-event-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.cadence-overview-card {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  border-radius: var(--r-sm);
-  padding: 8px 10px;
-  background: var(--surface);
-  box-shadow: var(--shadow-s);
-}
-
-.cadence-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-xs);
-}
-
-.cadence-list-item {
-  display: flex;
-  flex: 1;
-  min-height: 48px;
-  align-items: center;
-  gap: var(--sp-sm);
-  border: 1px solid transparent;
-  border-radius: var(--r-xs);
-  padding: 4px;
-  background: transparent;
-  color: var(--ink);
-  text-align: left;
-  font-size: var(--fs-13);
-  cursor: pointer;
-}
-
-.cadence-list-item.selected {
-  border-color: var(--orange);
-}
-
-.cadence-list-item > span:first-child,
-.cadence-detail-heading > span {
-  font-size: var(--fs-art-md);
-}
-
-.cadence-list-item > span:nth-child(2) {
-  flex: 1;
-}
-
-.cadence-list-item.disabled {
-  opacity: 0.6;
-}
-
-.cadence-list-item .cadence-event-icon {
-  display: grid;
-  width: 46px;
-  height: 46px;
-  flex: 0 0 46px;
-  place-items: center;
-  border-radius: var(--r-sm);
-  background: var(--blue-l);
-  font-size: var(--fs-24);
-}
-
-.cadence-event-group:nth-child(2) .cadence-overview-card:nth-child(4n + 2)
-  .cadence-event-icon {
-  background: var(--coral-l);
-}
-
-.cadence-event-group:nth-child(2) .cadence-overview-card:nth-child(4n + 3)
-  .cadence-event-icon {
-  background: var(--lemon-l);
-}
-
-.cadence-event-group:nth-child(2) .cadence-overview-card:nth-child(4n + 4)
-  .cadence-event-icon {
-  background: var(--neutral-l);
-}
-
-.cadence-event-copy {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.cadence-event-copy strong {
-  font-size: var(--fs-14);
-  font-weight: 700;
-}
-
-.cadence-event-copy small,
-.cadence-event-reminder {
-  color: var(--ink-2);
-  font-size: var(--fs-11);
-  line-height: 1.35;
-}
-
-.cadence-event-copy .cadence-event-reminder.soon {
-  color: var(--lemon-d);
-}
-
-.cadence-event-copy .cadence-event-reminder.overdue {
-  color: var(--orange-ink);
-}
-
-.cadence-auto-label {
-  border-radius: var(--r-pill);
-  padding: 3px 8px;
-  background: var(--blue-l);
-  color: var(--blue);
-  font-size: var(--fs-10);
-  font-weight: 700;
-}
-
-.cadence-event-empty {
-  margin: 0;
-  padding: var(--sp-md);
-  color: var(--ink-2);
-  font-size: var(--fs-12);
-  text-align: center;
-}
-
-.cadence-list-item small {
-  color: var(--ink-2);
-  font-size: var(--fs-10);
-}
-
-.cadence-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--r-circle);
-  background: var(--coral);
-}
+/* 事件域列表样式已迁至 features/cadence/cadence.css（I-04 G1 · §4.2 文件拆分） */
 
 .cadence-detail {
   display: flex;
@@ -386,23 +210,6 @@
   padding: var(--sp-lg);
   background: var(--surface);
   box-shadow: var(--shadow-s);
-}
-
-.cadence-detail-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-md);
-}
-
-.cadence-detail-heading h2 {
-  margin: 0;
-  font-size: var(--fs-18);
-}
-
-.cadence-detail-heading p {
-  margin: var(--sp-xs) 0 0;
-  color: var(--ink-2);
-  font-size: var(--fs-12);
 }
 
 .cadence-stat-row {
@@ -927,18 +734,7 @@
   color: var(--orange-ink);
 }
 
-.home-quick-button {
-  min-height: 40px;
-  border: 0;
-  border-radius: var(--r-pill);
-  padding: 8px 12px;
-  background: var(--mint);
-  /* §2.1 铁律 1：mint 底上文字 --ink-deep */
-  color: var(--ink-deep);
-  font-size: var(--fs-11);
-  font-weight: 700;
-  white-space: nowrap;
-}
+/* 首页「今天完成」改用 §7.1 通用成功按钮 .success-button（styles/components.css） */
 
 .home-shortcuts > div {
   display: grid;

@@ -1,0 +1,39 @@
+/* =============================================================
+   §7 通用组件首落地（I-04）
+   唯一来源：docs/spec/DESIGN.md §7.1 / §7.2；取值一律走 §A 令牌
+   ============================================================= */
+
+/* §7.1 成功按钮：--mint 底 / --ink-deep 字 / fs-14 / fw-semi / r-md / padding 8px 12px */
+.success-button {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: var(--r-md);
+  padding: 8px 12px;
+  background: var(--mint);
+  /* §2.1 铁律 1：明快底上文字只能用 --ink-deep */
+  color: var(--ink-deep);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semi);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.success-button:active {
+  transform: scale(0.96);
+}
+
+.success-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* §7.2 #42 状态 chip 配色变体：严格按 §2.2 同底同字配对 */
+.chip-coral {
+  background: var(--coral-l);
+  color: var(--coral-ink);
+}
+
+.chip-lemon {
+  background: var(--lemon-l);
+  color: var(--lemon-ink);
+}
