@@ -1,0 +1,440 @@
+/* =============================================================
+   年度域（I-05）· 屏 4 / 22 / 23 / 24
+   依据：DESIGN.md §7.2 #5 #6 #8 #16 #18 #19 #20 #29 #31 #39；UI 稿对应屏
+   通用件（.lrow / .statgrid / .blk / .kv / .warn-box / .dialog）复用 archive.css 与 components.css
+   ============================================================= */
+
+/* 父容器去掉横向 padding，改由各结构件按 §7.2 自带 var(--gutter) */
+.annual-page.page-shell {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.annual-header {
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 0 var(--gutter) 4px;
+}
+
+.annual-year {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.annual-year strong {
+  font-size: var(--fs-26);
+  font-weight: var(--fw-extra);
+  line-height: 1.2;
+}
+
+.annual-year span {
+  color: var(--ink-2);
+  font-size: var(--fs-16);
+}
+
+/* §7.2 #8 目标 Hero：年度整体进度 */
+.goal-hero {
+  position: relative;
+  overflow: hidden;
+  margin: 14px var(--gutter) 0;
+  border-radius: var(--r-lg);
+  padding: 18px;
+  background: var(--grad-warm);
+  box-shadow: var(--shadow-brand);
+  /* §2.1 铁律 1：明快底上文字只能用 --ink-deep */
+  color: var(--ink-deep);
+}
+
+.goal-hero::after {
+  position: absolute;
+  top: -34px;
+  right: -30px;
+  width: 120px;
+  height: 120px;
+  border-radius: var(--r-circle);
+  background: var(--on-primary-12);
+  content: "";
+}
+
+.goal-hero .lbl {
+  position: relative;
+  margin: 0;
+  font-size: var(--fs-13);
+  opacity: 0.92;
+}
+
+.goal-hero .pct {
+  position: relative;
+  margin: 8px 0 10px;
+  font-size: var(--fs-38);
+  font-weight: var(--fw-extra);
+  line-height: 1;
+}
+
+.goal-hero .pct small {
+  font-size: var(--fs-16);
+  font-weight: var(--fw-semi);
+}
+
+.goal-hero .bar {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--on-primary-12);
+}
+
+.goal-hero .bar > i {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--ink-deep);
+}
+
+.goal-hero .foot {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+  margin: 9px 0 0;
+  font-size: var(--fs-12);
+  opacity: 0.9;
+}
+
+.goal-hero-detail {
+  background: var(--grad-warm);
+}
+
+/* 区块头（UI 稿 .sec-h）：标题 + 右侧动作 */
+.annual-page .sec-h,
+.annual-overlay .sec-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+  margin: 16px var(--gutter) 8px;
+}
+
+.annual-page .sec-h .title,
+.annual-overlay .sec-h .title {
+  color: var(--ink);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+}
+
+.annual-page .sec-h .more,
+.annual-overlay .sec-h .more {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--orange-ink);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* 屏 4 目标清单：整卡可点进屏 24 */
+.goal {
+  position: relative;
+  margin: 0 var(--gutter) 10px;
+  border-radius: var(--r-md);
+  padding: 13px 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+}
+
+.goal-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  cursor: pointer;
+}
+
+.goal-open:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.goal .g {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.goal .top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.goal .ic,
+.goal-type-chip {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-21);
+}
+
+.goal .ic.tone-orange,
+.goal-type-chip.tone-orange {
+  background: var(--orange-l);
+}
+
+.goal .ic.tone-mint,
+.goal-type-chip.tone-mint {
+  background: var(--mint-l);
+}
+
+.goal .ic.tone-blue,
+.goal-type-chip.tone-blue {
+  background: var(--blue-l);
+}
+
+.goal .ic.tone-lemon,
+.goal-type-chip.tone-lemon {
+  background: var(--lemon-l);
+}
+
+.goal .ic.tone-coral,
+.goal-type-chip.tone-coral {
+  background: var(--coral-l);
+}
+
+.goal .nm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.goal .nm h2 {
+  margin: 0;
+  font: inherit;
+}
+
+.goal .val {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-bold);
+}
+
+.goal .bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--line);
+}
+
+.goal .bar > i {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--mint);
+}
+
+.goal .bar.o > i {
+  background: var(--orange);
+}
+
+.goal .bar.b > i {
+  background: var(--blue);
+}
+
+.goal .meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+  color: var(--ink-2);
+  font-size: var(--fs-11);
+}
+
+.goal-empty {
+  margin: 10px var(--gutter) 0;
+}
+
+/* 屏 22 年份网格：复用 §7.2 #29 */
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px var(--gutter) 0;
+  padding: 0;
+}
+
+.year-grid .y {
+  min-height: 56px;
+  border: 0;
+  border-radius: var(--r-md);
+  padding: 15px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--ink);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+
+.year-grid .y.on {
+  background: var(--grad-warm-solid);
+  /* §2.1 铁律 1 */
+  color: var(--ink-deep);
+}
+
+.year-overview {
+  width: calc(100% - (var(--gutter) * 2));
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.year-overview .lrow-icon {
+  background: var(--orange-l);
+}
+
+/* 覆盖层骨架：让位 TabBar（D2） */
+.annual-overlay {
+  position: absolute;
+  inset: 0 0 calc(56px + var(--safe-bottom)) 0;
+  z-index: 12;
+  overflow-y: auto;
+  padding-bottom: var(--sp-doc);
+  background: var(--canvas);
+  animation: annual-overlay-in var(--dur-fast) ease-out;
+}
+
+@keyframes annual-overlay-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 屏 23 表单：类型选择做成小 chip，选中态按 §2.2 明快底配深字 */
+.goal-type-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.goal-type-chip {
+  position: relative;
+  width: auto;
+  flex: 0 0 auto;
+  padding: 8px 11px;
+  font-size: var(--fs-12);
+  cursor: pointer;
+}
+
+.goal-type-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.goal-type-chip span {
+  font-size: var(--fs-12);
+  white-space: nowrap;
+}
+
+.goal-type-chip:has(input:checked) {
+  background: var(--orange);
+  color: var(--ink-deep);
+}
+
+.goal-type-chip input:focus-visible + span {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+.annual-overlay .sel-hint {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: var(--fs-11);
+}
+
+.annual-overlay .field > select,
+.annual-overlay .field > textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-13);
+}
+
+.annual-overlay .field > textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+
+.annual-overlay .goal-source-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 var(--gutter) 14px;
+  border: 0;
+  padding: 0;
+}
+
+.annual-overlay .goal-source-picker legend {
+  width: 100%;
+  padding: 0 0 6px;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+}
+
+.annual-overlay .goal-source-picker label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-size: var(--fs-12);
+}
+
+/* 屏 24 里程碑勾选 */
+.goal-detail-milestones {
+  margin: 6px var(--gutter) 10px;
+}
+
+.goal-milestone-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  color: var(--ink);
+  font-size: var(--fs-12);
+}

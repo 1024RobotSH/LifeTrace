@@ -59,6 +59,18 @@ Phase 3 验证结果：5 个测试文件、22 项测试通过；类型检查、E
 
 I-04 验证结果：事件域 5 个测试文件 54 项通过；全仓 19 文件 160 项通过；typecheck / lint / build 全绿。详见 `docs/增量轮次-I04-事件域核对表.md` 与 `.screenshots/I04-受控变化报告.md`。
 
+### I-05 年度 / 报告域覆盖（一轮完成，不再分组）
+
+| 用例 | 验收点 | 自动化覆盖 |
+|---|---|---|
+| TC-25 / TC-26 | 年度统计口径不变；年份切换不混入跨年数据 | `annual-view.test.ts`（统计卡 / 年份概览）、`annual-page.test.tsx`（切 2025 后 2026 目标不显示）、`report-services.test.ts` |
+| TC-27 | 快照只读、可查看与删除，删除后原始数据不变 | `report-page.test.tsx`（成功卡 / 查看 / 删除确认）、`report-services.test.ts` |
+| TC-28 | 预览 / 复制 / Markdown / 打印四路径内容同源 | `report-view.test.ts`（报告纸正文与 Markdown 同源）、`report-page.test.tsx`（三路径可达）、打印视图人工走查 |
+| TC-55 | 年度页报告入口 | `annual-page.test.tsx`（`年度报告` 链接）、`App.test.tsx` 导航冒烟 |
+| 屏 4 / 22 / 23 / 24 / 5 / 25 / 26 / 27 / 28 UI | 年份切换、目标表单 / 详情、总结表单、报告预览、快照反馈、导出页 | `annual-page.test.tsx`、`report-page.test.tsx`、`annual-structure.test.ts`、`report-structure.test.ts` |
+
+I-05 验证结果：年度 / 报告域 6 个测试文件 30 项通过；全仓 25 文件 189 项通过；typecheck / lint / build 全绿。详见 `docs/增量轮次-I05-年度报告域核对表.md` 与 `.screenshots/I05-受控变化报告.md`。
+
 ## Phase 4 验收
 
 | 用例         | 验收点                                   | 自动化覆盖                                |

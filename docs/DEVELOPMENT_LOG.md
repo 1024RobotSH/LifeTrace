@@ -327,4 +327,16 @@
 - **视觉验收**：`.screenshots/i04-after/` 12 张（6 屏 × 双模式）+ `.tmp-i04/g5-accept.json`；横向溢出 0、覆盖层与 TabBar 差 0px（桌面 782 / 移动 762）、弹窗 345×214 且遮罩 `rgb(58,58,68)` + `opacity .42`、庆祝层与屏幕同框 `z-index:60`。桌面表单右侧多 15px 为 Chromium 常驻滚动条占位，非设计差异。
 - **文档**：新增 `docs/增量轮次-I04-事件域核对表.md`（六屏 + §7.2 16 条 + §7.1 5 条）、`.screenshots/I04-受控变化报告.md`；`TEST_PLAN.md` 增加 I-04 覆盖说明，并澄清 TC-01～TC-05 属档案域、事件域对应 TC-14～TC-19。
 - **偏差**：D-38（图标容器 46×46 取 UI 稿）、D-33（庆祝层 `absolute`）、I-08（toast 定位未动）等继续登记，不冒充完成。
-- **停止点**：**I-04 验收点**，五组 G1→G5 全部完成；未进入 I-05（年度 / 报告域）。
+- **停止点**：I-04 验收点，五组 G1→G5 全部完成；用户确认后已继续 I-05。
+
+## I-05 年度 / 报告域（用户指令：不分阶段，一步到位）
+
+- **计划**：`docs/增量轮次-I05-计划.md`（D1～D7 裁决、影响文件、回滚与验收要点）。
+- **年度域**：新增 `annual-view.ts`（目标色调/文案/统计卡/年份概览/表单转换）、`useAnnualStack.ts`（`annualDepth`）、`AnnualGoalForm.tsx`（屏 23）、`AnnualGoalDetail.tsx`（屏 24）、`YearPicker.tsx`（屏 22）、`AnnualConfirmDialog.tsx`、`annual.css`；重写 `AnnualGoalsPage.tsx` 为屏 4 版式，保留 `goalService` 业务字段与 `CelebrationBurst` 达标庆祝。
+- **报告域**：新增 `report-view.ts`、`useReportStack.ts`（`reportDepth`）、`ReportReflectionForm.tsx`（屏 25）、`ReportPreview.tsx`（屏 26）、`ReportExport.tsx`（屏 28）、`ReportSnapshots.tsx`（屏 27 + 只读快照）、`ReportConfirmDialog.tsx`、`report-overlay.css`；重写 `ReportPage.tsx` 保留统计/总结/快照/打印逻辑，四路径闭环可达。
+- **通用件**：`components.css` 落地 §7.2 #41 `.kv`，关闭 I-02「.kv 边距」登记项；目标与快照删除统一走 `.dialog-wrap` / `.dialog`，事件域之外再消两处 `window.confirm`。
+- **测试**：新增 6 个测试文件 30 项；全仓 **25 文件 189 项**，typecheck / lint / build 全绿。踩坑：页面测试须 `MemoryRouter` 包装；goal/snapshot 为软删除，断言用 `getAll()` / service 列表而非表 `count()`；React 受控 textarea 要用原生 value setter 触发 onChange。
+- **视觉验收**：`.screenshots/i05-after/` 18 张（9 屏 × 双模式）；横向溢出 0、覆盖层与 TabBar 差 0px、`.goal-hero` 与 `.paper-preview` 左右 22px。走查发现屏 5 年份选择器贴边（父容器去 padding 后未自带 gutter），已在 `report-overlay.css` 修掉并重采；桌面报告纸右侧 37px 含 15px 滚动条占位，按 I-04 同类登记。
+- **文档**：`.screenshots/I05-受控变化报告.md`、`docs/增量轮次-I05-年度报告域核对表.md`、`TEST_PLAN.md` I-05 覆盖说明。
+- **偏差**：D-42（屏 26 报告纸较长需滚动看保存按钮）、D-43（桌面滚动条占位）、D-44（屏 24 数据来源 code→中文展示映射）。
+- **停止点**：**I-05 验收点**，未进入 I-06（录入域）。

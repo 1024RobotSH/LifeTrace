@@ -1,6 +1,4 @@
-.report-page .page-header {
-  justify-content: flex-start;
-}
+/* 屏 5 页头与结构件见 report-overlay.css；本文件保留通用件与打印样式 */
 
 .report-entry {
   margin-left: auto;
@@ -65,7 +63,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--sp-xs);
-  margin: 6px 22px var(--sp-lg);
+  margin: 6px var(--gutter) var(--sp-lg);
   border-radius: var(--r-lg);
   padding: var(--sp-xl);
   background: var(--grad-cool);

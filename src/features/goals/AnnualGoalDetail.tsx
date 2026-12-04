@@ -1,0 +1,138 @@
+import type { GoalProgress } from "./goal-service";
+import {
+  goalHint,
+  goalPercent,
+  goalSourceTypeLabels,
+  goalTypeIcons,
+  goalTypeLabels,
+  goalValueText,
+  sourceLabels,
+} from "./annual-view";
+
+type Props = {
+  item: GoalProgress;
+  busy: boolean;
+  onClose: () => void;
+  onEdit: () => void;
+  onToggleMilestone?: (milestoneId: string, completed: boolean) => void;
+};
+
+/** 屏 24 目标详情：Hero + 进度明细 + 自动/手动口径说明 */
+export default function AnnualGoalDetail({
+  item,
+  busy,
+  onClose,
+  onEdit,
+  onToggleMilestone,
+}: Props) {
+  const { goal } = item;
+  const percent = goalPercent(item);
+  const dataSources =
+    goal.dataFilter.dataTypes
+      .map((type) => goalSourceTypeLabels[type] ?? type)
+      .join(" / ") || "手动录入";
+  const criterion = goal.dataFilter.filters.mediaStatus
+    ? "已完成状态去重"
+    : "按记录日期归属年份";
+
+  return (
+    <section
+      className="annual-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="目标详情"
+    >
+      <div className="sub-header">
+        <button
+          type="button"
+          className="bk"
+          aria-label="返回年度"
+          onClick={onClose}
+        >
+          ‹
+        </button>
+        <h2>目标详情 🎯</h2>
+        <button type="button" className="sub-header-act" onClick={onEdit}>
+          编辑
+        </button>
+      </div>
+
+      <div className="goal-hero goal-hero-detail">
+        <p className="lbl">
+          {goalTypeIcons[goal.goalType]} {goal.name}
+        </p>
+        <div className="pct">
+          {percent}
+          <small>%</small>
+        </div>
+        <div
+          className="bar"
+          role="progressbar"
+          aria-label={`${goal.name}进度`}
+          aria-valuenow={percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <i style={{ width: `${percent}%` }} />
+        </div>
+        <p className="foot">
+          <span>{goalValueText(item)}</span>
+          <span>{goalHint(item)}</span>
+        </p>
+      </div>
+
+      <div className="blk">
+        <span>进度明细 📋</span>
+        <span>{sourceLabels[goal.dataSource]}统计</span>
+      </div>
+      <div className="kv">
+        <span className="k">数据来源</span>
+        <span className="v">{dataSources}</span>
+      </div>
+      <div className="kv">
+        <span className="k">统计口径</span>
+        <span className="v">{criterion}</span>
+      </div>
+      <div className="kv">
+        <span className="k">目标类型</span>
+        <span className="v">
+          {goalTypeIcons[goal.goalType]} {goalTypeLabels[goal.goalType]}
+        </span>
+      </div>
+      <div className="kv">
+        <span className="k">权重</span>
+        <span className="v">{goal.weight.toFixed(1)}</span>
+      </div>
+      <div className="kv">
+        <span className="k">自动部分</span>
+        <span className="v">{item.automaticValue.toFixed(1)}</span>
+      </div>
+      <div className="kv">
+        <span className="k">手动补充</span>
+        <span className="v">{item.manualValue.toFixed(1)}</span>
+      </div>
+
+      {goal.milestones?.length ? (
+        <div className="goal-detail-milestones">
+          {goal.milestones.map((milestone) => (
+            <label key={milestone.id} className="goal-milestone-row">
+              <input
+                type="checkbox"
+                checked={milestone.completed}
+                disabled={busy}
+                onChange={(event) =>
+                  onToggleMilestone?.(milestone.id, event.target.checked)
+                }
+              />
+              {milestone.title}
+            </label>
+          ))}
+        </div>
+      ) : null}
+
+      <p className="warn-box">
+        ✍️ 自动与手动数据分开记录、不重复累计；修改历史记录后进度实时重算。
+      </p>
+    </section>
+  );
+}

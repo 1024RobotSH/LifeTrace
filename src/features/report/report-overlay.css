@@ -1,0 +1,240 @@
+/* =============================================================
+   报告域（I-05）· 屏 5 / 25 / 26 / 27 / 28
+   依据：DESIGN.md §7.2 #5 #6 #16 #18 #19 #20 #25 #26 #31 #34 #39 #41；UI 稿对应屏
+   通用件（.lrow / .statgrid / .blk / .kv / .warn-box / .dialog）复用 archive.css 与 components.css
+   ============================================================= */
+
+.report-page.page-shell {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.report-page .page-header {
+  justify-content: flex-start;
+  min-height: 44px;
+  margin: 0 var(--gutter) 4px;
+}
+
+/* 父容器已去掉横向 padding，年份选择器需自带 gutter（§8.1 R1） */
+.report-page .report-year-toolbar {
+  margin: 0 var(--gutter) var(--sp-lg);
+}
+
+.report-page .sec-h,
+.report-overlay .sec-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+  margin: 16px var(--gutter) 8px;
+}
+
+.report-page .sec-h .title,
+.report-overlay .sec-h .title {
+  color: var(--ink);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-bold);
+}
+
+.report-page .sec-h .more {
+  color: var(--ink-3);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+}
+
+/* 屏 5「写给自己」六张卡：点行进屏 25 */
+.report-reflection-cards {
+  padding: 0 var(--gutter);
+}
+
+.report-reflection-card {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 9px;
+  border: 0;
+  border-radius: var(--r-md);
+  padding: 13px 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.report-reflection-card .rc-title {
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semi);
+}
+
+.report-reflection-card .rc-body {
+  color: var(--ink-3);
+  font-size: var(--fs-12);
+  line-height: 1.6;
+}
+
+.report-reflection-card.has-value .rc-body {
+  color: var(--ink-2);
+}
+
+/* 覆盖层骨架：让位 TabBar（D2） */
+.report-overlay {
+  position: absolute;
+  inset: 0 0 calc(56px + var(--safe-bottom)) 0;
+  z-index: 12;
+  overflow-y: auto;
+  padding-bottom: var(--sp-doc);
+  background: var(--canvas);
+  animation: report-overlay-in var(--dur-fast) ease-out;
+}
+
+@keyframes report-overlay-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 屏 25 表单内 textarea：§7.1 输入框口径 */
+.report-overlay .field > textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-13);
+  resize: vertical;
+  min-height: 72px;
+}
+
+.report-overlay .field > textarea::placeholder {
+  color: var(--ink-3);
+}
+
+/* 屏 26 报告纸：§7.2 #25 */
+.paper-preview {
+  margin: 8px var(--gutter);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  min-height: 340px;
+}
+
+.paper-preview .yr {
+  color: var(--ink);
+  font-size: var(--fs-26);
+  font-weight: var(--fw-extra);
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.paper-preview .st {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: var(--fs-11);
+  text-align: center;
+}
+
+.paper-preview .rule {
+  height: 1px;
+  margin: 14px 0;
+  background: var(--line);
+}
+
+.paper-preview p {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: var(--fs-13);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 屏 27 快照成功卡：整屏 celebrate 的内嵌变体 */
+.celebrate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 180px;
+  overflow: hidden;
+  margin: 12px var(--gutter) 0;
+  border-radius: var(--r-lg);
+  background: radial-gradient(
+    circle at 50% 40%,
+    var(--mint-l),
+    var(--canvas) 75%
+  );
+  text-align: center;
+}
+
+.celebrate-card .trophy {
+  margin-bottom: 4px;
+  font-size: var(--fs-art-lg);
+}
+
+.celebrate-card h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-18);
+  font-weight: var(--fw-extra);
+}
+
+.celebrate-card p {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+  line-height: 1.6;
+}
+
+.lrow-icon.tone-orange {
+  background: var(--orange-l);
+}
+
+.lrow-icon.tone-mint {
+  background: var(--mint-l);
+}
+
+.lrow-icon.tone-blue {
+  background: var(--blue-l);
+}
+
+.report-export-row,
+.snapshot-row {
+  width: calc(100% - (var(--gutter) * 2));
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.report-export-row:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.snapshot-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--sp-sm);
+}
+
+.report-overlay-snapshot .report-meta {
+  margin: 8px var(--gutter);
+}
+
+.report-overlay-snapshot .report-snapshot-content {
+  margin: 0 var(--gutter) 12px;
+}

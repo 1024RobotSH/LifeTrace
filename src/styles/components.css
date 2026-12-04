@@ -378,6 +378,38 @@
   color: var(--coral-ink);
 }
 
+/* §7.2 #41 键值行：左右必须 var(--gutter)，末行无底边（I-02 登记项在此闭环） */
+.kv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+  padding: 11px 0;
+  font-size: var(--fs-12);
+}
+
+.kv:last-child {
+  border-bottom: 0;
+}
+
+.kv .k {
+  flex: 0 0 auto;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.kv .v {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: var(--fw-bold);
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 /* §7.2 #38 弹窗遮罩：满铺 screen / flex 居中 / padding 24 / z-index 20。
    D6：遮罩色用 --ink + opacity .42 合成，等价于 §7.2 的 rgba(58,58,68,.42)，不写 rgba 字面量。 */
 .dialog-wrap {
