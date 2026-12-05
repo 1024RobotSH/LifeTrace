@@ -51,8 +51,8 @@
   display: flex;
   width: 100%;
   flex-direction: column;
-  gap: 6px;
-  margin-bottom: 9px;
+  gap: var(--sp-sm);
+  margin-bottom: var(--sp-sm);
   border: 0;
   border-radius: var(--r-md);
   padding: 13px 14px;

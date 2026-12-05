@@ -1,5 +1,9 @@
 import type { EmojiKey } from "../../emotion";
-import { differenceInLocalDays } from "../../utils/date";
+import {
+  differenceInLocalDays,
+  formatLocalDate,
+  parseLocalDate,
+} from "../../utils/date";
 import type { CadenceEvent } from "./cadence-service";
 
 /** 屏 18/20 可选图标：与数据层 `createDefinition` 的 emojiMap 校验一致 */
@@ -17,7 +21,7 @@ export const iconChoices: EmojiKey[] = [
 
 /** 自动事件口径说明（屏 19 副文案） */
 export const automaticLabels: Record<string, string> = {
-  "last-movie": "按电影完成日期；缺少完成日期时使用开始日期",
+  "last-movie": "按全部娱乐类型的完成日期；缺少完成日期时使用开始日期，不含书籍",
   "last-book-completion": "按书籍行为完成日期",
   "last-knowledge-study": "按知识记录学习日期",
   "last-family-trip": "按所有旅行记录的结束日期，无需指定同行人",
@@ -103,6 +107,93 @@ export function buildEventMeta(event: CadenceEvent, today: string): string {
     ? formatPeriod(event.definition.period)
     : `共 ${event.occurrenceCount} 次`;
   return `${relativeDays(days)} · ${tail}`;
+}
+
+export type HomeEventPresentation = {
+  lastLine: string;
+  nextLine: string;
+  completeLabel: "今天完成" | "今天已完成";
+  completeDisabled: boolean;
+  disabledReason: string;
+};
+
+function shiftLocalDate(date: string, days: number): string {
+  const shifted = parseLocalDate(date);
+  shifted.setDate(shifted.getDate() + days);
+  return formatLocalDate(shifted);
+}
+
+/** 总览快速打卡：当天不可重复；有周期时到提醒日恢复，无周期时次日恢复。 */
+export function buildHomeEventPresentation(
+  event: CadenceEvent,
+  today: string,
+): HomeEventPresentation {
+  const last = event.lastOccurredDate;
+  const days = last
+    ? Math.max(0, event.daysSince ?? differenceInLocalDays(last, today))
+    : 0;
+  const lastLine = last
+    ? `上次 ${formatMonthDay(last)} · 距今 ${days} 天`
+    : "还没有记录";
+  const nextLine =
+    !event.isAutomatic && last
+      ? event.dueDate
+        ? `下次 ${formatMonthDay(event.dueDate)}`
+        : "下次 未设周期"
+      : "";
+
+  const reminderDate = event.dueDate
+    ? shiftLocalDate(
+        event.dueDate,
+        -(event.definition.reminderThresholdDays ?? 0),
+      )
+    : undefined;
+  const completedToday = last === today;
+  const waitingForReminder =
+    !completedToday &&
+    Boolean(reminderDate) &&
+    differenceInLocalDays(today, reminderDate!) > 0;
+  const disabledReason = completedToday
+    ? event.definition.period
+      ? "今天已记录，到下一次提醒日可再次完成"
+      : "今天已记录，明天可再次完成"
+    : waitingForReminder
+      ? `到 ${formatMonthDay(reminderDate)} 可再次完成`
+      : "";
+
+  return {
+    lastLine,
+    nextLine,
+    completeLabel: completedToday ? "今天已完成" : "今天完成",
+    completeDisabled: completedToday || waitingForReminder,
+    disabledReason,
+  };
+}
+
+export type OccurrenceStats = {
+  year: string;
+  yearCount: number;
+  monthCount: number;
+  totalCount: number;
+};
+
+/** 按发生日期汇总详情统计，与历史记录的增删改保持一致。 */
+export function buildOccurrenceStats(
+  occurrences: Array<{ occurrenceDate: string }>,
+  today: string,
+): OccurrenceStats {
+  const year = today.slice(0, 4);
+  const month = today.slice(0, 7);
+  return {
+    year,
+    yearCount: occurrences.filter((item) =>
+      item.occurrenceDate.startsWith(year),
+    ).length,
+    monthCount: occurrences.filter((item) =>
+      item.occurrenceDate.startsWith(month),
+    ).length,
+    totalCount: occurrences.length,
+  };
 }
 
 export type EventChip = { label: string; tone: "coral" | "lemon" };

@@ -5,6 +5,8 @@ import {
   buildEventChips,
   buildEventHero,
   buildEventMeta,
+  buildHomeEventPresentation,
+  buildOccurrenceStats,
   buildTimeline,
   formatDottedDate,
   formatMonthDay,
@@ -160,7 +162,9 @@ describe("cadence-view：屏 19 Hero 与时间轴（I-04 §5 G2）", () => {
       "2026-12-04",
     );
     expect(hero.footRight).toBe("");
-    expect(hero.note).toBe("按电影完成日期；缺少完成日期时使用开始日期");
+    expect(hero.note).toBe(
+      "按全部娱乐类型的完成日期；缺少完成日期时使用开始日期，不含书籍",
+    );
   });
 
   it("buildEventHero：无记录走空态，不显示日期与周期", () => {
@@ -263,5 +267,94 @@ describe("cadence-view：G5 收口补齐的边界分支", () => {
       "last-knowledge-study",
       "last-family-trip",
     ]);
+  });
+});
+
+describe("cadence-view：详情完成统计", () => {
+  it("按发生日期统计今年、本月与累计次数", () => {
+    expect(
+      buildOccurrenceStats(
+        [
+          { occurrenceDate: "2026-12-05" },
+          { occurrenceDate: "2026-12-01" },
+          { occurrenceDate: "2026-11-30" },
+          { occurrenceDate: "2025-12-31" },
+        ],
+        "2026-12-05",
+      ),
+    ).toEqual({
+      year: "2026",
+      yearCount: 3,
+      monthCount: 2,
+      totalCount: 4,
+    });
+  });
+});
+
+describe("cadence-view：总览快速打卡边界", () => {
+  const periodicEvent = () =>
+    event({
+      lastOccurredDate: "2026-05-01",
+      daysSince: 9,
+      dueDate: "2026-05-31",
+      definition: definition({
+        period: { unit: "days", value: 30 },
+        reminderThresholdDays: 7,
+      }),
+    });
+
+  it("展示上次与下次两行，并在提醒日前禁用", () => {
+    const result = buildHomeEventPresentation(periodicEvent(), "2026-05-10");
+    expect(result).toMatchObject({
+      lastLine: "上次 5月1日 · 距今 9 天",
+      nextLine: "下次 5月31日",
+      completeLabel: "今天完成",
+      completeDisabled: true,
+      disabledReason: "到 5月24日 可再次完成",
+    });
+  });
+
+  it("到提醒日重新使能，但打卡当天即使阈值覆盖全周期也保持禁用", () => {
+    expect(
+      buildHomeEventPresentation(periodicEvent(), "2026-05-24")
+        .completeDisabled,
+    ).toBe(false);
+    const sameDay = event({
+      ...periodicEvent(),
+      daysSince: 0,
+      definition: definition({
+        period: { unit: "days", value: 30 },
+        reminderThresholdDays: 30,
+      }),
+    });
+    expect(buildHomeEventPresentation(sameDay, "2026-05-01")).toMatchObject({
+      completeLabel: "今天已完成",
+      completeDisabled: true,
+    });
+  });
+
+  it("无周期事件当天禁用、次日恢复；新事件可立即完成", () => {
+    const withoutPeriod = event({
+      lastOccurredDate: "2026-05-01",
+      dueDate: undefined,
+      daysSince: 1,
+    });
+    expect(
+      buildHomeEventPresentation(withoutPeriod, "2026-05-01")
+        .completeDisabled,
+    ).toBe(true);
+    expect(
+      buildHomeEventPresentation(withoutPeriod, "2026-05-02"),
+    ).toMatchObject({ completeDisabled: false, nextLine: "下次 未设周期" });
+    expect(
+      buildHomeEventPresentation(
+        event({ lastOccurredDate: undefined, dueDate: undefined }),
+        "2026-05-02",
+      ),
+    ).toMatchObject({
+      lastLine: "还没有记录",
+      nextLine: "",
+      completeDisabled: false,
+    });
   });
 });

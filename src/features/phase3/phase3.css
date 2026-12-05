@@ -81,11 +81,11 @@
 }
 
 .home-events-section {
-  gap: 10px;
+  gap: var(--sp-md);
 }
 
 .home-shortcuts {
-  gap: 10px;
+  gap: var(--sp-md);
 }
 
 .phase3-form h2,
@@ -712,7 +712,7 @@
   min-width: 0;
   flex: 1;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--sp-xs);
 }
 
 .home-event-copy strong {
@@ -734,12 +734,33 @@
   color: var(--orange-ink);
 }
 
-/* 首页「今天完成」改用 §7.1 通用成功按钮 .success-button（styles/components.css） */
+/* 首页快速打卡：暖橙主动作；锁定态使用中性底色，不只依赖透明度。 */
+.home-event-card .home-complete-button {
+  border: 1px solid var(--orange);
+  background: var(--orange-l);
+  color: var(--orange-ink);
+  transition:
+    background var(--dur-base) ease,
+    color var(--dur-base) ease;
+}
+
+.home-event-card .home-complete-button:hover:not(:disabled) {
+  background: var(--orange);
+  color: var(--ink-deep);
+}
+
+.home-event-card .home-complete-button:disabled {
+  border-color: var(--line);
+  background: var(--neutral-l);
+  color: var(--ink-2);
+  opacity: 1;
+  cursor: not-allowed;
+}
 
 .home-shortcuts > div {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--sp-md);
 }
 
 .home-shortcuts > div > a {

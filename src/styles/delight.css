@@ -66,6 +66,22 @@
   text-overflow: ellipsis;
 }
 
+.delight-toast.has-action {
+  pointer-events: auto;
+}
+
+.delight-toast-action {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: var(--r-pill);
+  padding: 5px 10px;
+  background: var(--surface);
+  color: var(--ink-deep);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+
 .delight-toast.is-success {
   background: var(--mint-d);
   color: var(--ink-deep);

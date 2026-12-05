@@ -12,6 +12,7 @@ import {
 import AnnualConfirmDialog from "./AnnualConfirmDialog";
 import AnnualGoalDetail from "./AnnualGoalDetail";
 import AnnualGoalForm from "./AnnualGoalForm";
+import StatChartView from "./StatChartView";
 import YearPicker from "./YearPicker";
 import {
   buildAnnualStatCards,
@@ -321,8 +322,13 @@ export default function AnnualGoalsPage() {
               <span className="sg-icon" aria-hidden="true">
                 {card.emoji}
               </span>
-              <span className="sg-num">{card.num}</span>
-              <span className="sg-label">{card.label}</span>
+              <span className="sg-title">{card.label}</span>
+              <span className="sg-lines">
+                {card.lines.map((line) => (
+                  <span className="sg-line" key={line}>{line}</span>
+                ))}
+              </span>
+              {card.chart && <StatChartView chart={card.chart} />}
             </div>
           ))}
         </div>
@@ -352,7 +358,7 @@ export default function AnnualGoalsPage() {
         />
       )}
 
-      {detail && (
+      {detail && nav.top?.kind === "detail" && (
         <AnnualGoalDetail
           item={detail}
           busy={busy}

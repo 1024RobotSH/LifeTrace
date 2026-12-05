@@ -34,6 +34,16 @@ export default function AnnualGoalDetail({
   const criterion = goal.dataFilter.filters.mediaStatus
     ? "已完成状态去重"
     : "按记录日期归属年份";
+  const entryHint =
+    goal.dataSource === "manual"
+      ? "手动目标：点右上角「编辑」，在表单中填写当前进度即可。"
+      : goal.dataSource === "hybrid"
+        ? "自动部分来自档案记录；点右上角「编辑」填写手动补充值，可与自动数据分开累计。"
+        : "自动统计来自档案记录：先在「档案」录入并标记完成，完成日期在本年度内才计入；需要补录时可编辑目标，改为「自动 + 手动」。";
+  const bookHint =
+    goal.dataFilter.filters.mediaType === "book"
+      ? "书籍按「娱乐行为」中的书籍作品统计，完成一本计 1 本；若统计的是专业知识书籍，请把数据来源改为「知识学习」。"
+      : "";
 
   return (
     <section
@@ -131,7 +141,15 @@ export default function AnnualGoalDetail({
       ) : null}
 
       <p className="warn-box">
-        ✍️ 自动与手动数据分开记录、不重复累计；修改历史记录后进度实时重算。
+        ✍️ {entryHint}
+        <br />
+        💡 自动与手动数据分开记录、不重复累计；修改历史记录后进度实时重算。
+        {bookHint && (
+          <>
+            <br />
+            📖 {bookHint}
+          </>
+        )}
       </p>
     </section>
   );

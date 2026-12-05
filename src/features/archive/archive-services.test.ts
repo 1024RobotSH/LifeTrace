@@ -195,6 +195,55 @@ describe("knowledge archive service", () => {
       service.updateDomain(renamed!.id, { name: "控制理论" }),
     ).rejects.toThrow("已存在同名领域");
   });
+
+  it("aggregates resource types and keeps historical records unclassified", async () => {
+    const database = await createDatabase();
+    const service = createKnowledgeService(database);
+    const resourceTypes = ["book", "website", "video", "other"] as const;
+    for (const resourceType of resourceTypes) {
+      await service.create({
+        title: `专业知识-${resourceType}`,
+        studyDate: "2026-04-02",
+        status: "mastered",
+        resourceType,
+      });
+    }
+    await service.create({
+      title: "历史未分类记录",
+      studyDate: "2026-04-03",
+      status: "mastered",
+    });
+    await service.create({
+      title: "跨年网站记录",
+      studyDate: "2025-04-03",
+      status: "mastered",
+      resourceType: "website",
+    });
+
+    expect(await service.getStatistics(2026)).toMatchObject({
+      recordCount: 5,
+      resourceTypeDistribution: {
+        book: 1,
+        website: 1,
+        video: 1,
+        other: 1,
+        unclassified: 1,
+      },
+    });
+    expect((await service.getStatistics(2025)).resourceTypeDistribution).toMatchObject({
+      website: 1,
+      unclassified: 0,
+    });
+
+    const first = (await service.list()).find(
+      (record) => record.title === "专业知识-book",
+    );
+    await service.update(first!.id, { resourceType: "website" });
+    expect((await service.getStatistics(2026)).resourceTypeDistribution).toMatchObject({
+      book: 0,
+      website: 2,
+    });
+  });
 });
 
 describe("travel archive service", () => {
@@ -350,6 +399,36 @@ describe("travel archive service", () => {
     await expect(
       service.updateTravel(trip.id, { rating: 5.5 }),
     ).rejects.toThrow();
+  });
+
+  it("deduplicates hotel names within the travel start year", async () => {
+    const database = await createDatabase();
+    const service = createTravelService(database);
+    const city = await service.createCity({ name: "杭州" });
+    await service.createTravel({
+      startDate: "2026-12-01",
+      endDate: "2026-12-02",
+      scope: "out-of-town",
+      cityIds: [city.id],
+      hotelNames: [" 湖畔酒店 ", "", "湖畔酒店"],
+    });
+    await service.createTravel({
+      startDate: "2026-12-03",
+      endDate: "2026-12-04",
+      scope: "out-of-town",
+      cityIds: [city.id],
+      hotelNames: ["湖畔酒店", "山间民宿"],
+    });
+    await service.createTravel({
+      startDate: "2025-12-03",
+      endDate: "2025-12-04",
+      scope: "out-of-town",
+      cityIds: [city.id],
+      hotelNames: ["旧年酒店"],
+    });
+
+    expect((await service.getStatistics(2026)).uniqueHotelCount).toBe(2);
+    expect((await service.getStatistics(2025)).uniqueHotelCount).toBe(1);
   });
 
   it("aggregates city footprints by distinct trip and keeps uniqueCityCount consistent", async () => {

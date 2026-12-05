@@ -11,7 +11,7 @@ import type { GoalCreateInput, GoalProgress } from "./goal-service";
 /** 年度域纯函数：版式取值与文案口径唯一来源（I-05 D6 不改业务规则） */
 
 export const goalTypeLabels: Record<GoalType, string> = {
-  quantity: "数量型",
+  quantity: "数量 / 金额",
   time: "时间型",
   milestone: "里程碑型",
   habit: "习惯型",
@@ -63,6 +63,9 @@ export function goalValueText(item: GoalProgress): string {
   if (goal.goalType === "time") {
     return `${item.currentValue.toFixed(1)} / ${goal.targetValue}h`;
   }
+  if (goal.unit === "元") {
+    return `${item.currentValue.toFixed(0)} / ${goal.targetValue} 元`;
+  }
   return `${item.currentValue.toFixed(0)} / ${goal.targetValue}`;
 }
 
@@ -93,23 +96,110 @@ export function goalHint(item: GoalProgress): string {
   return `还差 ${value} ${goal.unit ?? "次"} 💪`;
 }
 
-export type StatCard = { emoji: string; num: string | number; label: string };
+export type StatChartItem = { label: string; value: number; tone: GoalTone };
 
-/** 屏 4 年度统计：只取「完成娱乐 / 旅行次数」两张，与 UI 稿一致 */
+/** 统计卡附带的迷你图表：数值与卡片文案同源，只做展示不做二次统计。 */
+export type StatChart = {
+  kind: "segments" | "bars";
+  label: string;
+  items: StatChartItem[];
+};
+
+export type StatCard = {
+  emoji: string;
+  label: string;
+  lines: string[];
+  chart?: StatChart;
+};
+
+/** 年度主界面与报告共用的阅读、娱乐、旅行明细卡。 */
 export function buildAnnualStatCards(stats: AnnualStatistics): StatCard[] {
+  const completed = stats.media.completedWorkTypeDistribution;
+  const knowledgeTypes = stats.knowledge.resourceTypeDistribution;
+  const entertainmentTotal = Object.entries(completed).reduce(
+    (sum, [type, count]) => sum + (type === "book" ? 0 : (count ?? 0)),
+    0,
+  );
+  const movieCount = completed.movie ?? 0;
+  const varietyCount = completed.variety ?? 0;
+  const documentaryCount = completed.documentary ?? 0;
+  const otherEntertainmentCount = Math.max(
+    0,
+    entertainmentTotal - movieCount - varietyCount - documentaryCount,
+  );
+  const otherKnowledgeCount =
+    knowledgeTypes.other + knowledgeTypes.unclassified;
+
   return [
-    { emoji: "🎬", num: stats.media.completedCount, label: "完成娱乐" },
-    { emoji: "✈️", num: stats.travel.tripCount, label: "旅行次数" },
+    {
+      emoji: "📖",
+      label: "阅读与专业知识",
+      lines: [
+        `读完书籍 ${completed.book ?? 0} 本`,
+        `专业知识 ${stats.knowledge.recordCount} 项`,
+        `专业书籍 ${knowledgeTypes.book} 本 · 专业网站 ${knowledgeTypes.website} 项`,
+        `专业视频 ${knowledgeTypes.video} 项 · 其他 / 未分类 ${otherKnowledgeCount} 项`,
+      ],
+      chart: {
+        kind: "segments",
+        label: "专业知识来源分布",
+        items: [
+          { label: "专业书籍", value: knowledgeTypes.book, tone: "orange" },
+          { label: "专业网站", value: knowledgeTypes.website, tone: "mint" },
+          { label: "专业视频", value: knowledgeTypes.video, tone: "blue" },
+          { label: "其他", value: otherKnowledgeCount, tone: "lemon" },
+        ],
+      },
+    },
+    {
+      emoji: "🎬",
+      label: "娱乐作品",
+      lines: [
+        `完成作品 ${entertainmentTotal} 部`,
+        `电影 ${movieCount} 部 · 综艺 ${varietyCount} 部`,
+        `纪录片 ${documentaryCount} 部 · 其他 ${otherEntertainmentCount} 部`,
+      ],
+      chart: {
+        kind: "bars",
+        label: "娱乐作品类型分布",
+        items: [
+          { label: "电影", value: movieCount, tone: "orange" },
+          { label: "综艺", value: varietyCount, tone: "mint" },
+          { label: "纪录片", value: documentaryCount, tone: "blue" },
+          { label: "其他", value: otherEntertainmentCount, tone: "lemon" },
+        ],
+      },
+    },
+    {
+      emoji: "✈️",
+      label: "旅行足迹",
+      lines: [
+        `旅行 ${stats.travel.tripCount} 次 · ${stats.travel.travelDays} 天`,
+        `城市 ${stats.travel.uniqueCityCount} 座`,
+        `景点 ${stats.travel.uniquePlaceCount} 个 · 酒店 ${stats.travel.uniqueHotelCount} 家`,
+      ],
+      chart: {
+        kind: "bars",
+        label: "旅行足迹分布",
+        items: [
+          { label: "城市", value: stats.travel.uniqueCityCount, tone: "orange" },
+          { label: "景点", value: stats.travel.uniquePlaceCount, tone: "mint" },
+          { label: "酒店", value: stats.travel.uniqueHotelCount, tone: "blue" },
+        ],
+      },
+    },
   ];
 }
 
-/** 屏 5 报告统计：四项口径直接取 service，不在此重算 */
+/** 报告在核心明细卡后保留关键事件统计。 */
 export function buildReportStatCards(stats: AnnualStatistics): StatCard[] {
   return [
-    { emoji: "🎬", num: stats.media.completedCount, label: "部娱乐作品" },
-    { emoji: "🧠", num: `${stats.knowledge.durationHours}h`, label: "累计学习时长" },
-    { emoji: "✈️", num: stats.travel.uniqueCityCount, label: "座城市足迹" },
-    { emoji: "⏰", num: stats.events.occurrenceCount, label: "关键事件次数" },
+    ...buildAnnualStatCards(stats),
+    {
+      emoji: "⏰",
+      label: "关键事件",
+      lines: [`发生 ${stats.events.occurrenceCount} 次`],
+    },
   ];
 }
 
@@ -163,7 +253,13 @@ export function buildGoalInput(
   const dataTypes =
     selectedDataSource === "manual" ? [] : data.getAll("dataTypes").map(String);
   const mediaType = String(data.get("mediaType") ?? "");
-  const mediaStatus = String(data.get("mediaStatusFilter") ?? "");
+  const mediaStatus = dataTypes.includes("mediaActivities")
+    ? String(
+        editing?.dataFilter.filters.mediaStatus ??
+          editing?.dataFilter.filters.status ??
+          (selectedType === "quantity" ? "completed" : ""),
+      )
+    : "";
   const domain = String(data.get("domainFilter") ?? "");
   const knowledgeStatus = String(data.get("knowledgeStatusFilter") ?? "");
   const scope = String(data.get("scopeFilter") ?? "");
@@ -182,7 +278,10 @@ export function buildGoalInput(
       selectedType === "milestone"
         ? undefined
         : Number(data.get("targetValue")),
-    unit: selectedType === "time" ? "小时" : String(data.get("unit") ?? "次"),
+    unit:
+      selectedType === "time"
+        ? "小时"
+        : String(data.get("unit") ?? "次").trim() || "次",
     startDate: String(data.get("startDate") ?? "") || undefined,
     endDate: String(data.get("endDate") ?? "") || undefined,
     description: String(data.get("description") ?? "") || undefined,

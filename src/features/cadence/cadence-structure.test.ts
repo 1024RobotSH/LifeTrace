@@ -75,8 +75,8 @@ describe("I-04 G5：六屏结构件存在性", () => {
     });
   }
 
-  it("§7.1 成功按钮 / 图标按钮：屏 3 与页头均落地", () => {
-    expect(page).toContain('className="success-button"');
+  it("§7.1 页头图标按钮落地，独立事件列表不加载快速打卡", () => {
+    expect(page).not.toContain('className="success-button"');
     expect(page).toContain('className="icon-button cadence-add"');
   });
 });

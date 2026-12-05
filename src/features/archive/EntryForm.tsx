@@ -6,6 +6,7 @@ import {
   domainVisual,
   entertainmentTypes,
   knowledgePlatforms,
+  knowledgeResourceTypeLabels,
   mediaTypeLabels,
 } from "./archive-constants";
 import { StarPicker } from "./StarPicker";
@@ -367,6 +368,15 @@ export function EntryForm({
               <label>评分 ⭐</label>
               <StarPicker value={rating} onChange={setRating} />
               <input type="hidden" name="rating" value={rating ? String(rating) : ""} />
+            </div>
+            <div className="field">
+              <label htmlFor="entry-kn-resource-type">内容类型 📚</label>
+              <select id="entry-kn-resource-type" name="resourceType" defaultValue="">
+                <option value="">未分类</option>
+                {Object.entries(knowledgeResourceTypeLabels).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
             </div>
             <div className="field">
               <label htmlFor="entry-kn-platform">平台 📺</label>

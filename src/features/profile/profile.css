@@ -83,13 +83,13 @@
 }
 
 .profile-sheet-block {
-  margin: 0 var(--gutter) 12px;
+  margin: 0 var(--gutter) var(--sp-md);
   padding: var(--sp-md);
   border-radius: var(--r-md);
   background: var(--surface);
   box-shadow: var(--shadow-s);
   display: grid;
-  gap: 6px;
+  gap: var(--sp-sm);
 }
 
 .profile-sheet-lead {
@@ -109,7 +109,7 @@
 }
 
 .profile-sheet .kv-list {
-  margin: 0 var(--gutter) 12px;
+  margin: 0 var(--gutter) var(--sp-md);
   border-radius: var(--r-md);
   background: var(--surface);
   box-shadow: var(--shadow-s);

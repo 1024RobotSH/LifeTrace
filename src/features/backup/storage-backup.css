@@ -31,8 +31,8 @@
   display: flex;
   min-height: 58px;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
+  gap: var(--sp-md);
+  padding: var(--sp-md);
   list-style: none;
   cursor: pointer;
   text-align: left;

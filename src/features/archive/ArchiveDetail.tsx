@@ -10,6 +10,7 @@ import {
 import { ArchiveForm, Field } from "./ArchiveForm";
 import {
   knowledgePlatforms,
+  knowledgeResourceTypeLabels,
   mediaTypeLabels,
   searchService,
 } from "./archive-constants";
@@ -371,6 +372,14 @@ export function ArchiveKnowledgeDetail({
                 <option key={score} value={score}>
                   {score} 分
                 </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="内容类型">
+            <select name="resourceType" defaultValue={record.resourceType ?? ""}>
+              <option value="">未分类</option>
+              {Object.entries(knowledgeResourceTypeLabels).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
               ))}
             </select>
           </Field>

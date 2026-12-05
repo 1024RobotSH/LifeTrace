@@ -72,7 +72,7 @@ describe("屏 7 / 42–44 · 四类录入覆盖层", () => {
     expect(dialog.querySelector(".form .save-btn")).not.toBeNull();
   });
 
-  it("切到知识态显示名称、领域、作者、平台与评分", async () => {
+  it("切到知识态显示名称、领域、作者、内容类型、平台与评分", async () => {
     await seed();
     const user = userEvent.setup();
     renderArchive();
@@ -83,6 +83,7 @@ describe("屏 7 / 42–44 · 四类录入覆盖层", () => {
     expect(await screen.findByLabelText("名称 🧠")).toBeInTheDocument();
     expect(screen.getByLabelText("领域 🏷️")).toBeInTheDocument();
     expect(screen.getByLabelText("作者 ✍️")).toHaveValue("");
+    expect(screen.getByLabelText("内容类型 📚")).toHaveValue("");
     expect(screen.getByLabelText("平台 📺")).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "评分 ⭐" })).toBeInTheDocument();
     expect(screen.queryByLabelText("学习时长 ⏱️")).not.toBeInTheDocument();
@@ -305,6 +306,7 @@ describe("屏 45 / 47 · 关联作品与保存反馈", () => {
     await user.click(await screen.findByRole("tab", { name: "🧠 知识" }));
     await user.type(await screen.findByLabelText("名称 🧠"), "具身智能笔记");
     await user.type(screen.getByLabelText("作者 ✍️"), "测试作者");
+    await user.selectOptions(screen.getByLabelText("内容类型 📚"), "video");
     await user.click(screen.getByRole("button", { name: "记好啦 ✨" }));
 
     expect(await screen.findByRole("status", { name: "✓ 记好啦！这一刻已收藏 ✨" })).toBeInTheDocument();
@@ -315,6 +317,7 @@ describe("屏 45 / 47 · 关联作品与保存反馈", () => {
       (record) => record.title === "具身智能笔记",
     );
     expect(saved?.author).toBe("测试作者");
+    expect(saved?.resourceType).toBe("video");
   });
 });
 

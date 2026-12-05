@@ -45,8 +45,14 @@ describe("I-05 · 屏 4 / 22 / 23 / 24 行为闭环", () => {
 
     expect(await screen.findByRole("heading", { name: "看 30 部电影" })).toBeInTheDocument();
     expect(screen.getAllByRole("progressbar")).toHaveLength(2);
-    expect(screen.getByText("完成娱乐")).toBeInTheDocument();
-    expect(screen.getByText("旅行次数")).toBeInTheDocument();
+    expect(screen.getByText("阅读与专业知识")).toBeInTheDocument();
+    expect(screen.getByText("娱乐作品")).toBeInTheDocument();
+    expect(screen.getByText("旅行足迹")).toBeInTheDocument();
+    expect(screen.getByText("读完书籍 0 本")).toBeInTheDocument();
+    expect(screen.getByText("景点 0 个 · 酒店 0 家")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /专业知识来源分布/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /娱乐作品类型分布/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /旅行足迹分布/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "年度报告" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "新增目标" })).toBeInTheDocument();
   });
@@ -100,6 +106,58 @@ describe("I-05 · 屏 4 / 22 / 23 / 24 行为闭环", () => {
     expect(screen.queryByRole("dialog", { name: "年度目标表单" })).not.toBeInTheDocument();
   });
 
+  it("金额目标使用元和手动累计，可创建副业收入目标", async () => {
+    await db.open();
+    const repos = createRepositories(db);
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <AnnualGoalsPage />
+      </MemoryRouter>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "新增目标" }));
+    expect(screen.getByRole("radio", { name: /数量 \/ 金额/ })).toBeChecked();
+    expect(screen.queryByLabelText("行为状态")).not.toBeInTheDocument();
+    await user.type(
+      screen.getByRole("textbox", { name: "目标名称" }),
+      "副业收入 50000 元",
+    );
+    const unit = screen.getByLabelText("单位");
+    await user.clear(unit);
+    await user.type(unit, "元");
+
+    expect(screen.getByRole("combobox", { name: "进度来源" })).toHaveValue(
+      "manual",
+    );
+    expect(screen.getByRole("option", { name: "自动" })).toBeDisabled();
+    const target = screen.getByRole("spinbutton", {
+      name: "年度目标金额（元）",
+    });
+    await user.clear(target);
+    await user.type(target, "50000");
+    const current = screen.getByRole("spinbutton", {
+      name: "当前累计收入（元）",
+    });
+    await user.clear(current);
+    await user.type(current, "8000");
+    await user.click(screen.getByRole("button", { name: "保存目标" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "副业收入 50000 元" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("8000 / 50000 元")).toBeInTheDocument();
+    expect(await repos.annualGoals.getAll()).toHaveLength(1);
+    expect((await repos.annualGoals.getAll())[0]).toMatchObject({
+      goalType: "quantity",
+      targetValue: 50000,
+      unit: "元",
+      dataSource: "manual",
+      currentValue: 8000,
+      dataFilter: { dataTypes: [], filters: {} },
+    });
+  });
+
   it("屏 24 → 23 → 删除确认：取消无副作用，确认后目标消失", async () => {
     const repos = await seed();
     const user = userEvent.setup();
@@ -117,6 +175,9 @@ describe("I-05 · 屏 4 / 22 / 23 / 24 行为闭环", () => {
 
     await user.click(screen.getByRole("button", { name: "编辑" }));
     await screen.findByRole("dialog", { name: "年度目标表单" });
+    expect(
+      screen.queryByRole("dialog", { name: "目标详情" }),
+    ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "删除这个目标" }));
     const dialog = await screen.findByRole("alertdialog", {
       name: "确定删除「看 30 部电影」吗？",

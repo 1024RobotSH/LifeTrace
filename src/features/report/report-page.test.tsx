@@ -27,8 +27,14 @@ describe("I-05 · 屏 5 / 25 / 26 / 27 / 28 行为闭环", () => {
     );
 
     expect(await screen.findByRole("heading", { name: "年度报告" })).toBeInTheDocument();
-    expect(await screen.findByText("部娱乐作品")).toBeInTheDocument();
-    expect(screen.getByText("座城市足迹")).toBeInTheDocument();
+    expect((await screen.findAllByText("阅读与专业知识")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("娱乐作品").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("旅行足迹").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("读完书籍 0 本").length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("img", { name: /专业知识来源分布/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("img", { name: /娱乐作品类型分布/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("img", { name: /旅行足迹分布/ }).length).toBeGreaterThan(0);
+    expect(screen.queryByText("累计学习时长")).not.toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /今年最|今年最大|今年的遗憾|最难忘|对家人|下一年的期待/ })).toHaveLength(6);
     expect(screen.getByRole("button", { name: /生成年度报告/ })).toBeInTheDocument();
   });

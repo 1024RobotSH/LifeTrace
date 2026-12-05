@@ -89,6 +89,53 @@ describe("annual statistics service (TC-25 / TC-26)", () => {
     expect(stats2026.media.averageRating).toBe(5);
   });
 
+  it("counts completed works once by type and excludes unfinished or cross-year activities", async () => {
+    const database = await createDatabase();
+    const statistics = createStatisticsService(database);
+    const media = createMediaService(database);
+    const createCompleted = async (
+      type: "book" | "movie" | "variety" | "documentary",
+      name: string,
+      completionDate: string,
+    ) => {
+      const result = await media.createWork({ name, type });
+      if (result.kind !== "created") throw new Error("work creation failed");
+      await media.createActivity({
+        workId: result.work.id,
+        status: "completed",
+        completionDate,
+      });
+      return result.work;
+    };
+
+    const book = await createCompleted("book", "读完的书", "2026-01-01");
+    await media.createActivity({
+      workId: book.id,
+      status: "completed",
+      completionDate: "2026-02-01",
+    });
+    await createCompleted("movie", "电影", "2026-03-01");
+    await createCompleted("variety", "综艺", "2026-04-01");
+    await createCompleted("documentary", "纪录片", "2026-05-01");
+    const planned = await media.createWork({ name: "未读完", type: "book" });
+    if (planned.kind !== "created") throw new Error("work creation failed");
+    await media.createActivity({
+      workId: planned.work.id,
+      status: "planned",
+      startDate: "2026-06-01",
+    });
+    await seedMovie(database, "2025-12-31");
+
+    const stats = await statistics.getAnnualStatistics(2026);
+    expect(stats.media.completedCount).toBe(5);
+    expect(stats.media.completedWorkTypeDistribution).toEqual({
+      book: 1,
+      movie: 1,
+      variety: 1,
+      documentary: 1,
+    });
+  });
+
   it("aggregates knowledge and travel with consistent yearly scope", async () => {
     const database = await createDatabase();
     const knowledge = createKnowledgeService(database);
@@ -101,6 +148,7 @@ describe("annual statistics service (TC-25 / TC-26)", () => {
       durationMinutes: 120,
       status: "mastered",
       domain: "强化学习",
+      resourceType: "book",
     });
     await knowledge.create({
       title: "旧笔记",
@@ -116,14 +164,19 @@ describe("annual statistics service (TC-25 / TC-26)", () => {
       endDate: "2026-04-03",
       scope: "out-of-town",
       cityIds: [city.id],
+      hotelNames: [" 湖畔酒店 ", "湖畔酒店", ""],
     });
 
     const stats = await statistics.getAnnualStatistics(2026);
     expect(stats.knowledge.recordCount).toBe(1);
-    expect(stats.knowledge.durationHours).toBe(2);
+    expect(stats.knowledge.resourceTypeDistribution).toMatchObject({
+      book: 1,
+      unclassified: 0,
+    });
     expect(stats.travel.tripCount).toBe(1);
     expect(stats.travel.travelDays).toBe(3);
     expect(stats.travel.uniqueCityCount).toBe(1);
+    expect(stats.travel.uniqueHotelCount).toBe(1);
   });
 });
 
@@ -169,6 +222,9 @@ describe("report service snapshots (TC-27 / TC-28)", () => {
     const snapshot = await report.createSnapshot(2026);
     const snapshotStats = snapshot.statistics as unknown as AnnualStatistics;
     expect(snapshotStats.media.completedCount).toBe(1);
+    expect(snapshotStats.media.completedWorkTypeDistribution.movie).toBe(1);
+    expect(snapshotStats.knowledge.resourceTypeDistribution.unclassified).toBe(0);
+    expect(snapshotStats.travel.uniqueHotelCount).toBe(0);
 
     await seedMovie(database, "2026-09-01");
     const liveStats = await statistics.getAnnualStatistics(2026);
@@ -192,6 +248,11 @@ describe("report service snapshots (TC-27 / TC-28)", () => {
     // Markdown 内容与统计一致
     expect(markdown).toContain("# 2026 年度生活报告");
     expect(markdown).toContain("已完成：2 条");
+    expect(markdown).toContain("完成作品 2 部");
+    expect(markdown).toContain("电影 2 部 · 综艺 0 部");
+    expect(markdown).toContain("读完书籍 0 本");
+    expect(markdown).toContain("景点 0 个 · 酒店 0 家");
+    expect(markdown).not.toContain("累计学习时长");
     expect(markdown).toContain("平均 4.5 分");
 
     // 纯文本去除 Markdown 标记，但保留数值内容

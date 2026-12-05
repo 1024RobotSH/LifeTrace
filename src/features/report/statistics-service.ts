@@ -2,6 +2,7 @@ import type { LifeTraceDatabase } from "../../db/database";
 import { createRepositories } from "../../db/repositories";
 import type {
   AutomaticEventSource,
+  KnowledgeResourceType,
   KnowledgeStatus,
   MediaType,
 } from "../../db/models";
@@ -22,12 +23,16 @@ export type AnnualStatistics = {
     activityCount: number;
     completedCount: number;
     typeDistribution: MediaTypeDistribution;
+    completedWorkTypeDistribution: MediaTypeDistribution;
     ratingDistribution: RatingDistribution;
     averageRating: number | null;
   };
   knowledge: {
     recordCount: number;
-    durationHours: number;
+    resourceTypeDistribution: Record<
+      KnowledgeResourceType | "unclassified",
+      number
+    >;
     domainDistribution: Record<string, number>;
     statusDistribution: Record<KnowledgeStatus, number>;
   };
@@ -36,6 +41,7 @@ export type AnnualStatistics = {
     travelDays: number;
     uniqueCityCount: number;
     uniquePlaceCount: number;
+    uniqueHotelCount: number;
     cityVisitCount: number;
     placeVisitCount: number;
     topCompanions: Array<{ name: string; count: number }>;
@@ -154,9 +160,23 @@ export function createStatisticsService(database: LifeTraceDatabase) {
         }
       }
 
-      const completedCount = yearActivities.filter(
-        (activity) => activity.status === "completed" && inYear(activity.completionDate, year),
-      ).length;
+      const completedActivities = yearActivities.filter(
+        (activity) =>
+          activity.status === "completed" &&
+          inYear(activity.completionDate, year),
+      );
+      const completedCount = completedActivities.length;
+      const completedWorkTypeDistribution: MediaTypeDistribution = {};
+      const completedWorkIds = new Set<string>();
+      for (const activity of completedActivities) {
+        if (completedWorkIds.has(activity.workId)) continue;
+        completedWorkIds.add(activity.workId);
+        const type = workById.get(activity.workId)?.type;
+        if (type) {
+          completedWorkTypeDistribution[type] =
+            (completedWorkTypeDistribution[type] ?? 0) + 1;
+        }
+      }
 
       // ---- 知识与旅行：复用已测领域服务，口径一致 ----
       const [knowledgeStats, travelStats, goalSummary] = await Promise.all([
@@ -242,12 +262,13 @@ export function createStatisticsService(database: LifeTraceDatabase) {
           activityCount: yearActivities.length,
           completedCount,
           typeDistribution,
+          completedWorkTypeDistribution,
           ratingDistribution,
           averageRating: ratedCount ? ratingTotal / ratedCount : null,
         },
         knowledge: {
           recordCount: knowledgeStats.recordCount,
-          durationHours: Math.round((knowledgeStats.durationMinutes / 60) * 10) / 10,
+          resourceTypeDistribution: knowledgeStats.resourceTypeDistribution,
           domainDistribution: knowledgeStats.domainDistribution,
           statusDistribution: knowledgeStats.statusDistribution,
         },
@@ -256,6 +277,7 @@ export function createStatisticsService(database: LifeTraceDatabase) {
           travelDays: travelStats.travelDays,
           uniqueCityCount: travelStats.uniqueCityCount,
           uniquePlaceCount: travelStats.uniquePlaceCount,
+          uniqueHotelCount: travelStats.uniqueHotelCount,
           cityVisitCount: travelStats.cityVisitCount,
           placeVisitCount: travelStats.placeVisitCount,
           topCompanions: topCompanions.slice(0, 5),

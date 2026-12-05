@@ -44,6 +44,7 @@ export type MediaActivity = EntityBase & {
 };
 
 export type KnowledgeStatus = "planned" | "in-progress" | "mastered" | "review";
+export type KnowledgeResourceType = "book" | "website" | "video" | "other";
 export type KnowledgeRecord = EntityBase & {
   title: string;
   domain?: string;
@@ -51,6 +52,8 @@ export type KnowledgeRecord = EntityBase & {
   author?: string;
   /** 来源平台：B站 / YouTube / 官网。 */
   platform?: string;
+  /** 专业知识内容类型，历史记录为空时归为未分类。 */
+  resourceType?: KnowledgeResourceType;
   /** 0.5–5 分，支持半星。 */
   rating?: number;
   /** 一句话点评。 */

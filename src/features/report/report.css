@@ -130,18 +130,20 @@
 
 .report-stat-card h3 {
   margin: var(--sp-xs) 0;
-  font-size: var(--fs-16);
+  font-size: var(--fs-14);
   color: var(--ink);
 }
 
 .report-stat-card p {
   margin: 2px 0;
-  font-size: var(--fs-13);
+  font-size: var(--fs-12);
+  line-height: 1.5;
   color: var(--ink-2);
 }
 
 .report-stat-emoji {
-  font-size: var(--fs-art-md);
+  font-size: var(--fs-18);
+  line-height: 1.2;
 }
 
 .report-section {

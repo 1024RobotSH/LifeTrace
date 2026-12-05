@@ -21,6 +21,8 @@ import {
 import { createBackupService } from "../backup/backup-service";
 import { loadReminderPreferences } from "../profile/profile-data";
 import { createGoalService, type AnnualGoalSummary } from "./goal-service";
+import { buildHomeEventPresentation } from "../cadence/cadence-view";
+import { EntryConfirmDialog } from "../archive/EntryConfirmDialog";
 
 const repositories = createRepositories(db);
 const cadenceService = createCadenceService(db);
@@ -151,8 +153,15 @@ export default function HomeDashboard() {
   const [notice, setNotice] = useState("");
   const [celebrate, setCelebrate] = useState(false);
   const [celebration, setCelebration] = useState<CelebrationPayload>();
+  const [pendingEvent, setPendingEvent] = useState<CadenceEvent>();
+  const [undo, setUndo] = useState<{
+    occurrenceId: string;
+    eventId: string;
+    eventName: string;
+  }>();
   const prevProgressRef = useRef<number | null>(null);
   const year = new Date().getFullYear();
+  const today = formatLocalDate();
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -220,16 +229,25 @@ export default function HomeDashboard() {
     prevProgressRef.current = currentProgress;
   }, [currentProgress]);
 
-  async function recordToday(event: CadenceEvent) {
+  async function confirmRecordToday() {
+    if (!pendingEvent) return;
+    const event = pendingEvent;
     setBusyEventId(event.definition.id);
     setError("");
     setNotice("");
+    setUndo(undefined);
     try {
-      await cadenceService.createOccurrence({
+      const occurrence = await cadenceService.createOccurrence({
         eventDefinitionId: event.definition.id,
-        occurrenceDate: formatLocalDate(),
+        occurrenceDate: today,
       });
       const updated = await cadenceService.getEvent(event.definition.id);
+      setPendingEvent(undefined);
+      setUndo({
+        occurrenceId: occurrence.id,
+        eventId: event.definition.id,
+        eventName: event.definition.name,
+      });
       if (updated) {
         setCelebration({
           name: event.definition.name,
@@ -237,10 +255,29 @@ export default function HomeDashboard() {
           dueDate: updated.dueDate,
         });
       }
-      setNotice(emotionalCopy.saveSuccess);
+      setNotice(`已记录「${event.definition.name}」今天完成`);
       await reload();
     } catch (saveError) {
+      setPendingEvent(undefined);
       setError(getError(saveError));
+    } finally {
+      setBusyEventId("");
+    }
+  }
+
+  async function undoCompletion() {
+    if (!undo) return;
+    const target = undo;
+    setBusyEventId(target.eventId);
+    setError("");
+    try {
+      const deleted = await cadenceService.deleteOccurrence(target.occurrenceId);
+      if (!deleted) throw new Error("本次完成记录不存在或已撤销。");
+      setUndo(undefined);
+      setNotice(`已撤销「${target.eventName}」本次完成`);
+      await reload();
+    } catch (undoError) {
+      setError(getError(undoError));
     } finally {
       setBusyEventId("");
     }
@@ -261,7 +298,31 @@ export default function HomeDashboard() {
           {error}
         </p>
       )}
-      <DelightToast message={notice} onDone={() => setNotice("")} />
+      {!celebration && (
+        <DelightToast
+          message={notice}
+          durationMs={undo ? 8000 : 2400}
+          actionLabel={undo ? "撤销" : undefined}
+          onAction={() => void undoCompletion()}
+          onDone={() => {
+            setNotice("");
+            setUndo(undefined);
+          }}
+        />
+      )}
+      {pendingEvent && (
+        <EntryConfirmDialog
+          icon="✅"
+          title={`确认完成「${pendingEvent.definition.name}」？`}
+          cancelLabel="取消"
+          okLabel="确认完成"
+          busy={busyEventId === pendingEvent.definition.id}
+          onCancel={() => setPendingEvent(undefined)}
+          onConfirm={() => void confirmRecordToday()}
+        >
+          <p>将记录为今天（{todayLabel}）完成，完成后可在提示中撤销。</p>
+        </EntryConfirmDialog>
+      )}
       {celebration && (
         <CelebrationOverlay
           {...celebration}
@@ -353,50 +414,66 @@ export default function HomeDashboard() {
             </div>
             {events.length ? (
               <div className="home-event-list">
-                {events.slice(0, 5).map((event) => (
-                  <article
-                    className="home-event-card"
-                    key={event.definition.id}
-                  >
-                    <EmojiBadge
-                      name={event.definition.iconKey}
-                      decorative
-                      className="home-event-icon"
-                    />
-                    <div className="home-event-copy">
-                      <strong>{event.definition.name}</strong>
-                      <span>
-                        {event.lastOccurredDate
-                          ? `上次 ${event.lastOccurredDate} · ${event.daysSince ?? 0} 天前`
-                          : "还没有记录"}
-                      </span>
-                      {event.reminder.kind === "due-soon" && (
-                        <small className="reminder-due">
-                          {emotionalCopy.eventDueSoon}
-                        </small>
-                      )}
-                      {event.reminder.kind === "overdue" && (
-                        <small className="reminder-overdue">
-                          {emotionalCopy.eventOverdue.replace(
+                {events.slice(0, 5).map((event) => {
+                  const presentation = buildHomeEventPresentation(event, today);
+                  const reminderText =
+                    event.reminder.kind === "due-soon"
+                      ? emotionalCopy.eventDueSoon
+                      : event.reminder.kind === "overdue"
+                        ? emotionalCopy.eventOverdue.replace(
                             "X",
                             String(event.reminder.overdueDays),
-                          )}
-                        </small>
+                          )
+                        : "";
+                  return (
+                    <article
+                      className="home-event-card"
+                      key={event.definition.id}
+                    >
+                      <EmojiBadge
+                        name={event.definition.iconKey}
+                        decorative
+                        className="home-event-icon"
+                      />
+                      <div className="home-event-copy">
+                        <strong>{event.definition.name}</strong>
+                        <span>{presentation.lastLine}</span>
+                        {presentation.nextLine && (
+                          <span
+                            className={
+                              event.reminder.kind === "overdue"
+                                ? "reminder-overdue"
+                                : event.reminder.kind === "due-soon"
+                                  ? "reminder-due"
+                                  : ""
+                            }
+                          >
+                            {presentation.nextLine}
+                            {reminderText ? ` · ${reminderText}` : ""}
+                          </span>
+                        )}
+                      </div>
+                      {!event.isAutomatic && (
+                        <button
+                          className="success-button home-complete-button"
+                          disabled={
+                            busyEventId === event.definition.id ||
+                            presentation.completeDisabled
+                          }
+                          title={
+                            presentation.disabledReason ||
+                            `确认记录${event.definition.name}今天完成`
+                          }
+                          onClick={() => setPendingEvent(event)}
+                        >
+                          {busyEventId === event.definition.id
+                            ? "记录中"
+                            : presentation.completeLabel}
+                        </button>
                       )}
-                    </div>
-                    {!event.isAutomatic && (
-                      <button
-                        className="success-button"
-                        disabled={busyEventId === event.definition.id}
-                        onClick={() => void recordToday(event)}
-                      >
-                        {busyEventId === event.definition.id
-                          ? "记录中"
-                          : "今天完成"}
-                      </button>
-                    )}
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             ) : (
               <EmptyState

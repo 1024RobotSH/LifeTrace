@@ -31,7 +31,13 @@ describe("I-08 全局状态结构守卫", () => {
     expect(delightCss).toMatch(/\.delight-toast\s*\{[^}]*white-space:\s*nowrap/);
     expect(delightCss).toMatch(/\.delight-toast\s*\{[^}]*--fs-12/);
     expect(delightCss).toMatch(/\.delight-toast\s*\{[^}]*--fw-semi/);
-    expect(toast).not.toContain("type=");
+    expect(toast).toContain('role="status"');
+    expect(toast).toContain('" has-action"');
+    expect(toast).toContain('type="button"');
+    expect(toast).toContain('className="delight-toast-action"');
+    expect(delightCss).toMatch(
+      /\.delight-toast\.has-action\s*\{[^}]*pointer-events:\s*auto/,
+    );
   });
 
   it("§2.1 铁律：深底白字走 --grad-cover-dark，成功态 --mint-d + --ink-deep", () => {

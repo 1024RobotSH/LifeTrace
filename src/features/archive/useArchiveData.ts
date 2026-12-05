@@ -353,6 +353,10 @@ export function useArchiveData() {
       domain: String(data.get("domain") ?? "") || undefined,
       author: String(data.get("author") ?? "").trim() || undefined,
       platform: String(data.get("platform") ?? "") || undefined,
+      resourceType:
+        (String(data.get("resourceType") ?? "") || undefined) as
+          | KnowledgeRecord["resourceType"]
+          | undefined,
       rating: data.get("rating") ? Number(data.get("rating")) : undefined,
       review: String(data.get("review") ?? "").trim() || undefined,
       studyDate: String(data.get("studyDate") ?? ""),

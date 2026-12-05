@@ -9,7 +9,7 @@ import {
 import CadencePage from "./CadencePage";
 
 /**
- * I-04 G5 页面行为守卫：屏 3 → 19 → 18/20 → 21 的栈式导航与庆祝反馈。
+ * I-04 G5 页面行为守卫：屏 3 → 19 → 18/20 → 21 的栈式导航与完成统计。
  * 覆盖层栈会 pushState/back，故每组用例先重置 history 到干净 state。
  */
 
@@ -70,13 +70,13 @@ describe("I-04 G5 · 屏 3 列表与分组", () => {
       expect(Number.parseInt(countText, 10)).toBe(rows.length);
     }
     expect(
-      within(autoGroup).getByRole("button", { name: "上次看电影" }),
+      within(autoGroup).getByRole("button", { name: "上次娱乐" }),
     ).toBeInTheDocument();
     expect(
       within(independentGroup).getByRole("button", { name: "洗车" }),
     ).toBeInTheDocument();
     expect(within(autoGroup).getAllByText("自动").length).toBeGreaterThan(0);
-    expect(screen.getByText(/点按「今天完成」有小惊喜/)).toBeInTheDocument();
+    expect(screen.getByText(/独立事件可在总览页快速完成/)).toBeInTheDocument();
   });
 
   it("没有独立事件时该组给空态，不出现死入口", async () => {
@@ -228,28 +228,51 @@ describe("I-04 G5 · 屏 18 / 20 / 21 覆盖层栈", () => {
   });
 });
 
-describe("I-04 G5 · 屏 10 庆祝反馈", () => {
-  it("屏 3「今天完成」写一条发生记录并出庆祝层，CTA 收起", async () => {
-    await seed();
+describe("I-04 G5 · 屏 19 完成统计", () => {
+  it("列表和详情都不显示今天完成，详情按年、月和累计汇总", async () => {
+    const { repos, independent } = await seed();
+    const today = new Date();
+    const previousYear = new Date(today);
+    previousYear.setFullYear(today.getFullYear() - 1);
+    const dateValue = (date: Date) => {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    };
+    await repos.eventOccurrences.create({
+      eventDefinitionId: independent.id,
+      occurrenceDate: dateValue(today),
+      attachmentIds: [],
+      companionIds: [],
+    });
+    await repos.eventOccurrences.create({
+      eventDefinitionId: independent.id,
+      occurrenceDate: dateValue(previousYear),
+      attachmentIds: [],
+      companionIds: [],
+    });
     const user = userEvent.setup();
     render(<CadencePage />);
 
     const row = (await screen.findByRole("button", { name: "洗车" })).closest(
       "article",
     ) as HTMLElement;
-    await user.click(within(row).getByRole("button", { name: "今天完成" }));
+    expect(
+      within(row).queryByRole("button", { name: "今天完成" }),
+    ).not.toBeInTheDocument();
+    await user.click(within(row).getByRole("button", { name: "洗车" }));
 
-    expect(await screen.findByText("完成啦！🎉")).toBeInTheDocument();
-    const status = screen.getByRole("status", { name: "洗车完成一次" });
-    expect(within(status).getByText("共完成")).toBeInTheDocument();
-    expect(within(status).getByText("下次提醒")).toBeInTheDocument();
-    expect(within(status).getByText("今天 🏅")).toBeInTheDocument();
-    expect(within(status).getByText("1")).toBeInTheDocument();
-    expect(await db.eventOccurrences.count()).toBe(1);
-
-    await user.click(screen.getByRole("button", { name: "太棒啦 ✨" }));
-    await waitFor(() =>
-      expect(screen.queryByText("完成啦！🎉")).not.toBeInTheDocument(),
-    );
+    const stats = await screen.findByRole("region", { name: "完成统计" });
+    expect(stats).toHaveTextContent("今年一共完成 1 次「洗车」");
+    expect(stats).toHaveTextContent(/本月完成\s*1 次/);
+    expect(stats).toHaveTextContent(/累计记录\s*2 次/);
+    expect(
+      within(stats).queryByRole("button", { name: /今天完成/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /今天完成/ }),
+    ).not.toBeInTheDocument();
+    expect(await db.eventOccurrences.count()).toBe(2);
   });
 });

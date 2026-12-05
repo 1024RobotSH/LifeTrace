@@ -1,6 +1,10 @@
 import type { LifeTraceDatabase } from "../../db/database";
 import { createRepositories } from "../../db/repositories";
-import type { KnowledgeRecord, KnowledgeStatus } from "../../db/models";
+import type {
+  KnowledgeRecord,
+  KnowledgeResourceType,
+  KnowledgeStatus,
+} from "../../db/models";
 import {
   requireNonEmptyString,
   validateLocalDate,
@@ -75,6 +79,7 @@ export type KnowledgeRecordDraft = Pick<
       | "domain"
       | "author"
       | "platform"
+      | "resourceType"
       | "rating"
       | "review"
       | "durationMinutes"
@@ -96,6 +101,13 @@ export type KnowledgeFilters = {
   endDate?: string;
   tagId?: string;
 };
+
+const KNOWLEDGE_RESOURCE_TYPES = new Set<KnowledgeResourceType>([
+  "book",
+  "website",
+  "video",
+  "other",
+]);
 
 export function createKnowledgeService(database: LifeTraceDatabase) {
   const repositories = createRepositories(database);
@@ -122,6 +134,12 @@ export function createKnowledgeService(database: LifeTraceDatabase) {
       validateNonNegativeNumber(draft.durationMinutes, "durationMinutes");
     }
     if (draft.rating !== undefined) validateRating(draft.rating);
+    if (
+      draft.resourceType !== undefined &&
+      !KNOWLEDGE_RESOURCE_TYPES.has(draft.resourceType)
+    ) {
+      throw new Error("请选择有效的内容类型。");
+    }
     if (draft.domain && !(await getDomainNames()).includes(draft.domain)) {
       throw new Error("请选择领域词表中的项目，或先添加领域。");
     }
@@ -316,11 +334,20 @@ export function createKnowledgeService(database: LifeTraceDatabase) {
         mastered: 0,
         review: 0,
       };
+      const resourceTypeDistribution: Record<
+        KnowledgeResourceType | "unclassified",
+        number
+      > = { book: 0, website: 0, video: 0, other: 0, unclassified: 0 };
       for (const record of records) {
         if (record.domain)
           domainDistribution[record.domain] =
             (domainDistribution[record.domain] ?? 0) + 1;
         statusDistribution[record.status] += 1;
+        const resourceType =
+          record.resourceType && KNOWLEDGE_RESOURCE_TYPES.has(record.resourceType)
+            ? record.resourceType
+            : "unclassified";
+        resourceTypeDistribution[resourceType] += 1;
       }
       return {
         recordCount: records.length,
@@ -330,6 +357,7 @@ export function createKnowledgeService(database: LifeTraceDatabase) {
         ),
         domainDistribution,
         statusDistribution,
+        resourceTypeDistribution,
       };
     },
   };

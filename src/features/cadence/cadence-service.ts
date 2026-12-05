@@ -57,7 +57,8 @@ const automaticEventDefaults: Array<{
   name: string;
   iconKey: EmojiKey;
 }> = [
-  { source: "last-movie", name: "上次看电影", iconKey: "movie" },
+  // 内部 source 键保留以兼容旧数据，对外口径已扩展为全部娱乐类型。
+  { source: "last-movie", name: "上次娱乐", iconKey: "movie" },
   { source: "last-book-completion", name: "上次读完书", iconKey: "book" },
   {
     source: "last-knowledge-study",
@@ -183,7 +184,8 @@ export function createCadenceService(
 
         const isTrip = preset.source === "last-family-trip";
         const shouldRename =
-          isTrip && ["上次全家旅游", "上次全家旅行"].includes(existing.name);
+          (preset.source === "last-movie" && existing.name === "上次看电影") ||
+          (isTrip && ["上次全家旅游", "上次全家旅行"].includes(existing.name));
         if (shouldRename || (isTrip && existing.companionId)) {
           // 原地升级旧事件，保留 id、周期、提醒和首页设置，避免生成重复项。
           await eventDefinitions.update(existing.id, {
@@ -207,12 +209,13 @@ export function createCadenceService(
           mediaWorks.getAll(),
           mediaActivities.getAll(),
         ]);
-        const movieIds = new Set(
-          works.filter((work) => work.type === "movie").map((work) => work.id),
+        const entertainmentIds = new Set(
+          works.filter((work) => work.type !== "book").map((work) => work.id),
         );
         const rows = activities.filter(
           (activity) =>
-            movieIds.has(activity.workId) && activity.status === "completed",
+            entertainmentIds.has(activity.workId) &&
+            activity.status === "completed",
         );
         return {
           latest: chooseLatest(rows.flatMap((row) => {

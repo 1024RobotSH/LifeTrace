@@ -10,6 +10,7 @@ import {
   saveReminderPreferences,
 } from "./features/profile/profile-data";
 import { formatLocalDate } from "./utils/date";
+import { formatMonthDay } from "./features/cadence/cadence-view";
 
 afterEach(async () => {
   db.close();
@@ -242,17 +243,12 @@ describe("Phase 0 application shell", () => {
     await user.click(screen.getByRole("button", { name: "保存" }));
     expect(await screen.findByText("发生记录已记下。")).toBeInTheDocument();
 
-    // I-04 G2：详情底部「今天完成」→ 屏 10 庆祝层（组件内状态，2.6s 或点 CTA 收起）
-    const saveButton = await screen.findByRole("button", {
-      name: /今天完成/,
-    });
-    // 补记提交后的 reload 仍在进行，等按钮从 disabled 恢复再点
-    await waitFor(() => expect(saveButton).toBeEnabled());
-    await user.click(saveButton);
-    expect(await screen.findByText("完成啦！🎉")).toBeInTheDocument();
-    expect(screen.getByText("共完成")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "太棒啦 ✨" }));
-    expect(screen.queryByText("完成啦！🎉")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /今天完成/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "完成统计" }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("link", { name: "年度" }));
     await user.click(await screen.findByRole("button", { name: "新增目标" }));
@@ -276,14 +272,67 @@ describe("Phase 0 application shell", () => {
     expect(
       await screen.findByText(/已经一段时间没有备份啦/),
     ).toBeInTheDocument();
-    await user.click(await screen.findByRole("button", { name: "今天完成" }));
     expect(
-      await screen.findByText("记好啦 ✨！这一刻已经被好好收藏～"),
-    ).toBeInTheDocument();
+      await screen.findByRole("button", { name: "今天已完成" }),
+    ).toBeDisabled();
+    // 详情补记 1 次；总览当天不允许重复打卡。
+    expect(await db.eventOccurrences.count()).toBe(1);
+  });
+
+  it("confirms a home completion, disables repeat taps, and undoes the exact occurrence", async () => {
+    await db.open();
+    const repos = createRepositories(db);
+    await repos.eventDefinitions.create({
+      name: "洗车",
+      iconKey: "carWash",
+      showOnHome: true,
+      enabled: true,
+      period: { unit: "days", value: 30 },
+      reminderThresholdDays: 7,
+    });
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "今天完成" }));
+    const confirm = await screen.findByRole("alertdialog", {
+      name: "确认完成「洗车」？",
+    });
+    expect(await repos.eventOccurrences.getAll()).toHaveLength(0);
+    await user.click(within(confirm).getByRole("button", { name: "取消" }));
+
+    await user.click(screen.getByRole("button", { name: "今天完成" }));
+    await user.click(
+      within(
+        await screen.findByRole("alertdialog", { name: "确认完成「洗车」？" }),
+      ).getByRole("button", { name: "确认完成" }),
+    );
     expect(await screen.findByText("完成啦！🎉")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "太棒啦 ✨" }));
-    // 补记 1 次 + 详情「今天完成」1 次 + 总览「今天完成」1 次 = 3
-    expect(await db.eventOccurrences.count()).toBe(3);
+
+    const completed = await screen.findByRole("button", { name: "今天已完成" });
+    expect(completed).toBeDisabled();
+    const today = formatLocalDate();
+    const due = new Date();
+    due.setDate(due.getDate() + 30);
+    expect(
+      screen.getByText(`上次 ${formatMonthDay(today)} · 距今 0 天`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(`下次 ${formatMonthDay(formatLocalDate(due))}`),
+    ).toBeInTheDocument();
+    expect(await repos.eventOccurrences.getAll()).toHaveLength(1);
+
+    await user.click(await screen.findByRole("button", { name: "撤销" }));
+    await waitFor(async () => {
+      expect(await repos.eventOccurrences.getAll()).toHaveLength(0);
+    });
+    expect(
+      await screen.findByRole("button", { name: "今天完成" }),
+    ).toBeEnabled();
   });
 
   it("deletes an event through the G4 confirmation dialog with soft-deleted records", async () => {

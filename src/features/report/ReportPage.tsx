@@ -7,7 +7,8 @@ import { DelightToast } from "../../components/delight/DelightToast";
 import { emotionalCopy } from "../../emotion";
 import { db } from "../../db/database";
 import type { AnnualReflection, AnnualReportSnapshot } from "../../db/models";
-import { buildReportStatCards } from "../goals/annual-view";
+import { buildReportStatCards, type StatCard } from "../goals/annual-view";
+import StatChartView from "../goals/StatChartView";
 import ReportConfirmDialog from "./ReportConfirmDialog";
 import ReportExport from "./ReportExport";
 import ReportPreview from "./ReportPreview";
@@ -295,8 +296,13 @@ export default function ReportPage() {
                     <span className="sg-icon" aria-hidden="true">
                       {card.emoji}
                     </span>
-                    <span className="sg-num">{card.num}</span>
-                    <span className="sg-label">{card.label}</span>
+                    <span className="sg-title">{card.label}</span>
+                    <span className="sg-lines">
+                      {card.lines.map((line) => (
+                        <span className="sg-line" key={line}>{line}</span>
+                      ))}
+                    </span>
+                    {card.chart && <StatChartView chart={card.chart} />}
                   </div>
                 ))}
               </div>
@@ -442,42 +448,11 @@ function StatisticsGrid({ stats }: { stats: AnnualStatistics }) {
     stats.goals.overallProgress === null
       ? "—"
       : `${Math.round(stats.goals.overallProgress * 100)}%`;
-  const cards = [
-    {
-      emoji: "🎬",
-      title: "娱乐",
-      lines: [
-        `新增作品 ${stats.media.newWorkCount} 部`,
-        `已完成 ${stats.media.completedCount} 条`,
-        stats.media.averageRating === null
-          ? "暂无评分"
-          : `平均 ${stats.media.averageRating.toFixed(1)} 分`,
-      ],
-    },
-    {
-      emoji: "📖",
-      title: "阅读",
-      lines: [
-        `新增记录 ${stats.knowledge.recordCount} 条`,
-        `书籍 ${stats.media.typeDistribution.book ?? 0} 本`,
-      ],
-    },
-    {
-      emoji: "✈️",
-      title: "旅行",
-      lines: [
-        `旅行 ${stats.travel.tripCount} 次 / ${stats.travel.travelDays} 天`,
-        `到访 ${stats.travel.uniqueCityCount} 城 ${stats.travel.uniquePlaceCount} 景点`,
-      ],
-    },
-    {
-      emoji: "⏰",
-      title: "关键事件",
-      lines: [`发生 ${stats.events.occurrenceCount} 次`],
-    },
+  const cards: StatCard[] = [
+    ...buildReportStatCards(stats),
     {
       emoji: "🎯",
-      title: "年度目标",
+      label: "年度目标",
       lines: [
         `完成 ${stats.goals.completedCount} / ${stats.goals.goalCount}`,
         `整体进度 ${goalsProgress}`,
@@ -487,14 +462,15 @@ function StatisticsGrid({ stats }: { stats: AnnualStatistics }) {
   return (
     <section className="report-stats-grid" aria-label="年度统计">
       {cards.map((card) => (
-        <article className="report-stat-card" key={card.title}>
+        <article className="report-stat-card" key={card.label}>
           <span className="report-stat-emoji" aria-hidden="true">
             {card.emoji}
           </span>
-          <h3>{card.title}</h3>
+          <h3>{card.label}</h3>
           {card.lines.map((line) => (
             <p key={line}>{line}</p>
           ))}
+          {card.chart && <StatChartView chart={card.chart} />}
         </article>
       ))}
     </section>

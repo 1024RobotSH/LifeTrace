@@ -40,6 +40,9 @@ export default function AnnualGoalForm({
   const [selectedSources, setSelectedSources] = useState<string[]>(
     editing?.dataFilter.dataTypes ?? ["mediaActivities"],
   );
+  const [unit, setUnit] = useState(editing?.unit ?? "次");
+  const isAmount = goalType === "quantity" && unit.trim() === "元";
+  const effectiveDataSource = isAmount ? "manual" : dataSource;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -101,13 +104,17 @@ export default function AnnualGoalForm({
               <select
                 aria-label="进度来源"
                 name="dataSource"
-                value={dataSource}
+                value={effectiveDataSource}
                 onChange={(event) =>
                   setDataSource(event.target.value as GoalDataSource)
                 }
               >
                 {Object.entries(sourceLabels).map(([value, label]) => (
-                  <option key={value} value={value}>
+                  <option
+                    key={value}
+                    value={value}
+                    disabled={isAmount && value !== "manual"}
+                  >
                     {label}
                   </option>
                 ))}
@@ -119,7 +126,11 @@ export default function AnnualGoalForm({
         {goalType !== "milestone" && (
           <div className="field">
             <label htmlFor="goal-target">
-              {goalType === "habit" ? "每周期要求次数" : "目标值"}
+              {goalType === "habit"
+                ? "每周期要求次数"
+                : isAmount
+                  ? "年度目标金额（元）"
+                  : "目标值"}
             </label>
             <input
               id="goal-target"
@@ -140,8 +151,23 @@ export default function AnnualGoalForm({
             <input
               id="goal-unit"
               name="unit"
-              defaultValue={editing?.unit ?? "次"}
+              list="goal-unit-options"
+              value={unit}
+              onChange={(event) => setUnit(event.target.value)}
+              placeholder="如：次、部、元"
             />
+            <datalist id="goal-unit-options">
+              <option value="次" />
+              <option value="部" />
+              <option value="本" />
+              <option value="元" />
+              <option value="公里" />
+            </datalist>
+            <p className="field-help">
+              {isAmount
+                ? "金额目标按元手动累计。例如：副业收入目标 50000 元，到账后更新累计收入。"
+                : "次数、数量与金额均可累计；收入目标可将单位设为“元”。"}
+            </p>
           </div>
         )}
         {goalType === "habit" && (
@@ -183,9 +209,11 @@ export default function AnnualGoalForm({
             </div>
           </div>
         )}
-        {dataSource === "manual" && goalType !== "milestone" && (
+        {effectiveDataSource === "manual" && goalType !== "milestone" && (
           <div className="field">
-            <label htmlFor="goal-current-manual">当前进度</label>
+            <label htmlFor="goal-current-manual">
+              {isAmount ? "当前累计收入（元）" : "当前进度"}
+            </label>
             <input
               id="goal-current-manual"
               name="currentValue"
@@ -198,7 +226,7 @@ export default function AnnualGoalForm({
             />
           </div>
         )}
-        {dataSource === "hybrid" && goalType !== "milestone" && (
+        {effectiveDataSource === "hybrid" && goalType !== "milestone" && (
           <div className="field">
             <label htmlFor="goal-manual-increment">手动补充值</label>
             <input
@@ -280,7 +308,7 @@ export default function AnnualGoalForm({
             defaultValue={editing?.description}
           />
         </div>
-        {dataSource !== "manual" && goalType !== "milestone" && (
+        {effectiveDataSource !== "manual" && goalType !== "milestone" && (
           <fieldset className="goal-source-picker">
             <legend>自动统计的数据来源（可多选）</legend>
             {sourceOptions.map((option) => (
@@ -303,7 +331,7 @@ export default function AnnualGoalForm({
             ))}
           </fieldset>
         )}
-        {dataSource !== "manual" &&
+        {effectiveDataSource !== "manual" &&
           goalType !== "milestone" &&
           selectedSources.includes("mediaActivities") && (
             <div className="field">
@@ -322,29 +350,12 @@ export default function AnnualGoalForm({
                 <option value="documentary">纪录片</option>
                 <option value="book">书籍</option>
               </select>
+              <p className="field-help">
+                书籍也按「娱乐行为」统计：在档案中完成一本计 1 本；专业知识书籍请改用「知识学习」来源。
+              </p>
             </div>
           )}
-        {dataSource !== "manual" &&
-          goalType !== "milestone" &&
-          selectedSources.includes("mediaActivities") && (
-            <div className="field">
-              <label htmlFor="goal-media-status">行为状态</label>
-              <select
-                id="goal-media-status"
-                name="mediaStatusFilter"
-                defaultValue={
-                  editing?.dataFilter.filters.mediaStatus?.toString() ??
-                  editing?.dataFilter.filters.status?.toString() ??
-                  (goalType === "quantity" ? "completed" : "")
-                }
-              >
-                <option value="">全部状态</option>
-                <option value="completed">已完成</option>
-                <option value="in-progress">进行中</option>
-              </select>
-            </div>
-          )}
-        {dataSource !== "manual" &&
+        {effectiveDataSource !== "manual" &&
           goalType !== "milestone" &&
           selectedSources.includes("knowledgeRecords") && (
             <div className="field">
@@ -358,7 +369,9 @@ export default function AnnualGoalForm({
             </div>
           )}
         <p className="tip tip-form">
-          自动目标实时计算、不存进度值；手动目标才存储录入值 ✍️
+          {isAmount
+            ? "金额目标使用手动累计，不关联娱乐、知识或事件记录。"
+            : "自动目标实时计算、不存进度值；手动目标才存储录入值 ✍️"}
         </p>
         <button className="save-btn" type="submit" disabled={busy}>
           {busy ? "保存中…" : "保存目标"}

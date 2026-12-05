@@ -700,6 +700,7 @@ export function createTravelService(database: LifeTraceDatabase) {
       const placeById = new Map(allPlaces.map((place) => [place.id, place]));
       const cityIds = new Set<string>();
       const placeIds = new Set<string>();
+      const hotelNames = new Set<string>();
       let cityVisitCount = 0;
       let placeVisitCount = 0;
 
@@ -717,6 +718,10 @@ export function createTravelService(database: LifeTraceDatabase) {
 
       const companionCounts: Record<string, number> = {};
       for (const trip of trips) {
+        for (const name of trip.hotelNames ?? []) {
+          const trimmed = name.trim();
+          if (trimmed) hotelNames.add(trimmed);
+        }
         for (const companionId of new Set(trip.companionIds)) {
           companionCounts[companionId] =
             (companionCounts[companionId] ?? 0) + 1;
@@ -732,6 +737,7 @@ export function createTravelService(database: LifeTraceDatabase) {
         ),
         uniqueCityCount: cityIds.size,
         uniquePlaceCount: placeIds.size,
+        uniqueHotelCount: hotelNames.size,
         cityVisitCount,
         placeVisitCount,
         companionCounts,

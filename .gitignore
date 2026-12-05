@@ -25,6 +25,7 @@ dist-ssr
 
 # Agent workspace
 .workbuddy/
+.trae/
 
 # 迁移临时快照
 .tmp-i00-*/

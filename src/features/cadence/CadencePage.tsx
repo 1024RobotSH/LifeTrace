@@ -1,14 +1,9 @@
-import { useState } from "react";
 import { EmojiBadge } from "../../components/delight/EmojiBadge";
 import { DelightToast } from "../../components/delight/DelightToast";
 import { formatLocalDate } from "../../utils/date";
 import { CadenceDeleteDialog } from "./CadenceDeleteDialog";
 import { CadenceEventDetail } from "./CadenceEventDetail";
 import { CadenceEventForm } from "./CadenceEventForm";
-import {
-  CelebrationOverlay,
-  type CelebrationPayload,
-} from "./CelebrationOverlay";
 import { buildEventChips, buildEventMeta, iconTone } from "./cadence-view";
 import { useCadenceData } from "./useCadenceData";
 import { useCadenceStack } from "./useCadenceStack";
@@ -17,25 +12,12 @@ import type { CadenceEvent } from "./cadence-service";
 /**
  * 屏 3 事件（Tab 主屏）。
  * I-04 D2：原「左列表 + 右详情」改为单列列表，详情迁入覆盖层 19；
- * 覆盖层与硬件返回键同步（D1），庆祝反馈用组件内状态（D3）。
+ * 覆盖层与硬件返回键同步（D1）。
  */
 export default function CadencePage() {
   const cadence = useCadenceData();
   const nav = useCadenceStack();
-  const [celebration, setCelebration] = useState<CelebrationPayload>();
   const today = formatLocalDate();
-
-  /** 记一次并弹庆祝；失败时不弹（错误由数据层给出） */
-  function celebrate(event: CadenceEvent) {
-    void cadence.recordToday(event).then((updated) => {
-      if (!updated) return;
-      setCelebration({
-        name: event.definition.name,
-        count: updated.occurrenceCount,
-        dueDate: updated.dueDate,
-      });
-    });
-  }
 
   const groups: Array<{
     title: string;
@@ -131,12 +113,10 @@ export default function CadencePage() {
                       key={event.definition.id}
                       event={event}
                       today={today}
-                      busy={cadence.busy}
                       showOverdue={cadence.preferences.showOverdue}
                       onOpen={() =>
                         nav.push({ kind: "detail", id: event.definition.id })
                       }
-                      onDone={() => celebrate(event)}
                     />
                   ))
                 ) : (
@@ -144,7 +124,7 @@ export default function CadencePage() {
                 )}
               </section>
             ))}
-            <p className="tip">点按「今天完成」有小惊喜哦 🎉</p>
+            <p className="tip">独立事件可在总览页快速完成，并支持撤销</p>
           </div>
         )}
       </main>
@@ -210,13 +190,6 @@ export default function CadencePage() {
           cadence={cadence}
           onClose={nav.pop}
           onEdit={(id) => nav.push({ kind: "edit", id })}
-          onCelebrated={(updated) =>
-            setCelebration({
-              name: updated.definition.name,
-              count: updated.occurrenceCount,
-              dueDate: updated.dueDate,
-            })
-          }
         />
       )}
       {formVisible && (
@@ -250,12 +223,6 @@ export default function CadencePage() {
           删除后 30 天内仍保留在本地，之后将彻底清除。
         </CadenceDeleteDialog>
       )}
-      {celebration && (
-        <CelebrationOverlay
-          {...celebration}
-          onDone={() => setCelebration(undefined)}
-        />
-      )}
     </>
   );
 }
@@ -263,19 +230,15 @@ export default function CadencePage() {
 type EventRowProps = {
   event: CadenceEvent;
   today: string;
-  busy: boolean;
   showOverdue: boolean;
   onOpen: () => void;
-  onDone: () => void;
 };
 
 function EventRow({
   event,
   today,
-  busy,
   showOverdue,
   onOpen,
-  onDone,
 }: EventRowProps) {
   const { definition } = event;
   const chips = buildEventChips(event, { showOverdue });
@@ -307,18 +270,9 @@ function EventRow({
       </button>
       {event.isAutomatic ? (
         <span className="evt-auto">自动</span>
-      ) : definition.enabled ? (
-        <button
-          type="button"
-          className="success-button"
-          disabled={busy}
-          onClick={onDone}
-        >
-          {busy ? "记录中" : "今天完成"}
-        </button>
-      ) : (
+      ) : !definition.enabled ? (
         <span className="evt-auto">已停用</span>
-      )}
+      ) : null}
     </article>
   );
 }

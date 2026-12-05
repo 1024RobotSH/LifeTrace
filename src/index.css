@@ -339,8 +339,6 @@ a {
   height: 56px;
   flex: 0 0 56px;
   place-items: center;
-  border-radius: var(--r-circle);
-  background: var(--on-primary-28);
   font-size: var(--fs-28);
 }
 
@@ -357,10 +355,10 @@ a {
 
 .profile-stats {
   display: flex;
-  margin: 0 0 16px;
+  margin: 0 0 var(--sp-lg);
   /* §7.2 #33 我的统计条：--r-md */
   border-radius: var(--r-md);
-  padding: 12px 0;
+  padding: var(--sp-md) 0;
   background: var(--surface);
   box-shadow: var(--shadow-s);
 }
@@ -415,5 +413,87 @@ a {
   .statusbar,
   .notch {
     display: none;
+  }
+}
+
+/* =============================================================
+   白色卡片统一叠加极淡品牌渐变
+   只复用 --grad-warm 令牌，通过低透明度 ::before 形成柔和暖调，
+   不新增色值、不手写渐变；内容始终位于渐变层之上。
+   ============================================================= */
+.phase-card,
+.empty-state,
+.profile-stats,
+.lrow,
+.archive-card,
+.archive-activity,
+.archive-stats,
+.sg-item,
+.evt,
+.event-stats,
+.goal,
+.goal-card,
+.goal-overview,
+.phase3-form,
+.cadence-detail,
+.home-event-card,
+.home-shortcuts > div > a,
+.setgroup .profile-setting-link,
+.profile-sheet-block,
+.profile-sheet .kv-list,
+.profile-setting-card,
+.report-reflection-card,
+.report-stat-card,
+.report-snapshot-item,
+.detail-note {
+  position: relative;
+  isolation: isolate;
+}
+
+.phase-card::before,
+.empty-state::before,
+.profile-stats::before,
+.lrow::before,
+.archive-card::before,
+.archive-activity::before,
+.archive-stats::before,
+.sg-item::before,
+.evt::before,
+.event-stats::before,
+.goal::before,
+.goal-card::before,
+.goal-overview::before,
+.phase3-form::before,
+.cadence-detail::before,
+.home-event-card::before,
+.home-shortcuts > div > a::before,
+.setgroup .profile-setting-link::before,
+.profile-sheet-block::before,
+.profile-sheet .kv-list::before,
+.profile-setting-card::before,
+.report-reflection-card::before,
+.report-stat-card::before,
+.report-snapshot-item::before,
+.detail-note::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--grad-warm);
+  content: "";
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+/* 已使用品牌渐变的 hero 内嵌空态不重复叠加 */
+.home-goal-card .empty-state::before,
+.goal-hero .empty-state::before {
+  content: none;
+}
+
+/* 打印场景保持纸张纯白，避免底色影响阅读与耗墨 */
+@media print {
+  .print-area .report-stat-card::before {
+    content: none;
   }
 }

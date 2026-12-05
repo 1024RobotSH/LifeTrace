@@ -34,7 +34,7 @@ export const emojiMap = {
   review: { emoji: "🔁", label: "需复习" },
   rating: { emoji: "⭐", label: "评分" },
   goal: { emoji: "🎯", label: "年度目标" },
-  quantity: { emoji: "🔢", label: "数量型目标" },
+  quantity: { emoji: "🔢", label: "数量或金额目标" },
   time: { emoji: "⏱️", label: "时间型目标" },
   milestone: { emoji: "🏁", label: "里程碑目标" },
   habit: { emoji: "🔄", label: "习惯目标" },

@@ -15,7 +15,11 @@ import {
   AttachmentGallery,
 } from "../attachments/AttachmentField";
 import type { CadenceData } from "./useCadenceData";
-import { buildEventHero, buildTimeline } from "./cadence-view";
+import {
+  buildEventHero,
+  buildOccurrenceStats,
+  buildTimeline,
+} from "./cadence-view";
 import { CadenceDeleteDialog } from "./CadenceDeleteDialog";
 
 const service = createCadenceService(db);
@@ -25,21 +29,18 @@ type EventDetailProps = {
   cadence: CadenceData;
   onClose: () => void;
   onEdit: (id: string) => void;
-  /** 「今天完成」成功后交给页层弹庆祝（D3：庆祝层用组件内状态） */
-  onCelebrated: (event: CadenceEvent) => void;
 };
 
 /**
  * 屏 19 事件详情（I-04 G2）。
- * 结构：二级页头 → Hero（#8 结构 / 渐变随事件类型）→ 历史记录（#6 + #12/#13）→ 保存按钮（#19）。
- * 自动事件只读：不给「补记」与「今天完成」，改给停用/启用。
+ * 结构：二级页头 → Hero → 历史记录与补记 → 完成统计。
+ * 自动事件只读：不给「补记」，改给停用/启用。
  */
 export function CadenceEventDetail({
   eventId,
   cadence,
   onClose,
   onEdit,
-  onCelebrated,
 }: EventDetailProps) {
   const [event, setEvent] = useState<CadenceEvent>();
   const [occurrences, setOccurrences] = useState<EventOccurrence[]>([]);
@@ -68,7 +69,7 @@ export function CadenceEventDetail({
   useEffect(() => {
     const timer = window.setTimeout(() => void load(), 0);
     return () => window.clearTimeout(timer);
-    // cadence.events 变化（新增/编辑/今天完成）时同步刷新详情
+    // cadence.events 变化（新增/编辑记录）时同步刷新详情
   }, [load, cadence.events]);
 
   const companionNames = useMemo(
@@ -137,6 +138,7 @@ export function CadenceEventDetail({
     today,
     companionNames,
   });
+  const stats = buildOccurrenceStats(occurrences, today);
 
   return (
     <>
@@ -352,21 +354,30 @@ export function CadenceEventDetail({
               <p className="tip">还没有发生记录，想起来时再补记也可以。</p>
             )}
 
-            {definition.enabled ? (
-              <button
-                type="button"
-                className="save-btn"
-                disabled={cadence.busy}
-                onClick={() =>
-                  void cadence.recordToday(event).then((updated) => {
-                    if (updated) onCelebrated(updated);
-                  })
-                }
-              >
-                ✅ 今天完成
-              </button>
-            ) : (
-              <p className="tip">事件已停用，启用后可继续记录。</p>
+            <section className="event-stats" aria-label="完成统计">
+              <div className="event-stats-head">
+                <span>完成统计 📊</span>
+                <span>{stats.year} 年</span>
+              </div>
+              <p className="event-stats-summary">
+                今年一共完成 <strong>{stats.yearCount}</strong> 次「{definition.name}」
+              </p>
+              <dl className="event-stats-grid">
+                <div>
+                  <dt>本月完成</dt>
+                  <dd>{stats.monthCount} 次</dd>
+                </div>
+                <div>
+                  <dt>累计记录</dt>
+                  <dd>{stats.totalCount} 次</dd>
+                </div>
+              </dl>
+              <p className="event-stats-note">
+                按发生日期统计，补记、修改或删除历史记录后会同步更新。
+              </p>
+            </section>
+            {!definition.enabled && (
+              <p className="tip">事件已停用，启用后可继续补记。</p>
             )}
           </>
         )}

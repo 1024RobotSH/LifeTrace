@@ -6,6 +6,7 @@ import type {
   EntityBase,
 } from "../../db/models";
 import { createStatisticsService, type AnnualStatistics } from "./statistics-service";
+import { buildAnnualStatCards } from "../goals/annual-view";
 
 export type ReflectionFields = Omit<AnnualReflection, keyof EntityBase>;
 
@@ -67,20 +68,19 @@ export function buildReportMarkdown(
   lines.push(`> 生成时间：${generated.getFullYear()}-${String(generated.getMonth() + 1).padStart(2, "0")}-${String(generated.getDate()).padStart(2, "0")}`);
   lines.push("");
 
+  const [readingCard, entertainmentCard, travelCard] = buildAnnualStatCards(stats);
+
   // 娱乐
   const media = stats.media;
   const ratingText =
     media.averageRating === null
       ? "暂无评分"
       : `平均 ${media.averageRating.toFixed(1)} 分`;
-  const typeParts = Object.entries(media.typeDistribution)
-    .map(([type, count]) => `${mediaTypeLabel(type)} ${count}`)
-    .join(" / ");
   lines.push("## 🎬 娱乐");
   lines.push(`- 新增作品：${media.newWorkCount} 部`);
   lines.push(`- 行为记录：${media.activityCount} 条`);
   lines.push(`- 已完成：${media.completedCount} 条`);
-  lines.push(`- 类型分布：${typeParts || "无"}`);
+  for (const line of entertainmentCard.lines) lines.push(`- ${line}`);
   lines.push(
     `- 评分概况：${ratingText}（1★ ${media.ratingDistribution["1"]} · 2★ ${media.ratingDistribution["2"]} · 3★ ${media.ratingDistribution["3"]} · 4★ ${media.ratingDistribution["4"]} · 5★ ${media.ratingDistribution["5"]} · 未评分 ${media.ratingDistribution.unrated}）`,
   );
@@ -95,8 +95,7 @@ export function buildReportMarkdown(
     .map(([status, count]) => `${knowledgeStatusLabel(status)} ${count}`)
     .join(" / ");
   lines.push("## 📖 阅读");
-  lines.push(`- 新增记录：${knowledge.recordCount} 条`);
-  lines.push(`- 书籍：${media.typeDistribution.book ?? 0} 本`);
+  for (const line of readingCard.lines) lines.push(`- ${line}`);
   lines.push(`- 领域分布：${domainParts || "无"}`);
   lines.push(`- 状态分布：${statusParts || "无"}`);
   lines.push("");
@@ -107,9 +106,7 @@ export function buildReportMarkdown(
     .map((item) => `${item.name} ${item.count} 次`)
     .join(" / ");
   lines.push("## ✈️ 旅行");
-  lines.push(`- 旅行次数：${travel.tripCount} 次`);
-  lines.push(`- 旅行天数：${travel.travelDays} 天`);
-  lines.push(`- 到访城市：${travel.uniqueCityCount} 个，景点：${travel.uniquePlaceCount} 个`);
+  for (const line of travelCard.lines) lines.push(`- ${line}`);
   lines.push(`- 城市到访：${travel.cityVisitCount} 次，景点到访：${travel.placeVisitCount} 次`);
   lines.push(`- 同行人：${companionParts || "无"}`);
   lines.push("");
@@ -260,23 +257,6 @@ export function createReportService(database: LifeTraceDatabase) {
       };
     },
   };
-}
-
-function mediaTypeLabel(type: string): string {
-  switch (type) {
-    case "movie":
-      return "电影";
-    case "series":
-      return "剧集";
-    case "variety":
-      return "综艺";
-    case "documentary":
-      return "纪录片";
-    case "book":
-      return "书籍";
-    default:
-      return type;
-  }
 }
 
 function knowledgeStatusLabel(status: string): string {

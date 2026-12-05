@@ -49,6 +49,13 @@ function stats(year: number): AnnualStatistics {
       activityCount: 5,
       completedCount: 2,
       typeDistribution: {},
+      completedWorkTypeDistribution: {
+        book: 2,
+        movie: 3,
+        variety: 1,
+        documentary: 2,
+        series: 1,
+      },
       ratingDistribution: {
         "1": 0,
         "2": 0,
@@ -61,7 +68,13 @@ function stats(year: number): AnnualStatistics {
     },
     knowledge: {
       recordCount: 4,
-      durationHours: 12.5,
+      resourceTypeDistribution: {
+        book: 1,
+        website: 1,
+        video: 1,
+        other: 0,
+        unclassified: 1,
+      },
       domainDistribution: {},
       statusDistribution: {
         planned: 0,
@@ -75,6 +88,7 @@ function stats(year: number): AnnualStatistics {
       travelDays: 7,
       uniqueCityCount: 2,
       uniquePlaceCount: 1,
+      uniqueHotelCount: 2,
       cityVisitCount: 2,
       placeVisitCount: 1,
       topCompanions: [],
@@ -109,19 +123,77 @@ describe("I-05 年度域纯函数", () => {
       goal: { ...item.goal, goalType: "time" },
       currentValue: 76.4,
     }))).toBe("76.4 / 30h");
-    expect(goalMetaText(item)).toBe("🔢 数量型 · 自动");
+    expect(goalValueText(progress({
+      goal: { ...item.goal, targetValue: 50000, unit: "元" },
+      currentValue: 8000,
+    }))).toBe("8000 / 50000 元");
+    expect(goalMetaText(item)).toBe("🔢 数量 / 金额 · 自动");
     expect(goalHint(item)).toBe("还差 7 部 💪");
     expect(goalHint(progress({ ratio: 1 }))).toBe("目标达成 🎉");
   });
 
-  it("年度统计卡只取完成娱乐与旅行次数，报告卡取四项", () => {
-    expect(buildAnnualStatCards(stats(2026))).toEqual([
-      { emoji: "🎬", num: 2, label: "完成娱乐" },
-      { emoji: "✈️", num: 3, label: "旅行次数" },
+  it("年度与报告共用阅读、娱乐、旅行明细卡，不再展示累计时长", () => {
+    const annualCards = buildAnnualStatCards(stats(2026));
+    expect(annualCards).toEqual([
+      {
+        emoji: "📖",
+        label: "阅读与专业知识",
+        lines: [
+          "读完书籍 2 本",
+          "专业知识 4 项",
+          "专业书籍 1 本 · 专业网站 1 项",
+          "专业视频 1 项 · 其他 / 未分类 1 项",
+        ],
+        chart: {
+          kind: "segments",
+          label: "专业知识来源分布",
+          items: [
+            { label: "专业书籍", value: 1, tone: "orange" },
+            { label: "专业网站", value: 1, tone: "mint" },
+            { label: "专业视频", value: 1, tone: "blue" },
+            { label: "其他", value: 1, tone: "lemon" },
+          ],
+        },
+      },
+      {
+        emoji: "🎬",
+        label: "娱乐作品",
+        lines: [
+          "完成作品 7 部",
+          "电影 3 部 · 综艺 1 部",
+          "纪录片 2 部 · 其他 1 部",
+        ],
+        chart: {
+          kind: "bars",
+          label: "娱乐作品类型分布",
+          items: [
+            { label: "电影", value: 3, tone: "orange" },
+            { label: "综艺", value: 1, tone: "mint" },
+            { label: "纪录片", value: 2, tone: "blue" },
+            { label: "其他", value: 1, tone: "lemon" },
+          ],
+        },
+      },
+      {
+        emoji: "✈️",
+        label: "旅行足迹",
+        lines: ["旅行 3 次 · 7 天", "城市 2 座", "景点 1 个 · 酒店 2 家"],
+        chart: {
+          kind: "bars",
+          label: "旅行足迹分布",
+          items: [
+            { label: "城市", value: 2, tone: "orange" },
+            { label: "景点", value: 1, tone: "mint" },
+            { label: "酒店", value: 2, tone: "blue" },
+          ],
+        },
+      },
     ]);
-    expect(buildReportStatCards(stats(2026)).map((card) => card.num)).toEqual([
-      2, "12.5h", 2, 9,
+    expect(buildReportStatCards(stats(2026))).toEqual([
+      ...annualCards,
+      { emoji: "⏰", label: "关键事件", lines: ["发生 9 次"] },
     ]);
+    expect(JSON.stringify(buildReportStatCards(stats(2026)))).not.toContain("累计学习时长");
   });
 
   it("年份概览排除所选年份，缺失统计给 0 不混入跨年数据", () => {
@@ -142,7 +214,6 @@ describe("I-05 年度域纯函数", () => {
     automatic.set("dataSource", "automatic");
     automatic.set("targetValue", "30");
     automatic.append("dataTypes", "mediaActivities");
-    automatic.set("mediaStatusFilter", "completed");
     const input = buildGoalInput(automatic, 2026);
     expect(input).toMatchObject({
       name: "看 30 部电影",

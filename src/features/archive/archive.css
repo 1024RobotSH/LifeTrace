@@ -397,13 +397,14 @@
   min-width: 0;
   flex: 1;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--sp-xs);
 }
 
 .lrow-title {
   color: var(--ink);
   font-size: var(--fs-13);
   font-weight: var(--fw-bold);
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
@@ -798,7 +799,7 @@
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
+  gap: var(--sp-xs);
   border: 0;
   padding: 0;
   background: transparent;
@@ -1132,7 +1133,7 @@ button.archive-card-main {
 .statgrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 11px;
+  gap: var(--sp-md);
   margin-top: 12px;
   padding: 0 var(--gutter);
 }

@@ -77,7 +77,7 @@ function manualGoal(
 }
 
 describe("cadence service", () => {
-  it("calculates automatic event dates without creating occurrences", async () => {
+  it("calculates automatic entertainment and book dates without creating occurrences", async () => {
     const database = await createDatabase();
     const repositories = createRepositories(database);
     const movie = await repositories.mediaWorks.create({
@@ -115,6 +115,36 @@ describe("cadence service", () => {
       completionDate: "2026-03-12",
       attachmentIds: [],
     });
+    for (const [type, completionDate] of [
+      ["series", "2026-01-11"],
+      ["variety", "2026-03-10"],
+      ["documentary", "2026-02-20"],
+      ["short", "2026-02-21"],
+      ["unknown", "2026-02-22"],
+    ] as const) {
+      const work = await repositories.mediaWorks.create({
+        name: `${type} entertainment`,
+        type,
+        tagIds: [],
+      });
+      await repositories.mediaActivities.create({
+        workId: work.id,
+        status: "completed",
+        completionDate,
+        attachmentIds: [],
+      });
+    }
+    const watching = await repositories.mediaWorks.create({
+      name: "Still watching",
+      type: "series",
+      tagIds: [],
+    });
+    await repositories.mediaActivities.create({
+      workId: watching.id,
+      status: "in-progress",
+      startDate: "2026-03-31",
+      attachmentIds: [],
+    });
 
     const service = createCadenceService(database, {
       today: () => "2026-04-01",
@@ -126,19 +156,50 @@ describe("cadence service", () => {
     expect(
       definitions.filter((definition) => definition.kind === "automatic"),
     ).toHaveLength(4);
-    const movieEvent = events.find(
+    const entertainmentEvent = events.find(
       (event) => event.definition.automaticSource === "last-movie",
     );
     const bookEvent = events.find(
       (event) => event.definition.automaticSource === "last-book-completion",
     );
-    expect(movieEvent).toMatchObject({
-      lastOccurredDate: "2026-03-08",
-      occurrenceCount: 2,
+    expect(entertainmentEvent).toMatchObject({
+      definition: { name: "上次娱乐" },
+      lastOccurredDate: "2026-03-10",
+      occurrenceCount: 7,
       isAutomatic: true,
     });
     expect(bookEvent?.lastOccurredDate).toBe("2026-03-12");
     expect(await database.eventOccurrences.count()).toBe(0);
+  });
+
+  it("renames the legacy movie event in place without resetting its settings", async () => {
+    const database = await createDatabase();
+    const repositories = createRepositories(database);
+    const legacy = await repositories.eventDefinitions.create({
+      kind: "automatic",
+      automaticSource: "last-movie",
+      name: "上次看电影",
+      iconKey: "movie",
+      showOnHome: false,
+      enabled: true,
+      period: { unit: "months", value: 3 },
+      reminderThresholdDays: 10,
+    });
+    const service = createCadenceService(database);
+
+    const definitions = await service.listDefinitions();
+    const entertainment = definitions.filter(
+      (definition) => definition.automaticSource === "last-movie",
+    );
+    expect(entertainment).toHaveLength(1);
+    expect(entertainment[0]).toMatchObject({
+      id: legacy.id,
+      name: "上次娱乐",
+      showOnHome: false,
+      enabled: true,
+      period: { unit: "months", value: 3 },
+      reminderThresholdDays: 10,
+    });
   });
 
   it("renames the legacy family-trip event in place and preserves its settings", async () => {

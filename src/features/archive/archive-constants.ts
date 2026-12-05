@@ -1,5 +1,6 @@
 import type {
   KnowledgeRecord,
+  KnowledgeResourceType,
   MediaActivity,
   MediaType,
 } from "../../db/models";
@@ -42,6 +43,13 @@ export const entertainmentTypes: MediaType[] = [
 
 /** 专业知识来源平台。 */
 export const knowledgePlatforms = ["B站", "YouTube", "官网"] as const;
+
+export const knowledgeResourceTypeLabels: Record<KnowledgeResourceType, string> = {
+  book: "专业书籍",
+  website: "专业网站",
+  video: "专业视频",
+  other: "其他",
+};
 
 export const mediaStatusLabels: Record<MediaActivity["status"], string> = {
   planned: "计划中",

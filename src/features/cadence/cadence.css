@@ -59,8 +59,8 @@
 .evt {
   display: flex;
   align-items: center;
-  gap: 13px;
-  margin-bottom: 10px;
+  gap: var(--sp-md);
+  margin-bottom: var(--sp-md);
   border-radius: var(--r-md);
   padding: 14px;
   background: var(--surface);
@@ -414,4 +414,78 @@
   display: block;
   width: calc(100% - (var(--gutter) * 2));
   margin: 14px var(--gutter) 0;
+}
+
+/* 屏 19：详情只读统计，快速打卡统一收口到总览 */
+.event-stats {
+  margin: 14px var(--gutter) 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+}
+
+.event-stats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+  color: var(--ink-2);
+  font-size: var(--fs-12);
+}
+
+.event-stats-head > span:first-child {
+  color: var(--ink);
+  font-weight: var(--fw-bold);
+}
+
+.event-stats-summary {
+  margin: 12px 0 0;
+  color: var(--ink);
+  font-size: var(--fs-14);
+  line-height: 1.6;
+}
+
+.event-stats-summary strong {
+  padding: 0 2px;
+  color: var(--orange-ink);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-extra);
+}
+
+.event-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+}
+
+.event-stats-grid > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: var(--r-md);
+  padding: 12px;
+  background: var(--canvas);
+}
+
+.event-stats-grid dt {
+  color: var(--ink-2);
+  font-size: var(--fs-11);
+}
+
+.event-stats-grid dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-bold);
+}
+
+.event-stats-note {
+  margin: 12px 0 0;
+  color: var(--ink-3);
+  font-size: var(--fs-11);
+  line-height: 1.5;
 }
